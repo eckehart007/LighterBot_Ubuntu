@@ -1,0 +1,5 @@
+Data: 525,600 bars | 2025-01-01 00:00:00+00:00 to 2025-12-31 23:59:00+00:00
+OHLC research only; funding and exchange liquidation not modeled.
+TF,mode,cost_pct,end_equity,return_pct,DD_pct,trades,win_pct,PF,avg_hold_min,signals
+1,profit,0.01,272495.055121,27149.505512,7.861660,44368,56.211684,1.386291,6.101672,44368
+1,always,0.01,417975.487647,41697.548765,4.156827,58351,39.476616,1.401897,3.238779,58351

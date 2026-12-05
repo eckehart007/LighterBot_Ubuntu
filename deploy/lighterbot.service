@@ -1,0 +1,19 @@
+[Unit]
+Description=LighterBot paper simulator
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=lighterbot
+Group=lighterbot
+WorkingDirectory=/opt/lighterbot/server
+Environment=LIGHTERBOT_DATA=/var/lib/lighterbot
+ExecStart=/opt/lighterbot/.venv/bin/python -m uvicorn app:app --host 127.0.0.1 --port 8001
+Restart=on-failure
+RestartSec=5
+StateDirectory=lighterbot
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+[Install]
+WantedBy=multi-user.target

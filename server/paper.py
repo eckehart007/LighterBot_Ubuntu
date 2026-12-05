@@ -1,0 +1,100 @@
+"""Paper-only event-driven strategy. All prices are simulated, never sent to exchange."""
+from dataclasses import dataclass, asdict
+import numpy as np
+from strategy import pattern_at, PATTERN_NAMES
+
+@dataclass
+class Settings:
+    capital: float = 1000
+    risk_pct: float = 2
+    buffer_pct: float = .1
+    rr: float = 7
+    extra_slip_pct: float = 0  # additional per-side, beyond measured bid/ask
+    fee_pct: float = 0
+    latency_ms: int = 300
+    max_quote_age_ms: int = 2000
+
+class Paper:
+    def __init__(self, mode, settings):
+        self.mode=mode; self.cfg=settings; self.balance=settings.capital; self.peak=self.balance; self.dd=0.; self.position=None; self.pending=None; self.watch=None; self.enabled=False; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.trades=0; self.wins=0; self.gp=0.; self.gl=0.; self.rejected=0; self.skip_first=True
+    def gap(self):
+        self.bars=[]; self.minute=None; self.bar=None; self.watch=None; self.skip_first=True
+        if self.pending and self.pending['kind']=='entry': self.pending=None
+        # Open positions survive a feed break; no fabricated fills.
+    def start(self):
+        self.enabled=True; self.watch=None
+    def stop(self):
+        self.enabled=False; self.watch=None
+        if self.pending and self.pending['kind']=='entry': self.pending=None
+        # Existing positions remain managed until closed.
+    def close_bar(self, bar):
+        self.bars.append(bar); self.bars=self.bars[-100:]; self.watch=None
+        p=self.position
+        if p and not self.pending and (self.mode=='always' or (self.mode=='profit' and p['side']*(bar[3]-p['entry'])>=0)):
+            p['stop']=max(p['stop'],bar[2]) if p['side']==1 else min(p['stop'],bar[1])
+        if self.enabled and not p and not self.pending and len(self.bars)>=3:
+            code,lo,hi=pattern_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)
+            if code:
+                s=1 if code>0 else -1
+                self.watch={'side':s,'level':float(hi if s==1 else lo),'stop':float(lo*(1-self.cfg.buffer_pct/100) if s==1 else hi*(1+self.cfg.buffer_pct/100)),'pattern':PATTERN_NAMES[int(code)]}
+    def tick(self, ts, price, now):
+        minute=ts//60000
+        if self.minute is not None and minute<self.minute: return None
+        closed=None
+        if self.minute!=minute:
+            if self.minute is not None and minute==self.minute+1:
+                if not self.skip_first:
+                    closed=(self.minute*60000,*self.bar); self.close_bar(self.bar)
+                self.skip_first=False
+            elif self.minute is not None: self.gap()
+            self.minute=minute; self.bar=[price]*4
+        else:
+            self.bar[1]=max(self.bar[1],price); self.bar[2]=min(self.bar[2],price); self.bar[3]=price
+        self.last=price
+        if self.position and not self.pending:
+            p=self.position; s=p['side']
+            reason='stop' if s*(price-p['stop'])<=0 else 'target' if s*(price-p['target'])>=0 else None
+            if reason: self.pending={'kind':'exit','due':now+self.cfg.latency_ms,'reason':reason,'signal_price':price,'signal_ms':now}
+        elif self.enabled and self.watch and not self.pending:
+            w=self.watch
+            if w['side']*(price-w['level'])>=0:
+                self.pending=dict(w,kind='entry',due=now+self.cfg.latency_ms,signal_price=price,signal_ms=now); self.watch=None
+        return closed
+    def quote(self, now, bid, ask, bid_size, ask_size, quote_ms):
+        """Use a post-latency quote, not the pre-trigger quote. Top-level size only.
+        An entry exceeding displayed size is skipped; an exit waits for adequate size.
+        This is deliberately not a full depth or partial-fill matching engine.
+        """
+        if not (0<bid<=ask and 0<=now-quote_ms<=self.cfg.max_quote_age_ms): return None
+        self.mark(bid,ask)
+        q=self.pending
+        if not q or now<q['due'] or quote_ms<q['due']: return None
+        cfg=self.cfg; slip=cfg.extra_slip_pct/100; fee=cfg.fee_pct/100
+        if q['kind']=='entry':
+            s=q['side']; fill=ask*(1+slip) if s==1 else bid*(1-slip); r=s*(fill-q['stop'])
+            size=min(self.balance/(fill*(1+fee)),self.balance*cfg.risk_pct/100/r) if r>0 and self.balance>0 else 0
+            self.pending=None
+            if not self.enabled or size<=0 or size>(ask_size if s==1 else bid_size): self.rejected+=1; return {'event':'entry_skipped'}
+            f=size*fill*fee; self.balance-=f
+            self.position={'side':s,'entry':fill,'qty':size,'stop':q['stop'],'target':fill+s*cfg.rr*r,'entry_fee':f,'entry_ms':now,'pattern':q['pattern'],'entry_signal':q['signal_price'],'entry_delay_ms':now-q['signal_ms']}
+            return {'event':'entry'}
+        p=self.position
+        if p is None: self.pending=None; return None
+        s=p['side']; size=p['qty']
+        if size>(bid_size if s==1 else ask_size): return None
+        fill=bid*(1-slip) if s==1 else ask*(1+slip); f=fill*size*fee
+        pnl=s*size*(fill-p['entry'])-f-p['entry_fee']; self.balance+=pnl+p['entry_fee']; self.trades+=1
+        if pnl>0: self.wins+=1; self.gp+=pnl
+        else: self.gl-=pnl
+        record=dict(p,exit=fill,exit_ms=now,exit_signal=q['signal_price'],exit_delay_ms=now-q['signal_ms'],reason=q['reason'],pnl=pnl,exit_fee=f,balance=self.balance,mode=self.mode)
+        self.position=None; self.pending=None; self.mark(bid,ask)
+        return {'event':'exit','trade':record}
+    def mark(self,bid,ask):
+        eq=self.equity(bid,ask); self.peak=max(self.peak,eq); self.dd=max(self.dd,1-eq/self.peak)
+    def equity(self,bid=None,ask=None):
+        p=self.position
+        if not p: return self.balance
+        price=(bid if p['side']==1 else ask) or self.last or p['entry']; price*=1-p['side']*self.cfg.extra_slip_pct/100
+        return self.balance+p['side']*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100
+    def state(self,bid=None,ask=None):
+        return {'mode':self.mode,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars)}
