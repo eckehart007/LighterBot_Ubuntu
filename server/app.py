@@ -1,4 +1,5 @@
-import asyncio, json, os, sqlite3, time, urllib.request, math
+import asyncio, csv, json, os, sqlite3, time, urllib.request, math
+from datetime import datetime, timedelta, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
 import numpy as np
@@ -116,23 +117,117 @@ async def control(mode:str,action:str):
 async def trades(): return [json.loads(x[0]) for x in DB.execute('SELECT payload FROM trades ORDER BY id DESC LIMIT 1000')]
 @app.get('/market')
 async def data(): return {'market':market,'candles':DB.execute('SELECT * FROM candles ORDER BY ts DESC LIMIT 300').fetchall(),'quotes':DB.execute('SELECT * FROM quotes ORDER BY ts DESC LIMIT 300').fetchall()}
+# Virtual datasets: the existing Windows client can submit these names as usual.
+MULTIYEAR = {f'BTCUSD_bitstamp_1min_{n}years.csv': tuple(range(2026-n, 2026))
+             for n in (3, 5, 10)}
+
+def annual_path(year):
+    return DATASET_ROOT / f'BTCUSD_bitstamp_1min_{year}.csv'
+
+def safe_dataset(path):
+    path = path.resolve()
+    return path.parent == DATASET_ROOT and path.suffix == '.csv' and path.is_file()
+
+ALL_HISTORY = 'BTCUSD_bitstamp_1min_all_history.csv'
+
+def available_years():
+    prefix = 'BTCUSD_bitstamp_1min_'
+    return tuple(sorted(int(p.stem[len(prefix):]) for p in DATASET_ROOT.glob(prefix+'[0-9][0-9][0-9][0-9].csv') if safe_dataset(p)))
+
+def endpoint(path, last=False):
+    with path.open('rb') as f:
+        if last:
+            f.seek(0, 2)
+            f.seek(max(0,f.tell()-8192))
+            line = f.read().splitlines()[-1]
+        else:
+            f.readline()
+            line = f.readline()
+    return datetime.fromisoformat(line.decode('utf-8-sig').split(',')[0].replace('Z','+00:00'))
+
+def list_datasets():
+    names = {p.name for p in DATASET_ROOT.glob('*.csv') if safe_dataset(p)}
+    names.update(name for name, years in MULTIYEAR.items()
+                 if all(safe_dataset(annual_path(y)) for y in years))
+    years = available_years()
+    if years and years == tuple(range(years[0],years[-1]+1)):
+        names.add(ALL_HISTORY)
+    return sorted(names)
+
+def load_dataset(name):
+    if name not in MULTIYEAR and name != ALL_HISTORY:
+        path = (DATASET_ROOT / name).resolve()
+        if not safe_dataset(path):
+            raise ValueError('Dataset not found in server data directory')
+        a, first, last = load_csv(path)
+        return a, first, last, None
+
+    is_all = name == ALL_HISTORY
+    years = available_years() if is_all else MULTIYEAR[name]
+    if not years or years != tuple(range(years[0],years[-1]+1)):
+        raise ValueError('Annual datasets are missing or non-contiguous')
+    step = timedelta(minutes=1)
+    first = endpoint(annual_path(years[0])) if is_all else datetime(years[0], 1, 1, tzinfo=timezone.utc)
+    end = endpoint(annual_path(years[-1]), last=True)+step if is_all else datetime(years[-1]+1, 1, 1, tzinfo=timezone.utc)
+    count = (end-first)//step
+    # Allocate OHLC once, without a list of millions of Python tuples.
+    a = np.empty((count, 4), dtype=np.float64)
+    index = 0
+    expected = first
+    for year in years:
+        path = annual_path(year)
+        if not safe_dataset(path):
+            raise ValueError(f'Missing annual dataset: {path.name}')
+        year_end = end if year == years[-1] else datetime(year+1, 1, 1, tzinfo=timezone.utc)
+        with path.open(newline='', encoding='utf-8-sig') as f:
+            reader = csv.reader(f)
+            header = next(reader, [])
+            try:
+                columns = [header.index(k) for k in ('datetime_utc','open','high','low','close')]
+            except ValueError as exc:
+                raise ValueError(f'Invalid CSV header: {path.name}') from exc
+            for row in reader:
+                try:
+                    t = datetime.fromisoformat(row[columns[0]].replace('Z','+00:00'))
+                    o,h,l,c = (float(row[k]) for k in columns[1:])
+                except (ValueError, IndexError) as exc:
+                    raise ValueError(f'Invalid row in {path.name}, line {reader.line_num}') from exc
+                if t != expected or t >= year_end or index >= count:
+                    raise ValueError(f'Non-contiguous or unexpected minute in {path.name}: expected {expected}, got {t}')
+                if not all(math.isfinite(x) and x>0 for x in (o,h,l,c)) or h<max(o,c) or l>min(o,c) or l>h:
+                    raise ValueError(f'Invalid OHLC in {path.name} at {t}')
+                a[index] = (o,h,l,c)
+                index += 1
+                expected += step
+        if expected != year_end:
+            raise ValueError(f'Incomplete annual dataset: {path.name}, expected through {year_end-step}')
+    if index != count:
+        raise ValueError('Incorrect multi-year row count')
+    return a, first, end-step, None if is_all else len(years)
+
 @app.get('/datasets')
-async def datasets(): return sorted(p.name for p in DATASET_ROOT.glob('*.csv') if p.is_file())
+async def datasets(): return list_datasets()
 class BacktestRequest(BaseModel):
     dataset:str='BTCUSD_bitstamp_1min_2025.csv'; timeframe:int=1; cost_pct:float=Field(.01,ge=0,lt=10); mode:str='both'; delay_entry:bool=False; legacy_fills:bool=False
 lock=asyncio.Lock()
 def run_test(req,settings):
-    path=(DATASET_ROOT/req.dataset).resolve()
-    if path.parent!=DATASET_ROOT or path.suffix!='.csv' or not path.is_file(): raise ValueError('Dataset not found in server data directory')
     tf=req.timeframe
     if tf<1 or 60%tf or req.mode not in ('both','profit','always','off'): raise ValueError('Invalid timeframe or mode')
-    a,first,last=load_csv(path)
-    if len(a)<tf*3 or first.minute%tf: raise ValueError('Insufficient or misaligned data')
-    a=a[:len(a)//tf*tf]; b=aggregate(a,tf); sig,lo,hi=patterns(b); out=[]
+    a,first,last,period_years=load_dataset(req.dataset)
+    offset = (-first.minute)%tf
+    if req.dataset != ALL_HISTORY and offset: raise ValueError('Misaligned data')
+    if len(a)-offset<tf*3: raise ValueError('Insufficient data')
+    first += timedelta(minutes=offset)
+    a=a[offset:offset+(len(a)-offset)//tf*tf]; last=first+timedelta(minutes=len(a)-1)
+    b=a if tf==1 else aggregate(a,tf); sig,lo,hi=patterns(b); out=[]
+    years = period_years or (len(a)/1440/365.2425)
     for m in (['profit','always'] if req.mode=='both' else [req.mode]):
         r=backtest(a,b,sig,lo,hi,tf,{'off':0,'profit':1,'always':2}[m],req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,settings.buffer_pct/100,settings.rr,1,req.delay_entry,req.legacy_fills)
         out.append(dict(mode=m,**{k:float(v) if math.isfinite(v) else None for k,v in zip('equity return_pct drawdown_pct trades win_pct profit_factor avg_hold_min signals'.split(),r)}))
-    return {'dataset':req.dataset,'bars':len(a),'first':str(first),'last':str(last),'model':'OHLC research; not actual fills; no funding','request':req.model_dump(),'results':out}
+        equity = out[-1]['equity']
+        cagr = 100 * math.expm1(math.log(equity/settings.capital)/years) if equity is not None and equity > 0 else (-100.0 if equity is not None else None)
+        out[-1]['cagr_pct'] = cagr if cagr is not None and math.isfinite(cagr) else None
+    return {'dataset':req.dataset,'bars':len(a),'first':str(first),'last':str(last),'period_years':years,'model':'OHLC research; not actual fills; no funding','request':req.model_dump(),'results':out}
 @app.post('/backtest')
 async def test(req:BacktestRequest):
     if lock.locked(): raise HTTPException(409,'Backtest already running')
