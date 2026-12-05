@@ -9,6 +9,7 @@ from paper import Paper, Settings
 from strategy import load_csv, aggregate, patterns, backtest
 
 ROOT=Path(os.environ.get('LIGHTERBOT_DATA',Path(__file__).resolve().parents[1]/'data')).resolve(); ROOT.mkdir(parents=True,exist_ok=True)
+DATASET_ROOT = (Path(__file__).resolve().parents[1] / 'data').resolve()
 DB=sqlite3.connect(ROOT/'lighterbot.sqlite3',check_same_thread=False); DB.execute('PRAGMA journal_mode=WAL')
 DB.executescript('''CREATE TABLE IF NOT EXISTS state(mode TEXT PRIMARY KEY, payload TEXT NOT NULL); CREATE TABLE IF NOT EXISTS trades(id INTEGER PRIMARY KEY, mode TEXT, payload TEXT); CREATE TABLE IF NOT EXISTS candles(ts INTEGER PRIMARY KEY,o REAL,h REAL,l REAL,c REAL); CREATE TABLE IF NOT EXISTS quotes(ts INTEGER PRIMARY KEY,bid REAL,ask REAL); CREATE TABLE IF NOT EXISTS config(id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT);''')
 row=DB.execute('SELECT payload FROM config WHERE id=1').fetchone(); cfg=Settings(**json.loads(row[0])) if row else Settings()
@@ -116,13 +117,13 @@ async def trades(): return [json.loads(x[0]) for x in DB.execute('SELECT payload
 @app.get('/market')
 async def data(): return {'market':market,'candles':DB.execute('SELECT * FROM candles ORDER BY ts DESC LIMIT 300').fetchall(),'quotes':DB.execute('SELECT * FROM quotes ORDER BY ts DESC LIMIT 300').fetchall()}
 @app.get('/datasets')
-async def datasets(): return sorted(p.name for p in ROOT.glob('*.csv') if p.is_file())
+async def datasets(): return sorted(p.name for p in DATASET_ROOT.glob('*.csv') if p.is_file())
 class BacktestRequest(BaseModel):
     dataset:str='BTCUSD_bitstamp_1min_2025.csv'; timeframe:int=1; cost_pct:float=Field(.01,ge=0,lt=10); mode:str='both'; delay_entry:bool=False; legacy_fills:bool=False
 lock=asyncio.Lock()
 def run_test(req,settings):
-    path=(ROOT/req.dataset).resolve()
-    if path.parent!=ROOT or path.suffix!='.csv' or not path.is_file(): raise ValueError('Dataset not found in server data directory')
+    path=(DATASET_ROOT/req.dataset).resolve()
+    if path.parent!=DATASET_ROOT or path.suffix!='.csv' or not path.is_file(): raise ValueError('Dataset not found in server data directory')
     tf=req.timeframe
     if tf<1 or 60%tf or req.mode not in ('both','profit','always','off'): raise ValueError('Invalid timeframe or mode')
     a,first,last=load_csv(path)
