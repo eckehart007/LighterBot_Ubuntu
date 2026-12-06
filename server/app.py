@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 from paper import Paper, Settings
 from depth import DepthPaper, OrderBook, ENTRY_SLIP_PCT, MIN_FILL
-from strategy import load_csv, aggregate, patterns, backtest
+from strategy import load_csv, aggregate, patterns, backtest, backtest_tr
 
 ROOT=Path(os.environ.get('LIGHTERBOT_DATA',Path(__file__).resolve().parents[1]/'data')).resolve(); ROOT.mkdir(parents=True,exist_ok=True)
 DATASET_ROOT = (Path(__file__).resolve().parents[1] / 'data').resolve()
@@ -21,7 +21,7 @@ DB=sqlite3.connect(DB_PATH); DB.execute('PRAGMA journal_mode=WAL')
 DB.executescript('''CREATE TABLE IF NOT EXISTS state(mode TEXT PRIMARY KEY, payload TEXT NOT NULL); CREATE TABLE IF NOT EXISTS trades(id INTEGER PRIMARY KEY, mode TEXT, payload TEXT); CREATE TABLE IF NOT EXISTS candles(ts INTEGER PRIMARY KEY,o REAL,h REAL,l REAL,c REAL); CREATE TABLE IF NOT EXISTS quotes(ts INTEGER PRIMARY KEY,bid REAL,ask REAL); CREATE TABLE IF NOT EXISTS config(id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT);''')
 DB.executescript('''CREATE TABLE IF NOT EXISTS rejected_trades(id INTEGER PRIMARY KEY, mode TEXT NOT NULL, ts INTEGER NOT NULL, payload TEXT NOT NULL); CREATE INDEX IF NOT EXISTS rejected_mode_id ON rejected_trades(mode,id);''')
 row=DB.execute('SELECT payload FROM config WHERE id=1').fetchone(); cfg=Settings(**json.loads(row[0])) if row else Settings()
-MODES=('profit','always','profit_depth','always_depth')
+MODES=('profit','always','profit_depth','always_depth','tr_profit','tr_profit_depth')
 def make_engine(mode): return (DepthPaper if mode.endswith('_depth') else Paper)(mode,cfg)
 engines={m:make_engine(m) for m in MODES}
 for m,e in engines.items():
@@ -231,7 +231,7 @@ async def lifespan(app):
 app=FastAPI(title='LighterBot V1 — PAPER ONLY',lifespan=lifespan)
 @app.get('/status')
 async def status():
-    return {'version':'1.2-threaded-mfe-mae','paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
+    return {'version':'1.3-tr-scalping','paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
 @app.get('/performance')
 async def perf(): return performance()
 @app.get('/settings')
@@ -394,11 +394,11 @@ def load_dataset(name):
 @app.get('/datasets')
 async def datasets(): return list_datasets()
 class BacktestRequest(BaseModel):
-    dataset:str='BTCUSD_bitstamp_1min_2025.csv'; timeframe:int=1; cost_pct:float=Field(.01,ge=0,lt=10); mode:str='both'; delay_entry:bool=False; legacy_fills:bool=False
+    dataset:str='BTCUSD_bitstamp_1min_2025.csv'; timeframe:int=1; cost_pct:float=Field(.01,ge=0,lt=10); mode:str='both'; delay_entry:bool=False; legacy_fills:bool=False; tr_execution:str='next_open'
 lock=asyncio.Lock()
 def run_test(req,settings):
     tf=req.timeframe
-    if tf<1 or 60%tf or req.mode not in ('both','profit','always','off'): raise ValueError('Invalid timeframe or mode')
+    if tf<1 or 60%tf or req.mode not in ('both','profit','always','off','tr_profit') or req.tr_execution not in ('next_open','ohlc_touch'): raise ValueError('Invalid timeframe or mode')
     a,first,last,period_years=load_dataset(req.dataset)
     offset = (-first.minute)%tf
     if req.dataset != ALL_HISTORY and offset: raise ValueError('Misaligned data')
@@ -408,12 +408,15 @@ def run_test(req,settings):
     b=a if tf==1 else aggregate(a,tf); sig,lo,hi=patterns(b); out=[]
     years = period_years or (len(a)/1440/365.2425)
     for m in (['profit','always'] if req.mode=='both' else [req.mode]):
-        r=backtest(a,b,sig,lo,hi,tf,{'off':0,'profit':1,'always':2}[m],req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,settings.buffer_pct/100,settings.rr,1,req.delay_entry,req.legacy_fills)
+        if m=='tr_profit':
+            r=backtest_tr(a,b,sig,lo,hi,tf,req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,req.tr_execution=='next_open')
+        else:
+            r=backtest(a,b,sig,lo,hi,tf,{'off':0,'profit':1,'always':2}[m],req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,settings.buffer_pct/100,settings.rr,1,req.delay_entry,req.legacy_fills)
         out.append(dict(mode=m,**{k:float(v) if math.isfinite(v) else None for k,v in zip('equity return_pct drawdown_pct trades win_pct profit_factor avg_hold_min signals'.split(),r)}))
         equity = out[-1]['equity']
         cagr = 100 * math.expm1(math.log(equity/settings.capital)/years) if equity is not None and equity > 0 else (-100.0 if equity is not None else None)
         out[-1]['cagr_pct'] = cagr if cagr is not None and math.isfinite(cagr) else None
-    return {'dataset':req.dataset,'bars':len(a),'first':str(first),'last':str(last),'period_years':years,'model':'OHLC research; not actual fills; no funding','request':req.model_dump(),'results':out}
+    return {'dataset':req.dataset,'bars':len(a),'first':str(first),'last':str(last),'period_years':years,'model':('TR scalping: '+('both sides next minute open; coarse delay stress test' if req.tr_execution=='next_open' else 'OHLC touch proxy; stop first on ambiguous bars; optimistic entry timing')+'; no actual fills or funding' if req.mode=='tr_profit' else 'OHLC research; not actual fills; no funding'),'request':req.model_dump(),'results':out}
 @app.post('/backtest')
 async def test(req:BacktestRequest):
     if lock.locked(): raise HTTPException(409,'Backtest already running')

@@ -46,6 +46,22 @@ def pattern_at(b, i):
     k=max(x,y)
     return (x if x else -y), np.min(b[i-k+1:i+1,2]), np.max(b[i-k+1:i+1,1])
 
+
+TR_STOP_MULT = 0.20
+TR_TARGET_FRACTION = 0.002
+
+@njit
+def true_range(high, low, previous_close):
+    return max(high-low, abs(high-previous_close), abs(low-previous_close))
+
+@njit
+def tr_levels(entry, side, distance):
+    return entry-side*distance, entry*(1+side*TR_TARGET_FRACTION)
+
+@njit
+def tr_stop_distance(high, low, previous_close):
+    return TR_STOP_MULT*true_range(high,low,previous_close)
+
 @njit
 def patterns(b):
     n=len(b); sig=np.zeros(n,np.int8); lo=np.zeros(n); hi=np.zeros(n)
@@ -118,6 +134,79 @@ def backtest(a,b,sig,lo,hi,tf,trail_mode,entry_slip,exit_slip,fee,
                 else: gl-=pnl
                 side=0
         mark=eq if side==0 else eq+side*q*(c*(1-side*exit_slip)-entry)-q*c*fee
+        peak=max(peak,mark); dd=max(dd,1-mark/peak)
+        if eq<=0: break
+    return eq,100*(eq/capital-1),100*dd,n,100*wins/max(n,1),gp/gl if gl>0 else math.inf,duration/max(n,1),orders
+
+
+
+@njit
+def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=True):
+    """TR Scalping, Profit Only. With delayed=True, triggers fill next minute open
+    on BOTH sides. This is a coarse stress test, not a 300 ms/1 s fill model.
+    With delayed=False, OHLC touch proxy (stop first on ambiguous candles).
+    """
+    eq=capital; peak=eq; dd=0.; side=0; qty=0.; entry=0.; stop=0.; tp=0.
+    watch=0; level=0.; distance=0.; pending=0; p_dist=0.; exit_pending=False
+    n=0; wins=0; gp=0.; gl=0.; orders=0; entj=0; duration=0.; entryfee=0.
+    for j in range(len(a)):
+        o,h,l,c=a[j]; k=j//tf-1; new=False
+        if j%tf==0:
+            if side!=0 and not exit_pending and k>=0 and side*(b[k,3]-entry)>=0:
+                stop=max(stop,b[k,2]) if side==1 else min(stop,b[k,1])
+            watch=0
+            if side==0 and pending==0 and k>=2 and sig[k]!=0:
+                distance=tr_stop_distance(b[k,1],b[k,2],b[k-1,3])
+                if distance>0:
+                    watch=sig[k]; level=hi[k] if watch==1 else lo[k]
+        # An exit triggered on a previous minute executes before this minute's prices.
+        if side!=0 and exit_pending:
+            fill=o*(1-side*exit_slip); exitfee=qty*fill*fee
+            pnl=side*qty*(fill-entry)-exitfee-entryfee
+            eq+=pnl+entryfee; n+=1; duration+=j-entj+1
+            if pnl>0: wins+=1; gp+=pnl
+            else: gl-=pnl
+            side=0; exit_pending=False
+        s=0; raw=0.; dist=0.
+        if side==0 and pending!=0:
+            s=pending; raw=o*(1+s*entry_slip); dist=p_dist; pending=0
+        if side==0 and s==0 and watch!=0:
+            if (watch==1 and h>=level) or (watch==-1 and l<=level):
+                orders+=1; w=watch; watch=0
+                if delayed:
+                    if j+1<len(a): pending=w; p_dist=distance
+                else:
+                    s=w; raw=(max(o,level) if w==1 else min(o,level))*(1+s*entry_slip); dist=distance
+        if s!=0:
+            if eq>0 and dist>0 and raw>0:
+                side=s; entry=raw; stop,tp=tr_levels(entry,side,dist)
+                if stop>0 and tp>0:
+                    qty=min(eq/(entry*(1+fee)),eq*risk/dist)
+                    entryfee=qty*entry*fee; eq-=entryfee; entj=j; new=True
+                else: side=0
+            watch=0
+        if side!=0:
+            x=0.
+            if side==1:
+                if (not new or delayed) and o<=stop: x=o
+                elif (not new or delayed) and o>=tp: x=o
+                elif l<=stop: x=stop
+                elif h>=tp: x=tp
+            else:
+                if (not new or delayed) and o>=stop: x=o
+                elif (not new or delayed) and o<=tp: x=o
+                elif h>=stop: x=stop
+                elif l<=tp: x=tp
+            if j==len(a)-1: x=c if delayed or x==0 else x
+            elif delayed and x>0: exit_pending=True; x=0.
+            if x>0:
+                fill=x*(1-side*exit_slip); exitfee=qty*fill*fee
+                pnl=side*qty*(fill-entry)-exitfee-entryfee
+                eq+=pnl+entryfee; n+=1; duration+=j-entj+1
+                if pnl>0: wins+=1; gp+=pnl
+                else: gl-=pnl
+                side=0; exit_pending=False
+        mark=eq if side==0 else eq+side*qty*(c*(1-side*exit_slip)-entry)-qty*c*fee
         peak=max(peak,mark); dd=max(dd,1-mark/peak)
         if eq<=0: break
     return eq,100*(eq/capital-1),100*dd,n,100*wins/max(n,1),gp/gl if gl>0 else math.inf,duration/max(n,1),orders

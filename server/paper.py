@@ -1,7 +1,7 @@
 """Paper-only event-driven strategy. All prices are simulated, never sent to exchange."""
 from dataclasses import dataclass, asdict
 import numpy as np
-from strategy import pattern_at, PATTERN_NAMES
+from strategy import pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels
 
 @dataclass
 class Settings:
@@ -17,6 +17,8 @@ class Settings:
 class Paper:
     def __init__(self, mode, settings):
         self.mode=mode; self.cfg=settings; self.balance=settings.capital; self.peak=self.balance; self.dd=0.; self.position=None; self.pending=None; self.watch=None; self.enabled=False; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.trades=0; self.wins=0; self.gp=0.; self.gl=0.; self.rejected=0; self.skip_first=True
+    @property
+    def tr_scalping(self): return self.mode in ("tr_profit","tr_profit_depth")
     def gap(self):
         self.interrupt_excursion()
         self.bars=[]; self.minute=None; self.bar=None; self.watch=None; self.skip_first=True
@@ -31,13 +33,20 @@ class Paper:
     def close_bar(self, bar):
         self.bars.append(bar); self.bars=self.bars[-100:]; self.watch=None
         p=self.position
-        if p and not self.pending and (self.mode.removesuffix('_depth')=='always' or (self.mode.removesuffix('_depth')=='profit' and p['side']*(bar[3]-p['entry'])>=0)):
+        if p and not self.pending and (self.mode.removesuffix('_depth')=='always' or ((self.mode.removesuffix('_depth')=='profit' or self.tr_scalping) and p['side']*(bar[3]-p['entry'])>=0)):
             p['stop']=max(p['stop'],bar[2]) if p['side']==1 else min(p['stop'],bar[1])
         if self.enabled and not p and not self.pending and len(self.bars)>=3:
             code,lo,hi=pattern_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)
             if code:
                 s=1 if code>0 else -1
                 self.watch={'side':s,'level':float(hi if s==1 else lo),'stop':float(lo*(1-self.cfg.buffer_pct/100) if s==1 else hi*(1+self.cfg.buffer_pct/100)),'pattern':PATTERN_NAMES[int(code)]}
+                if self.tr_scalping:
+                    tr=float(true_range(bar[1],bar[2],self.bars[-2][3]))
+                    dist=float(tr_stop_distance(bar[1],bar[2],self.bars[-2][3]))
+                    if dist<=0: self.watch=None
+                    else:
+                        self.watch.update(signal_tr=tr,stop_distance=dist)
+
     def tick(self, ts, price, now):
         minute=ts//60000
         if self.minute is not None and minute<self.minute: return None
@@ -72,7 +81,13 @@ class Paper:
         if not q or now<q['due'] or quote_ms<q['due']: return None
         cfg=self.cfg; slip=cfg.extra_slip_pct/100; fee=cfg.fee_pct/100
         if q['kind']=='entry':
-            s=q['side']; fill=ask*(1+slip) if s==1 else bid*(1-slip); r=s*(fill-q['stop'])
+            s=q['side']; fill=ask*(1+slip) if s==1 else bid*(1-slip)
+            if self.tr_scalping:
+                r=q['stop_distance']; stop,target=tr_levels(fill,s,r)
+                q=dict(q,stop=stop)
+                if stop<=0 or target<=0: r=0.
+            else:
+                r=s*(fill-q['stop']); target=fill+s*cfg.rr*r
             size=min(self.balance/(fill*(1+fee)),self.balance*cfg.risk_pct/100/r) if r>0 and self.balance>0 else 0
             self.pending=None
             available_size=ask_size if s==1 else bid_size
@@ -99,7 +114,8 @@ class Paper:
                     'spread_pct':100*(ask-bid)/((ask+bid)/2),
                     'balance_usdc':self.balance,'rejected_count':self.rejected}}
             f=size*fill*fee; self.balance-=f
-            self.position={'side':s,'entry':fill,'qty':size,'stop':q['stop'],'target':fill+s*cfg.rr*r,'entry_fee':f,'entry_ms':now,'pattern':q['pattern'],'entry_signal':q['signal_price'],'entry_delay_ms':now-q['signal_ms']}
+            self.position={'side':s,'entry':fill,'qty':size,'stop':q['stop'],'target':target,'entry_fee':f,'entry_ms':now,'pattern':q['pattern'],'entry_signal':q['signal_price'],'entry_delay_ms':now-q['signal_ms']}
+            if self.tr_scalping: self.position.update(signal_tr=q['signal_tr'],stop_distance=q['stop_distance'],initial_stop=q['stop'])
             self.init_excursion(now)
             self.observe_excursion(bid,ask,now)
             return {'event':'entry'}
