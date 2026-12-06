@@ -18,6 +18,7 @@ class Paper:
     def __init__(self, mode, settings):
         self.mode=mode; self.cfg=settings; self.balance=settings.capital; self.peak=self.balance; self.dd=0.; self.position=None; self.pending=None; self.watch=None; self.enabled=False; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.trades=0; self.wins=0; self.gp=0.; self.gl=0.; self.rejected=0; self.skip_first=True
     def gap(self):
+        self.interrupt_excursion()
         self.bars=[]; self.minute=None; self.bar=None; self.watch=None; self.skip_first=True
         if self.pending and self.pending['kind']=='entry': self.pending=None
         # Open positions survive a feed break; no fabricated fills.
@@ -66,7 +67,7 @@ class Paper:
         This is deliberately not a full depth or partial-fill matching engine.
         """
         if not (0<bid<=ask and 0<=now-quote_ms<=self.cfg.max_quote_age_ms): return None
-        self.mark(bid,ask)
+        self.mark(bid,ask,now)
         q=self.pending
         if not q or now<q['due'] or quote_ms<q['due']: return None
         cfg=self.cfg; slip=cfg.extra_slip_pct/100; fee=cfg.fee_pct/100
@@ -99,6 +100,8 @@ class Paper:
                     'balance_usdc':self.balance,'rejected_count':self.rejected}}
             f=size*fill*fee; self.balance-=f
             self.position={'side':s,'entry':fill,'qty':size,'stop':q['stop'],'target':fill+s*cfg.rr*r,'entry_fee':f,'entry_ms':now,'pattern':q['pattern'],'entry_signal':q['signal_price'],'entry_delay_ms':now-q['signal_ms']}
+            self.init_excursion(now)
+            self.observe_excursion(bid,ask,now)
             return {'event':'entry'}
         p=self.position
         if p is None: self.pending=None; return None
@@ -108,11 +111,44 @@ class Paper:
         pnl=s*size*(fill-p['entry'])-f-p['entry_fee']; self.balance+=pnl+p['entry_fee']; self.trades+=1
         if pnl>0: self.wins+=1; self.gp+=pnl
         else: self.gl-=pnl
-        record=dict(p,exit=fill,exit_ms=now,exit_signal=q['signal_price'],exit_delay_ms=now-q['signal_ms'],reason=q['reason'],pnl=pnl,exit_fee=f,balance=self.balance,mode=self.mode)
-        self.position=None; self.pending=None; self.mark(bid,ask)
+        self.observe_pnl(pnl,now)
+        record=dict(p,giveback_usdc=p['mfe_usdc']-pnl,exit=fill,exit_ms=now,exit_signal=q['signal_price'],exit_delay_ms=now-q['signal_ms'],reason=q['reason'],pnl=pnl,exit_fee=f,balance=self.balance,mode=self.mode)
+        self.position=None; self.pending=None; self.mark(bid,ask,now)
         return {'event':'exit','trade':record}
-    def mark(self,bid,ask):
+    def init_excursion(self,now,interrupted=False):
+        """Zero anchored extrema of estimated net P&L, at observed executable-side quotes.
+        Best bid/ask marks are not guarantees of liquidity or future fills.
+        """
+        p=self.position
+        if p is None or 'mfe_usdc' in p: return
+        p.update(mfe_usdc=0.,mae_usdc=0.,mfe_ms=now,mae_ms=now,
+                 mfe_mae_observed_from_ms=now,mfe_mae_interrupted=interrupted,
+                 mfe_pct=0.,mae_pct=0.)
+    def interrupt_excursion(self):
+        if self.position is not None:
+            self.position['mfe_mae_interrupted']=True
+    def observe_pnl(self,pnl,now):
+        p=self.position
+        if p is None: return
+        if 'mfe_usdc' not in p: self.init_excursion(now,interrupted=True)
+        notional=p['entry']*p.get('initial_qty',p['qty'])
+        if pnl>p['mfe_usdc']:
+            p['mfe_usdc']=pnl; p['mfe_ms']=now
+            p['mfe_pct']=100*pnl/notional if notional else 0.
+        if pnl<p['mae_usdc']:
+            p['mae_usdc']=pnl; p['mae_ms']=now
+            p['mae_pct']=100*pnl/notional if notional else 0.
+    def observe_excursion(self,bid,ask,now):
+        p=self.position
+        if p is None: return
+        s=p['side']; price=(bid if s==1 else ask)*(1-s*self.cfg.extra_slip_pct/100)
+        # Include already realized partial exits and estimated closing fees on remaining size.
+        pnl=(p.get('exit_gross',0.)-p.get('exit_fees',0.)-p['entry_fee']
+             +s*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100)
+        self.observe_pnl(pnl,now)
+    def mark(self,bid,ask,now=None):
         eq=self.equity(bid,ask); self.peak=max(self.peak,eq); self.dd=max(self.dd,1-eq/self.peak)
+        if now is not None: self.observe_excursion(bid,ask,now)
     def equity(self,bid=None,ask=None):
         p=self.position
         if not p: return self.balance

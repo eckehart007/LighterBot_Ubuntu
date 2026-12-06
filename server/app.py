@@ -1,6 +1,10 @@
 import asyncio, csv, json, os, sqlite3, time, urllib.request, math
 from datetime import datetime, timedelta, timezone
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, closing
+from collections import deque
+from copy import deepcopy
+from fastapi.responses import JSONResponse
+from storage import StorageWriter, StorageError
 from pathlib import Path
 import numpy as np
 import websockets
@@ -12,7 +16,8 @@ from strategy import load_csv, aggregate, patterns, backtest
 
 ROOT=Path(os.environ.get('LIGHTERBOT_DATA',Path(__file__).resolve().parents[1]/'data')).resolve(); ROOT.mkdir(parents=True,exist_ok=True)
 DATASET_ROOT = (Path(__file__).resolve().parents[1] / 'data').resolve()
-DB=sqlite3.connect(ROOT/'lighterbot.sqlite3',check_same_thread=False); DB.execute('PRAGMA journal_mode=WAL')
+DB_PATH=ROOT/'lighterbot.sqlite3'
+DB=sqlite3.connect(DB_PATH); DB.execute('PRAGMA journal_mode=WAL')
 DB.executescript('''CREATE TABLE IF NOT EXISTS state(mode TEXT PRIMARY KEY, payload TEXT NOT NULL); CREATE TABLE IF NOT EXISTS trades(id INTEGER PRIMARY KEY, mode TEXT, payload TEXT); CREATE TABLE IF NOT EXISTS candles(ts INTEGER PRIMARY KEY,o REAL,h REAL,l REAL,c REAL); CREATE TABLE IF NOT EXISTS quotes(ts INTEGER PRIMARY KEY,bid REAL,ask REAL); CREATE TABLE IF NOT EXISTS config(id INTEGER PRIMARY KEY CHECK(id=1), payload TEXT);''')
 DB.executescript('''CREATE TABLE IF NOT EXISTS rejected_trades(id INTEGER PRIMARY KEY, mode TEXT NOT NULL, ts INTEGER NOT NULL, payload TEXT NOT NULL); CREATE INDEX IF NOT EXISTS rejected_mode_id ON rejected_trades(mode,id);''')
 row=DB.execute('SELECT payload FROM config WHERE id=1').fetchone(); cfg=Settings(**json.loads(row[0])) if row else Settings()
@@ -23,18 +28,74 @@ for m,e in engines.items():
     row=DB.execute('SELECT payload FROM state WHERE mode=?',(m,)).fetchone()
     if row:
         d=json.loads(row[0]); e.balance=d['balance']; e.position=d['position']; e.trades=d['trades']; e.wins=d['wins']; e.gp=d['gp']; e.gl=d['gl']; e.dd=d['drawdown_pct']/100; e.peak=d['peak']; e.rejected=d['rejected']; e.pending=d.get('pending') if d.get('pending',{} ) and d['pending']['kind']=='exit' else None
+        if e.position: e.interrupt_excursion() # no observations during downtime
         if e.pending: e.pending['due']=0 # a fresh quote is required after restart
 depth_market={'connected':False,'bid':None,'ask':None,'quote_ms':0,'error':'Connecting','nonce':None,'bid_levels':0,'ask_levels':0}
 market={'connected':False,'symbol':'BTC','bid':None,'ask':None,'quote_ms':0,'last':None,'error':'Connecting','market_id':None}; last_sample=0
 HOST='https://mainnet.zklighter.elliot.ai'; WS='wss://mainnet.zklighter.elliot.ai/stream?readonly=true'
 def nowms(): return time.time_ns()//1000000
 DB.executescript('''CREATE TABLE IF NOT EXISTS execution_events(id INTEGER PRIMARY KEY,mode TEXT NOT NULL,ts INTEGER NOT NULL,payload TEXT NOT NULL); CREATE INDEX IF NOT EXISTS execution_mode_id ON execution_events(mode,id);''')
+DB.close()  # startup connection only; runtime writes belong to sqlite-writer
+writer=StorageWriter(DB_PATH)
+loop_lags=deque(maxlen=1200)
+fill_timing={m:deque(maxlen=200) for m in MODES}
+storage_fault=None
+
+def state_op(e,trade=None,rejection=None,execution=None):
+    return ('state',e.mode,e.state(),trade,rejection,execution,nowms())
+
+def submit(ops,ack=False):
+    global storage_fault
+    try: return writer.submit(ops,ack=ack)
+    except StorageError as exc:
+        storage_fault=str(exc)
+        for e in engines.values(): e.stop()
+        raise
+
 def persist(e,trade=None,rejection=None,execution=None):
-    with DB:
-        if trade: DB.execute('INSERT INTO trades(mode,payload) VALUES(?,?)',(e.mode,json.dumps(trade)))
-        if rejection: DB.execute('INSERT INTO rejected_trades(mode,ts,payload) VALUES(?,?,?)',(e.mode,rejection['rejected_ms'],json.dumps(rejection)))
-        if execution: DB.execute('INSERT INTO execution_events(mode,ts,payload) VALUES(?,?,?)',(e.mode,nowms(),json.dumps(execution)))
-        DB.execute('INSERT OR REPLACE INTO state VALUES(?,?)',(e.mode,json.dumps(e.state())))
+    submit([state_op(e,trade,rejection,execution)])
+
+async def monitor(tasks):
+    global storage_fault
+    loop=asyncio.get_running_loop()
+    while True:
+        start=loop.time()
+        await asyncio.sleep(.05)
+        loop_lags.append(max(0.,(loop.time()-start-.05)*1000))
+        if writer.error or storage_fault:
+            storage_fault=storage_fault or writer.error
+            for e in engines.values(): e.stop()
+            for task in tasks: task.cancel()
+            market.update(connected=False,error=storage_fault)
+            depth_market.update(connected=False,error=storage_fault)
+            return
+
+def distribution(values):
+    values=sorted(values)
+    return {'samples':len(values),'mean_ms':sum(values)/len(values) if values else None,
+            'p95_ms':values[math.ceil(.95*len(values))-1] if values else None,
+            'max_ms':values[-1] if values else None}
+
+def record_timing(e,now,qt,due,started):
+    # due and qt share the existing wall-clock timestamp convention.
+    # Quote age includes any clock offset; it is not pure network latency.
+    if due is not None:
+        fill_timing[e.mode].append((now-due,now-qt,qt-due,(time.perf_counter()-started)*1000))
+
+def performance():
+    names=('overdue','quote_age','quote_after_due','engine_compute')
+    return {'storage':writer.stats(),'storage_fault':storage_fault,
+            'event_loop':distribution(loop_lags),
+            'execution_attempts':{m:{name:distribution(row[i] for row in samples) for i,name in enumerate(names)} for m,samples in fill_timing.items()},
+            'configured_latency_ms':cfg.latency_ms}
+
+async def durable(ops):
+    try:
+        future=submit(ops,ack=True)
+        # shield prevents HTTP cancellation from cancelling the writer's ACK.
+        await asyncio.shield(asyncio.wrap_future(future))
+    except StorageError as exc: raise HTTPException(503,str(exc)) from exc
+
 def discover():
     with urllib.request.urlopen(HOST+'/api/v1/orderBooks',timeout=10) as r: j=json.load(r)
     books=j.get('order_books',[])
@@ -58,12 +119,15 @@ async def feed():
                         if not (all(math.isfinite(v) for v in [bid,ask,bs,az]) and 0<bid<=ask and bs>=0 and az>=0 and 0<=now-qt<=cfg.max_quote_age_ms): continue
                         market.update(bid=bid,ask=ask,quote_ms=qt,spread_pct=100*(ask-bid)/((ask+bid)/2))
                         if now-last_sample>=1000:
-                            with DB: DB.execute('INSERT OR REPLACE INTO quotes VALUES(?,?,?)',(now,bid,ask))
+                            submit([('quote',now,bid,ask)])
                             last_sample=now
                         for e in engines.values():
                             if isinstance(e,DepthPaper): continue
+                            due=e.pending['due'] if e.pending else None
+                            started=time.perf_counter() if due is not None else None
                             event=e.quote(now,bid,ask,bs,az,qt)
                             if event:
+                                record_timing(e,now,qt,due,started)
                                 execution=dict(event=event['event'],position=e.position,trade=event.get('trade')) if not event.get('rejection') else None
                                 persist(e,event.get('trade'),event.get('rejection'),execution)
                     elif typ=='update/trade' and msg.get('channel')==f'trade:{mid}':
@@ -81,9 +145,10 @@ async def feed():
                                     q=e.pending; e.pending=None; e.rejected+=1
                                     persist(e,rejection=dict(mode=e.mode,reason='depth_quote_timeout',reasons=['depth_quote_timeout'],rejected_ms=now,signal_ms=q['signal_ms'],pattern=q['pattern'],side='long' if q['side']==1 else 'short',signal_price=q['signal_price'],rejected_count=e.rejected))
                                 if closed and e.mode=='profit':
-                                    with DB: DB.execute('INSERT OR REPLACE INTO candles VALUES(?,?,?,?,?)',closed)
+                                    submit([('candle',*closed)])
                                 if before!=(e.position,e.pending): persist(e)
         except asyncio.CancelledError: raise
+        except StorageError: return
         except Exception as exc:
             market.update(connected=False,error=str(exc),bid=None,ask=None,quote_ms=0)
             for e in engines.values(): e.gap(); persist(e)
@@ -104,10 +169,14 @@ async def depth_feed():
                     book.apply(msg)
                     qt=book.ts
                     if not book.bids or not book.asks or not 0<=now-qt<=cfg.max_quote_age_ms:
+                        for e in engines.values():
+                            if isinstance(e,DepthPaper): e.interrupt_excursion()
                         depth_market.update(connected=False,error='Empty or stale book',quote_ms=qt,bid=None,ask=None)
                         continue
                     bid=max(book.bids); ask=min(book.asks)
                     if bid>ask:
+                        for e in engines.values():
+                            if isinstance(e,DepthPaper): e.interrupt_excursion()
                         depth_market.update(connected=False,error='Crossed book',quote_ms=qt,bid=None,ask=None)
                         continue
                     depth_market.update(connected=True,error='',bid=bid,ask=ask,quote_ms=qt,nonce=book.nonce,bid_levels=len(book.bids),ask_levels=len(book.asks))
@@ -116,7 +185,7 @@ async def depth_feed():
                     eligible=[]
                     for e in engines.values():
                         if not isinstance(e,DepthPaper): continue
-                        e.mark(bid,ask)
+                        e.mark(bid,ask,now)
                         if e.pending and e.pending['kind']=='entry' and now>e.pending['due']+cfg.max_quote_age_ms:
                             q=e.pending; e.pending=None; e.rejected+=1
                             persist(e,rejection=dict(mode=e.mode,reason='depth_quote_timeout',reasons=['depth_quote_timeout'],rejected_ms=now,signal_ms=q['signal_ms'],pattern=q['pattern'],side='long' if q['side']==1 else 'short',signal_price=q['signal_price'],rejected_count=e.rejected))
@@ -124,16 +193,21 @@ async def depth_feed():
                     if eligible:
                         bids,asks=book.levels()
                         for e in eligible:
+                            due=e.pending['due'] if e.pending else None
+                            started=time.perf_counter() if due is not None else None
                             event=e.quote_depth(now,bids,asks,qt,book.nonce)
                             if event:
+                                record_timing(e,now,qt,due,started)
                                 execution=dict(event=event['event'],**event['execution']) if event.get('execution') else None
                                 persist(e,event.get('trade'),event.get('rejection'),execution)
         except asyncio.CancelledError: raise
+        except StorageError: return
         except Exception as exc:
             depth_market.update(connected=False,error=str(exc),bid=None,ask=None,quote_ms=0,nonce=None,bid_levels=0,ask_levels=0)
             # Drop outstanding entries; keep exits pending. Originals are unaffected.
             for e in engines.values():
                 if isinstance(e,DepthPaper):
+                    e.interrupt_excursion()
                     if e.pending and e.pending['kind']=='entry':
                         q=e.pending; e.pending=None; e.rejected+=1
                         persist(e,rejection=dict(mode=e.mode,reason='depth_feed_disconnected',reasons=['depth_feed_disconnected'],rejected_ms=nowms(),signal_ms=q['signal_ms'],pattern=q['pattern'],side='long' if q['side']==1 else 'short',signal_price=q['signal_price'],rejected_count=e.rejected))
@@ -142,16 +216,24 @@ async def depth_feed():
 
 @asynccontextmanager
 async def lifespan(app):
+    await asyncio.to_thread(writer.start)
     tasks=[asyncio.create_task(f()) for f in (feed,depth_feed)] if os.environ.get('LIGHTERBOT_OFFLINE')!='1' else []
+    watcher=asyncio.create_task(monitor(tasks))
     try: yield
     finally:
-        for task in tasks: task.cancel()
-        if tasks: await asyncio.gather(*tasks,return_exceptions=True)
-        for e in engines.values(): persist(e)
+        for task in [*tasks,watcher]: task.cancel()
+        await asyncio.gather(*tasks,watcher,return_exceptions=True)
+        try:
+            if not writer.error and not storage_fault:
+                await durable([state_op(e) for e in engines.values()])
+        finally:
+            await asyncio.to_thread(writer.close)
 app=FastAPI(title='LighterBot V1 — PAPER ONLY',lifespan=lifespan)
 @app.get('/status')
 async def status():
-    return {'version':'1.1-depth','paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
+    return {'version':'1.2-threaded-mfe-mae','paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
+@app.get('/performance')
+async def perf(): return performance()
 @app.get('/settings')
 async def settings(): return vars(cfg)
 class Config(BaseModel):
@@ -160,14 +242,18 @@ class Config(BaseModel):
 async def change(c:Config):
     global cfg
     if any(e.enabled or e.position or e.pending or e.trades for e in engines.values()): raise HTTPException(409,'Stop and reset all accounts before changing settings.')
-    cfg=Settings(**c.model_dump());
-    with DB: DB.execute('INSERT OR REPLACE INTO config VALUES(1,?)',(json.dumps(vars(cfg)),))
-    for m in engines: engines[m]=make_engine(m); persist(engines[m])
-    return vars(cfg)
+    if writer.error or storage_fault: raise HTTPException(503,'Storage unavailable')
+    cfg=Settings(**c.model_dump())
+    for m in engines: engines[m]=make_engine(m)
+    result=vars(cfg).copy()
+    await durable([('config',result),*[state_op(e) for e in engines.values()]])
+    return result
 @app.post('/paper/{mode}/{action}')
 async def control(mode:str,action:str):
     if mode not in engines: raise HTTPException(404,'Unknown mode')
+    if writer.error or storage_fault: raise HTTPException(503,'Storage unavailable')
     e=engines[mode]
+    ops=[]
     if action=='start': e.start()
     elif action=='stop': e.stop()
     elif action=='close':
@@ -175,41 +261,48 @@ async def control(mode:str,action:str):
         if e.position and not e.pending: e.pending={'kind':'exit','due':nowms()+cfg.latency_ms,'reason':'manual','signal_ms':nowms(),'signal_price':market['last'] or e.position['entry']}
     elif action=='reset':
         if e.enabled or e.position or e.pending: raise HTTPException(409,'Stop and close position before reset')
-        with DB: DB.execute('DELETE FROM trades WHERE mode=?',(mode,))
+        ops.append(('reset',mode))
         engines[mode]=e=make_engine(mode)
     else: raise HTTPException(404,'Unknown action')
-    persist(e); return e.state()
+    result=deepcopy(e.state())
+    await durable([*ops,state_op(e)])
+    return result
+def read_history(table,mode,limit,before_id):
+    if table not in ('trades','rejected_trades','execution_events'): raise ValueError('Unknown history table')
+    conditions=[]; args=[]
+    if mode is not None: conditions.append('mode=?'); args.append(mode)
+    if before_id is not None: conditions.append('id<?'); args.append(before_id)
+    where=' WHERE '+' AND '.join(conditions) if conditions else ''
+    columns='id,mode,ts,payload' if table=='execution_events' else 'id,payload'
+    with closing(sqlite3.connect(DB_PATH,timeout=5)) as db:
+        db.execute('PRAGMA query_only=ON')
+        rows=db.execute('SELECT '+columns+' FROM '+table+where+' ORDER BY id DESC LIMIT ?',(*args,limit)).fetchall()
+    if table=='execution_events': result=[dict(json.loads(payload),id=id,mode=m,ts=ts) for id,m,ts,payload in rows]
+    else: result=[dict(json.loads(payload),id=id) for id,payload in rows]
+    return JSONResponse(result)  # serialize large responses off the event loop as well
+
+async def history(table,mode,limit,before_id):
+    if mode is not None and mode not in engines: raise HTTPException(400,'Unknown mode')
+    return await asyncio.to_thread(read_history,table,mode,limit,before_id)
+
 @app.get('/trades')
 async def trades(mode:str|None=None,limit:int=Query(1000,ge=1,le=1000),before_id:int|None=Query(None,gt=0)):
-    return history_rows('trades',mode,limit,before_id)
-def history_rows(table,mode,limit,before_id):
-    if mode is not None and mode not in engines: raise HTTPException(400,'Unknown mode')
-    conditions=[]; args=[]
-    if mode is not None: conditions.append('mode=?'); args.append(mode)
-    if before_id is not None: conditions.append('id<?'); args.append(before_id)
-    where=' WHERE '+' AND '.join(conditions) if conditions else ''
-    rows=DB.execute('SELECT id,payload FROM '+table+where+' ORDER BY id DESC LIMIT ?',(*args,limit)).fetchall()
-    return [dict(json.loads(payload),id=id) for id,payload in rows]
+    return await history('trades',mode,limit,before_id)
 @app.get('/executions')
 async def executions(mode:str|None=None,limit:int=Query(100,ge=1,le=1000),before_id:int|None=Query(None,gt=0)):
-    if mode is not None and mode not in engines: raise HTTPException(400,'Unknown mode')
-    conditions=[]; args=[]
-    if mode is not None: conditions.append('mode=?'); args.append(mode)
-    if before_id is not None: conditions.append('id<?'); args.append(before_id)
-    where=' WHERE '+' AND '.join(conditions) if conditions else ''
-    rows=DB.execute('SELECT id,mode,ts,payload FROM execution_events'+where+' ORDER BY id DESC LIMIT ?',(*args,limit)).fetchall()
-    return [dict(json.loads(payload),id=id,mode=m,ts=ts) for id,m,ts,payload in rows]
+    return await history('execution_events',mode,limit,before_id)
 @app.get('/rejected')
 async def rejected(mode:str|None=None,limit:int=Query(100,ge=1,le=1000),before_id:int|None=Query(None,gt=0)):
-    if mode is not None and mode not in engines: raise HTTPException(400,'Unknown mode')
-    conditions=[]; args=[]
-    if mode is not None: conditions.append('mode=?'); args.append(mode)
-    if before_id is not None: conditions.append('id<?'); args.append(before_id)
-    where=' WHERE '+' AND '.join(conditions) if conditions else ''
-    rows=DB.execute('SELECT id,payload FROM rejected_trades'+where+' ORDER BY id DESC LIMIT ?',(*args,limit)).fetchall()
-    return [dict(json.loads(payload),id=id) for id,payload in rows]
+    return await history('rejected_trades',mode,limit,before_id)
+
+def read_market(snapshot):
+    with closing(sqlite3.connect(DB_PATH,timeout=5)) as db:
+        db.execute('PRAGMA query_only=ON')
+        candles=db.execute('SELECT * FROM candles ORDER BY ts DESC LIMIT 300').fetchall()
+        quotes=db.execute('SELECT * FROM quotes ORDER BY ts DESC LIMIT 300').fetchall()
+    return JSONResponse({'market':snapshot,'candles':candles,'quotes':quotes})
 @app.get('/market')
-async def data(): return {'market':market,'candles':DB.execute('SELECT * FROM candles ORDER BY ts DESC LIMIT 300').fetchall(),'quotes':DB.execute('SELECT * FROM quotes ORDER BY ts DESC LIMIT 300').fetchall()}
+async def data(): return await asyncio.to_thread(read_market,dict(market))
 # Virtual datasets: the existing Windows client can submit these names as usual.
 MULTIYEAR = {f'BTCUSD_bitstamp_1min_{n}years.csv': tuple(range(2026-n, 2026))
              for n in (3, 5, 10)}

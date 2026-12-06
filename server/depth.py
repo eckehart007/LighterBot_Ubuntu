@@ -73,7 +73,7 @@ class DepthPaper(Paper):
         if not bids or not asks: return None
         bid, bs = bids[0]; ask, az = asks[0]
         if not (0 < bid <= ask and 0 <= now-quote_ms <= self.cfg.max_quote_age_ms): return None
-        self.mark(bid, ask)
+        self.mark(bid, ask,now)
         q = self.pending
         if not q or now < q['due'] or quote_ms < q['due']: return None
         cfg = self.cfg
@@ -95,7 +95,8 @@ class DepthPaper(Paper):
                 return {'event':'entry_skipped','rejection':dict(diagnostic,reason=reason,reasons=[reason],rejected_ms=now,rejected_count=self.rejected)}
             f=value*fee; self.balance-=f
             self.position=dict(side=s,entry=fill,qty=qty,stop=q['stop'],target=fill+s*cfg.rr*s*(fill-q['stop']),entry_fee=f,entry_ms=now,pattern=q['pattern'],entry_signal=q['signal_price'],entry_delay_ms=now-q['signal_ms'],entry_fills=fills,requested_qty_btc=wanted,fill_fraction=qty/wanted,entry_depth_slippage_pct=100*s*(fill/(1+s*slip)-best)/best,initial_qty=qty,closed_qty=0.,exit_value=0.,exit_fees=0.,exit_gross=0.)
-            self.mark(bid,ask)
+            self.init_excursion(now)
+            self.mark(bid,ask,now)
             return {'event':'entry','execution':dict(diagnostic,filled_qty_btc=qty,fill_fraction=qty/wanted,fills=fills)}
         p=self.position
         if not p: self.pending=None; return None
@@ -122,12 +123,13 @@ class DepthPaper(Paper):
         execution=dict(fills=fills,filled_qty_btc=qty,remaining_qty_btc=p['qty'],quote_ms=quote_ms,depth_nonce=nonce,reason=q['reason'],delay_ms=now-q['signal_ms'],entry_ms=p['entry_ms'])
         if p['qty']>EPS:
             q['due']=now+cfg.latency_ms
-            self.mark(bid,ask)
+            self.mark(bid,ask,now)
             return {'event':'partial_exit','execution':execution}
         pnl=p['exit_gross']-p['exit_fees']-p['entry_fee']
         self.trades+=1
         if pnl>0: self.wins+=1; self.gp+=pnl
         else: self.gl-=pnl
-        record=dict(p,qty=p['closed_qty'],exit=p['exit_value']/p['closed_qty'],exit_ms=now,exit_signal=q['signal_price'],exit_delay_ms=now-q['signal_ms'],reason=q['reason'],pnl=pnl,exit_fee=p['exit_fees'],balance=self.balance,mode=self.mode)
-        self.position=None; self.pending=None; self.mark(bid,ask)
+        self.observe_pnl(pnl,now)
+        record=dict(p,giveback_usdc=p['mfe_usdc']-pnl,qty=p['closed_qty'],exit=p['exit_value']/p['closed_qty'],exit_ms=now,exit_signal=q['signal_price'],exit_delay_ms=now-q['signal_ms'],reason=q['reason'],pnl=pnl,exit_fee=p['exit_fees'],balance=self.balance,mode=self.mode)
+        self.position=None; self.pending=None; self.mark(bid,ask,now)
         return {'event':'exit','trade':record,'execution':execution}
