@@ -77,4 +77,53 @@ class TRTests(unittest.TestCase):
         r=backtest_tr(a,a,sig,lo,hi,1,0.,0.,0.,1000.,.02,True)
         self.assertEqual(r[3],0)
         self.assertEqual(r[0],1000)
+    def test_tr_entry_filter_both_sides_and_modes(self):
+        for mode in ('tr_profit','tr_profit_depth'):
+            for side in (-1,1):
+                for adverse,accepted in [(10,True),(10.1,False),(-20,True)]:
+                    e=self.enter(mode,side)
+                    fill=10000+side*adverse
+                    bid=fill if side==-1 else fill-.1
+                    ask=fill if side==1 else fill+.1
+                    if isinstance(e,DepthPaper):
+                        r=e.quote_depth(1300,[(bid,1)],[(ask,1)],1300,1)
+                    else:
+                        r=e.quote(1300,bid,ask,1,1,1300)
+                    self.assertEqual(r['event'],'entry' if accepted else 'entry_skipped')
+                    if accepted:
+                        self.assertAlmostEqual(e.position['entry_adverse_price'],adverse)
+                    else:
+                        self.assertIsNone(e.position);self.assertIsNone(e.pending)
+                        self.assertEqual(e.rejected,1)
+                        self.assertEqual(r['rejection']['reason'],'entry_slippage_limit')
+                        self.assertEqual(r['rejection']['max_entry_adverse_price'],10.)
+    def test_depth_filters_individual_levels(self):
+        # Best price is inside the allowed boundary, next price outside it.
+        for side in (-1,1):
+            e=self.enter('tr_profit_depth',side)
+            e.pending['stop_distance']=.2
+            levels=[(10000+side*.1,.06),(10000+side*.3,1)]
+            bids=levels if side==-1 else [(9999,1)]
+            asks=levels if side==1 else [(10001,1)]
+            r=e.quote_depth(1300,bids,asks,1300,1)
+            self.assertEqual(r['event'],'entry')
+            self.assertAlmostEqual(e.position['qty'],.06)
+            self.assertEqual(len(e.position['entry_fills']),1)
+            e=self.enter('tr_profit_depth',side)
+            e.pending['stop_distance']=.2
+            levels=[(10000+side*.1,.03),(10000+side*.3,1)]
+            bids=levels if side==-1 else [(9999,1)]
+            asks=levels if side==1 else [(10001,1)]
+            r=e.quote_depth(1300,bids,asks,1300,1)
+            self.assertEqual(r['rejection']['reason'],'insufficient_depth_within_entry_limit')
+    def test_backtest_entry_filter_switch(self):
+        for side in (-1,1):
+            a=np.array([[100,100,100,100],[100,100,100,100],[100,101,99,100],
+              [100,102,98,100],[100+side*2,103,97,100],[100,100,100,100]],dtype=float)
+            sig=np.array([0,0,side,0,0,0],dtype=np.int8)
+            lo=np.array([0,0,99,0,0,0],dtype=float); hi=np.array([0,0,101,0,0,0],dtype=float)
+            with_filter=backtest_tr(a,a,sig,lo,hi,1,0.,0.,0.,1000.,.02,True,True)
+            without_filter=backtest_tr(a,a,sig,lo,hi,1,0.,0.,0.,1000.,.02,True,False)
+            self.assertEqual(with_filter[3],0);self.assertEqual(with_filter[7],1)
+            self.assertEqual(without_filter[3],1)
 if __name__=='__main__': unittest.main()

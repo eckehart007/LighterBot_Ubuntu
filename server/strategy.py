@@ -63,6 +63,11 @@ def tr_stop_distance(high, low, previous_close):
     return TR_STOP_MULT*true_range(high,low,previous_close)
 
 @njit
+def tr_entry_allowed(fill, side, signal_price, max_distance):
+    # One-sided limit in price units; favorable moves are not rejected.
+    return side*(fill-signal_price) <= max_distance + 1e-9
+
+@njit
 def patterns(b):
     n=len(b); sig=np.zeros(n,np.int8); lo=np.zeros(n); hi=np.zeros(n)
     for i in range(2,n):
@@ -141,13 +146,13 @@ def backtest(a,b,sig,lo,hi,tf,trail_mode,entry_slip,exit_slip,fee,
 
 
 @njit
-def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=True):
+def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=True,entry_filter=True):
     """TR Scalping, Profit Only. With delayed=True, triggers fill next minute open
     on BOTH sides. This is a coarse stress test, not a 300 ms/1 s fill model.
     With delayed=False, OHLC touch proxy (stop first on ambiguous candles).
     """
     eq=capital; peak=eq; dd=0.; side=0; qty=0.; entry=0.; stop=0.; tp=0.
-    watch=0; level=0.; distance=0.; pending=0; p_dist=0.; exit_pending=False
+    watch=0; level=0.; distance=0.; pending=0; p_dist=0.; p_signal=0.; exit_pending=False
     n=0; wins=0; gp=0.; gl=0.; orders=0; entj=0; duration=0.; entryfee=0.
     for j in range(len(a)):
         o,h,l,c=a[j]; k=j//tf-1; new=False
@@ -167,18 +172,19 @@ def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=T
             if pnl>0: wins+=1; gp+=pnl
             else: gl-=pnl
             side=0; exit_pending=False
-        s=0; raw=0.; dist=0.
+        s=0; raw=0.; dist=0.; signal_price=0.
         if side==0 and pending!=0:
-            s=pending; raw=o*(1+s*entry_slip); dist=p_dist; pending=0
+            s=pending; raw=o*(1+s*entry_slip); dist=p_dist; signal_price=p_signal; pending=0
         if side==0 and s==0 and watch!=0:
             if (watch==1 and h>=level) or (watch==-1 and l<=level):
                 orders+=1; w=watch; watch=0
+                signal_price=max(o,level) if w==1 else min(o,level)
                 if delayed:
-                    if j+1<len(a): pending=w; p_dist=distance
+                    if j+1<len(a): pending=w; p_dist=distance; p_signal=signal_price
                 else:
-                    s=w; raw=(max(o,level) if w==1 else min(o,level))*(1+s*entry_slip); dist=distance
+                    s=w; raw=signal_price*(1+s*entry_slip); dist=distance
         if s!=0:
-            if eq>0 and dist>0 and raw>0:
+            if eq>0 and dist>0 and raw>0 and (not entry_filter or tr_entry_allowed(raw,s,signal_price,dist)):
                 side=s; entry=raw; stop,tp=tr_levels(entry,side,dist)
                 if stop>0 and tp>0:
                     qty=min(eq/(entry*(1+fee)),eq*risk/dist)

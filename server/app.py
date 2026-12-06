@@ -231,7 +231,7 @@ async def lifespan(app):
 app=FastAPI(title='LighterBot V1 — PAPER ONLY',lifespan=lifespan)
 @app.get('/status')
 async def status():
-    return {'version':'1.3-tr-scalping','paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
+    return {'version':'1.3.1-tr-entry-filter','paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
 @app.get('/performance')
 async def perf(): return performance()
 @app.get('/settings')
@@ -394,7 +394,7 @@ def load_dataset(name):
 @app.get('/datasets')
 async def datasets(): return list_datasets()
 class BacktestRequest(BaseModel):
-    dataset:str='BTCUSD_bitstamp_1min_2025.csv'; timeframe:int=1; cost_pct:float=Field(.01,ge=0,lt=10); mode:str='both'; delay_entry:bool=False; legacy_fills:bool=False; tr_execution:str='next_open'
+    dataset:str='BTCUSD_bitstamp_1min_2025.csv'; timeframe:int=1; cost_pct:float=Field(.01,ge=0,lt=10); mode:str='both'; delay_entry:bool=False; legacy_fills:bool=False; tr_execution:str='next_open'; tr_entry_filter:bool=True
 lock=asyncio.Lock()
 def run_test(req,settings):
     tf=req.timeframe
@@ -409,14 +409,14 @@ def run_test(req,settings):
     years = period_years or (len(a)/1440/365.2425)
     for m in (['profit','always'] if req.mode=='both' else [req.mode]):
         if m=='tr_profit':
-            r=backtest_tr(a,b,sig,lo,hi,tf,req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,req.tr_execution=='next_open')
+            r=backtest_tr(a,b,sig,lo,hi,tf,req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,req.tr_execution=='next_open',req.tr_entry_filter)
         else:
             r=backtest(a,b,sig,lo,hi,tf,{'off':0,'profit':1,'always':2}[m],req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,settings.buffer_pct/100,settings.rr,1,req.delay_entry,req.legacy_fills)
         out.append(dict(mode=m,**{k:float(v) if math.isfinite(v) else None for k,v in zip('equity return_pct drawdown_pct trades win_pct profit_factor avg_hold_min signals'.split(),r)}))
         equity = out[-1]['equity']
         cagr = 100 * math.expm1(math.log(equity/settings.capital)/years) if equity is not None and equity > 0 else (-100.0 if equity is not None else None)
         out[-1]['cagr_pct'] = cagr if cagr is not None and math.isfinite(cagr) else None
-    return {'dataset':req.dataset,'bars':len(a),'first':str(first),'last':str(last),'period_years':years,'model':('TR scalping: '+('both sides next minute open; coarse delay stress test' if req.tr_execution=='next_open' else 'OHLC touch proxy; stop first on ambiguous bars; optimistic entry timing')+'; no actual fills or funding' if req.mode=='tr_profit' else 'OHLC research; not actual fills; no funding'),'request':req.model_dump(),'results':out}
+    return {'dataset':req.dataset,'bars':len(a),'first':str(first),'last':str(last),'period_years':years,'model':('TR scalping: '+('both sides next minute open; coarse delay stress test' if req.tr_execution=='next_open' else 'OHLC touch proxy; stop first on ambiguous bars; optimistic entry timing')+('; TR entry filter enabled' if req.tr_entry_filter else '; TR entry filter disabled')+'; no actual fills or funding' if req.mode=='tr_profit' else 'OHLC research; not actual fills; no funding'),'request':req.model_dump(),'results':out}
 @app.post('/backtest')
 async def test(req:BacktestRequest):
     if lock.locked(): raise HTTPException(409,'Backtest already running')

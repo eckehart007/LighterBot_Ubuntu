@@ -1,7 +1,7 @@
 """Paper-only event-driven strategy. All prices are simulated, never sent to exchange."""
 from dataclasses import dataclass, asdict
 import numpy as np
-from strategy import pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels
+from strategy import pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels, tr_entry_allowed
 
 @dataclass
 class Settings:
@@ -91,10 +91,14 @@ class Paper:
             size=min(self.balance/(fill*(1+fee)),self.balance*cfg.risk_pct/100/r) if r>0 and self.balance>0 else 0
             self.pending=None
             available_size=ask_size if s==1 else bid_size
-            if not self.enabled or size<=0 or size>available_size:
+            adverse=s*(fill-q['signal_price'])
+            max_adverse=q.get('stop_distance') if self.tr_scalping else None
+            excessive=self.tr_scalping and not tr_entry_allowed(fill,s,q['signal_price'],max_adverse)
+            if not self.enabled or size<=0 or size>available_size or excessive:
                 self.rejected+=1
                 reasons=[]
                 if not self.enabled: reasons.append('strategy_disabled')
+                if excessive: reasons.append('entry_slippage_limit')
                 if size<=0:
                     if self.balance<=0: reasons.append('no_capital')
                     if r<=0: reasons.append('stop_crossed')
@@ -108,6 +112,7 @@ class Paper:
                     'side':'long' if s==1 else 'short','pattern':q['pattern'],
                     'signal_price':q['signal_price'],'breakout_level':q.get('level'),
                     'stop':q['stop'],'candidate_fill':fill,'risk_per_btc':r,
+                    'signal_tr':q.get('signal_tr'),'entry_adverse_price':adverse,'max_entry_adverse_price':max_adverse,
                     'requested_qty_btc':size,'available_qty_btc':available_size,
                     'requested_notional_usdc':size*fill,'available_notional_usdc':available_size*(ask if s==1 else bid),
                     'bid':bid,'ask':ask,'bid_size_btc':bid_size,'ask_size_btc':ask_size,
@@ -115,7 +120,7 @@ class Paper:
                     'balance_usdc':self.balance,'rejected_count':self.rejected}}
             f=size*fill*fee; self.balance-=f
             self.position={'side':s,'entry':fill,'qty':size,'stop':q['stop'],'target':target,'entry_fee':f,'entry_ms':now,'pattern':q['pattern'],'entry_signal':q['signal_price'],'entry_delay_ms':now-q['signal_ms']}
-            if self.tr_scalping: self.position.update(signal_tr=q['signal_tr'],stop_distance=q['stop_distance'],initial_stop=q['stop'])
+            if self.tr_scalping: self.position.update(signal_tr=q['signal_tr'],stop_distance=q['stop_distance'],initial_stop=q['stop'],entry_adverse_price=adverse,max_entry_adverse_price=max_adverse)
             self.init_excursion(now)
             self.observe_excursion(bid,ask,now)
             return {'event':'entry'}
