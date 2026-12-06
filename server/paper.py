@@ -1,7 +1,7 @@
 """Paper-only event-driven strategy. All prices are simulated, never sent to exchange."""
 from dataclasses import dataclass, asdict
 import numpy as np
-from strategy import pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels, tr_entry_allowed
+from strategy import pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels, tr_entry_allowed, atr5_at, TR_STOP_MULT
 
 @dataclass
 class Settings:
@@ -18,7 +18,9 @@ class Paper:
     def __init__(self, mode, settings):
         self.mode=mode; self.cfg=settings; self.balance=settings.capital; self.peak=self.balance; self.dd=0.; self.position=None; self.pending=None; self.watch=None; self.enabled=False; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.trades=0; self.wins=0; self.gp=0.; self.gl=0.; self.rejected=0; self.skip_first=True
     @property
-    def tr_scalping(self): return self.mode in ("tr_profit","tr_profit_depth")
+    def tr_scalping(self): return self.mode in ("tr_profit","tr_profit_depth","tr_hybrid_profit","tr_hybrid_profit_depth")
+    @property
+    def tr_hybrid(self): return self.mode in ("tr_hybrid_profit","tr_hybrid_profit_depth")
     def gap(self):
         self.interrupt_excursion()
         self.bars=[]; self.minute=None; self.bar=None; self.watch=None; self.skip_first=True
@@ -35,17 +37,20 @@ class Paper:
         p=self.position
         if p and not self.pending and (self.mode.removesuffix('_depth')=='always' or ((self.mode.removesuffix('_depth')=='profit' or self.tr_scalping) and p['side']*(bar[3]-p['entry'])>=0)):
             p['stop']=max(p['stop'],bar[2]) if p['side']==1 else min(p['stop'],bar[1])
-        if self.enabled and not p and not self.pending and len(self.bars)>=3:
+        if self.enabled and not p and not self.pending and len(self.bars)>=(6 if self.tr_hybrid else 3):
             code,lo,hi=pattern_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)
             if code:
                 s=1 if code>0 else -1
                 self.watch={'side':s,'level':float(hi if s==1 else lo),'stop':float(lo*(1-self.cfg.buffer_pct/100) if s==1 else hi*(1+self.cfg.buffer_pct/100)),'pattern':PATTERN_NAMES[int(code)]}
                 if self.tr_scalping:
                     tr=float(true_range(bar[1],bar[2],self.bars[-2][3]))
-                    dist=float(tr_stop_distance(bar[1],bar[2],self.bars[-2][3]))
+                    entry_limit=float(tr_stop_distance(bar[1],bar[2],self.bars[-2][3]))
+                    atr=float(atr5_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)) if self.tr_hybrid else None
+                    dist=max(entry_limit,TR_STOP_MULT*atr) if self.tr_hybrid else entry_limit
                     if dist<=0: self.watch=None
                     else:
-                        self.watch.update(signal_tr=tr,stop_distance=dist)
+                        self.watch.update(signal_tr=tr,stop_distance=dist,max_entry_adverse_price=entry_limit)
+                        if self.tr_hybrid: self.watch.update(signal_atr5=atr,stop_basis="max_tr_atr5")
 
     def tick(self, ts, price, now):
         minute=ts//60000
@@ -92,7 +97,7 @@ class Paper:
             self.pending=None
             available_size=ask_size if s==1 else bid_size
             adverse=s*(fill-q['signal_price'])
-            max_adverse=q.get('stop_distance') if self.tr_scalping else None
+            max_adverse=q.get('max_entry_adverse_price',q['stop_distance']) if self.tr_scalping else None
             excessive=self.tr_scalping and not tr_entry_allowed(fill,s,q['signal_price'],max_adverse)
             if not self.enabled or size<=0 or size>available_size or excessive:
                 self.rejected+=1
@@ -112,7 +117,7 @@ class Paper:
                     'side':'long' if s==1 else 'short','pattern':q['pattern'],
                     'signal_price':q['signal_price'],'breakout_level':q.get('level'),
                     'stop':q['stop'],'candidate_fill':fill,'risk_per_btc':r,
-                    'signal_tr':q.get('signal_tr'),'entry_adverse_price':adverse,'max_entry_adverse_price':max_adverse,
+                    'signal_tr':q.get('signal_tr'),'signal_atr5':q.get('signal_atr5'),'entry_adverse_price':adverse,'max_entry_adverse_price':max_adverse,
                     'requested_qty_btc':size,'available_qty_btc':available_size,
                     'requested_notional_usdc':size*fill,'available_notional_usdc':available_size*(ask if s==1 else bid),
                     'bid':bid,'ask':ask,'bid_size_btc':bid_size,'ask_size_btc':ask_size,
@@ -121,6 +126,7 @@ class Paper:
             f=size*fill*fee; self.balance-=f
             self.position={'side':s,'entry':fill,'qty':size,'stop':q['stop'],'target':target,'entry_fee':f,'entry_ms':now,'pattern':q['pattern'],'entry_signal':q['signal_price'],'entry_delay_ms':now-q['signal_ms']}
             if self.tr_scalping: self.position.update(signal_tr=q['signal_tr'],stop_distance=q['stop_distance'],initial_stop=q['stop'],entry_adverse_price=adverse,max_entry_adverse_price=max_adverse)
+            if self.tr_hybrid: self.position.update(signal_atr5=q.get('signal_atr5'),stop_basis='max_tr_atr5')
             self.init_excursion(now)
             self.observe_excursion(bid,ask,now)
             return {'event':'entry'}

@@ -43,8 +43,9 @@ class OrderBook:
         return sorted(self.bids.items(), reverse=True), sorted(self.asks.items())
 
 
-def entry_sweep(levels, side, balance, stop, cfg, stop_distance=None, signal_price=None):
+def entry_sweep(levels, side, balance, stop, cfg, stop_distance=None, signal_price=None, entry_limit=None):
     """Quantity at best quote is the original target. Deeper fills must also obey both budgets."""
+    if entry_limit is None: entry_limit=stop_distance
     best = levels[0][0]
     slip = cfg.extra_slip_pct / 100
     fee = cfg.fee_pct / 100
@@ -58,7 +59,7 @@ def entry_sweep(levels, side, balance, stop, cfg, stop_distance=None, signal_pri
     for raw, size in levels:
         if side*(raw-best)/best*100 > ENTRY_SLIP_PCT + EPS: break
         px = raw*(1+side*slip)
-        if signal_price is not None and not tr_entry_allowed(px,side,signal_price,stop_distance): break
+        if signal_price is not None and not tr_entry_allowed(px,side,signal_price,entry_limit): break
         available += size
         r = side*(px-stop) if stop_distance is None else stop_distance
         if r <= 0 or wanted-qty <= EPS: continue
@@ -83,12 +84,13 @@ class DepthPaper(Paper):
         slip = cfg.extra_slip_pct/100
         if q['kind'] == 'entry':
             s = q['side']; levels = asks if s == 1 else bids; best = levels[0][0]
-            wanted, qty, value, available, fills = entry_sweep(levels,s,self.balance,q['stop'],cfg,q['stop_distance'] if self.tr_scalping else None,q['signal_price'] if self.tr_scalping else None)
+            entry_limit=q.get('max_entry_adverse_price',q.get('stop_distance')) if self.tr_scalping else None
+            wanted, qty, value, available, fills = entry_sweep(levels,s,self.balance,q['stop'],cfg,q['stop_distance'] if self.tr_scalping else None,q['signal_price'] if self.tr_scalping else None,entry_limit)
             self.pending = None
             reason = None
             if not self.enabled: reason = 'strategy_disabled'
             elif self.balance <= 0: reason = 'no_capital'
-            elif self.tr_scalping and not tr_entry_allowed(best*(1+s*slip),s,q['signal_price'],q['stop_distance']): reason = 'entry_slippage_limit'
+            elif self.tr_scalping and not tr_entry_allowed(best*(1+s*slip),s,q['signal_price'],entry_limit): reason = 'entry_slippage_limit'
             elif wanted <= EPS: reason = 'stop_crossed_or_invalid_size'
             elif qty <= EPS or qty/wanted + EPS < MIN_FILL: reason = 'insufficient_depth_within_slippage'
             fill = value/qty if qty > EPS else best*(1+s*slip)
@@ -99,18 +101,20 @@ class DepthPaper(Paper):
             else: target=fill+s*cfg.rr*s*(fill-q['stop'])
             diagnostic = dict(mode=self.mode,side='long' if s==1 else 'short',pattern=q['pattern'],signal_ms=q['signal_ms'],due_ms=q['due'],quote_ms=quote_ms,delay_ms=now-q['signal_ms'],configured_latency_ms=cfg.latency_ms,quote_age_ms=now-quote_ms,signal_price=q['signal_price'],breakout_level=q.get('level'),stop=q['stop'],candidate_fill=fill,requested_qty_btc=wanted,available_qty_btc=available,fillable_qty_btc=qty,bid=bid,ask=ask,bid_size_btc=bs,ask_size_btc=az,spread_pct=100*(ask-bid)/((ask+bid)/2),balance_usdc=self.balance,depth_nonce=nonce,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL)
             if self.tr_scalping:
-                diagnostic.update(signal_tr=q['signal_tr'],entry_adverse_price=s*(fill-q['signal_price']),max_entry_adverse_price=q['stop_distance'])
+                diagnostic.update(signal_tr=q['signal_tr'],entry_adverse_price=s*(fill-q['signal_price']),max_entry_adverse_price=entry_limit)
                 if reason=='insufficient_depth_within_slippage':
                     # Report a signal-price-limited depth skip separately if the cap
                     # actually excludes book liquidity within the legacy depth bound.
-                    if any(s*(raw-best)/best*100 <= ENTRY_SLIP_PCT+EPS and not tr_entry_allowed(raw*(1+s*slip),s,q['signal_price'],q['stop_distance']) for raw,_ in levels):
+                    if any(s*(raw-best)/best*100 <= ENTRY_SLIP_PCT+EPS and not tr_entry_allowed(raw*(1+s*slip),s,q['signal_price'],entry_limit) for raw,_ in levels):
                         reason='insufficient_depth_within_entry_limit'
+            if self.tr_hybrid: diagnostic.update(signal_atr5=q.get('signal_atr5'),stop_basis='max_tr_atr5')
             if reason:
                 self.rejected += 1
                 return {'event':'entry_skipped','rejection':dict(diagnostic,reason=reason,reasons=[reason],rejected_ms=now,rejected_count=self.rejected)}
             f=value*fee; self.balance-=f
             self.position=dict(side=s,entry=fill,qty=qty,stop=q['stop'],target=target,entry_fee=f,entry_ms=now,pattern=q['pattern'],entry_signal=q['signal_price'],entry_delay_ms=now-q['signal_ms'],entry_fills=fills,requested_qty_btc=wanted,fill_fraction=qty/wanted,entry_depth_slippage_pct=100*s*(fill/(1+s*slip)-best)/best,initial_qty=qty,closed_qty=0.,exit_value=0.,exit_fees=0.,exit_gross=0.)
             if self.tr_scalping: self.position.update(signal_tr=q['signal_tr'],stop_distance=q['stop_distance'],initial_stop=q['stop'],entry_adverse_price=diagnostic['entry_adverse_price'],max_entry_adverse_price=diagnostic['max_entry_adverse_price'])
+            if self.tr_hybrid: self.position.update(signal_atr5=q.get('signal_atr5'),stop_basis='max_tr_atr5')
             self.init_excursion(now)
             self.mark(bid,ask,now)
             return {'event':'entry','execution':dict(diagnostic,filled_qty_btc=qty,fill_fraction=qty/wanted,fills=fills)}

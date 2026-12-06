@@ -2,7 +2,7 @@ import sys, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'server'))
 import numpy as np
-from strategy import true_range,tr_stop_distance,tr_levels,backtest_tr,patterns
+from strategy import true_range,tr_stop_distance,tr_levels,backtest_tr,patterns,atr5_at
 from paper import Paper,Settings
 from depth import DepthPaper
 
@@ -126,4 +126,72 @@ class TRTests(unittest.TestCase):
             without_filter=backtest_tr(a,a,sig,lo,hi,1,0.,0.,0.,1000.,.02,True,False)
             self.assertEqual(with_filter[3],0);self.assertEqual(with_filter[7],1)
             self.assertEqual(without_filter[3],1)
+
+    def test_hybrid_closed_atr_and_signal_filter(self):
+        e=Paper('tr_hybrid_profit',Settings());e.start()
+        bars=[[100,110,90,100]]*5+[[100,101,96,101]]
+        for b in bars: e.close_bar(b)
+        self.assertIsNotNone(e.watch)
+        self.assertAlmostEqual(e.watch['signal_tr'],5.)
+        self.assertAlmostEqual(e.watch['signal_atr5'],17.)
+        self.assertAlmostEqual(e.watch['stop_distance'],3.4)
+        self.assertAlmostEqual(e.watch['max_entry_adverse_price'],1.)
+        self.assertAlmostEqual(atr5_at(np.asarray(bars,dtype=float),5),17.)
+        e.tick(60000,102,1000)
+        self.assertIsNotNone(e.pending)
+        e.tick(60001,120,1001)
+        self.assertAlmostEqual(e.pending['stop_distance'],3.4)
+        self.assertAlmostEqual(e.pending['max_entry_adverse_price'],1.)
+
+    def test_hybrid_both_sides_separate_sl_and_entry_limit(self):
+        for mode in ('tr_hybrid_profit','tr_hybrid_profit_depth'):
+            for side in (-1,1):
+                for adverse,accepted in [(10.,True),(10.1,False),(-20.,True)]:
+                    e=self.enter(mode,side)
+                    e.pending.update(stop_distance=20.,signal_atr5=100.,max_entry_adverse_price=10.)
+                    fill=10000+side*adverse
+                    bid=fill if side==-1 else fill-.1
+                    ask=fill if side==1 else fill+.1
+                    if isinstance(e,DepthPaper):
+                        r=e.quote_depth(1300,[(bid,1)],[(ask,1)],1300,1)
+                    else:
+                        r=e.quote(1300,bid,ask,1,1,1300)
+                    self.assertEqual(r['event'],'entry' if accepted else 'entry_skipped')
+                    if accepted:
+                        self.assertAlmostEqual(e.position['initial_stop'],fill-side*20.)
+                        self.assertAlmostEqual(e.position['target'],fill*(1+side*.002))
+                        self.assertEqual(e.position['signal_atr5'],100.)
+                        self.assertEqual(e.position['max_entry_adverse_price'],10.)
+                    else:
+                        self.assertEqual(r['rejection']['reason'],'entry_slippage_limit')
+                        self.assertEqual(r['rejection']['max_entry_adverse_price'],10.)
+
+    def test_hybrid_depth_each_level_obeys_tr_limit(self):
+        for side in (-1,1):
+            e=self.enter('tr_hybrid_profit_depth',side)
+            e.pending.update(stop_distance=1.,signal_atr5=5.,max_entry_adverse_price=.2)
+            levels=[(10000+side*.1,.06),(10000+side*.3,1)]
+            bids=levels if side==-1 else [(9999,1)]
+            asks=levels if side==1 else [(10001,1)]
+            r=e.quote_depth(1300,bids,asks,1300,1)
+            self.assertEqual(r['event'],'entry')
+            self.assertEqual(len(e.position['entry_fills']),1)
+            self.assertAlmostEqual(e.position['qty'],.06)
+            self.assertAlmostEqual(e.position['stop_distance'],1.)
+
+    def test_hybrid_backtest_distinct_stop_and_filter(self):
+        # Last closed TR=2, ATR5=8.4, stop distance=1.68, entry cap=.4.
+        a=np.array([[100,105,95,100]]*5+[[100,101,99,100],
+            [100,102,100.0,101],[101.5,102,100,101.5],[101.5,101.5,101.5,101.5]],dtype=float)
+        sig=np.zeros(len(a),dtype=np.int8); sig[5]=1
+        lo=np.zeros(len(a)); hi=np.zeros(len(a)); lo[5]=99; hi[5]=101
+        filtered=backtest_tr(a,a,sig,lo,hi,1,0.,0.,0.,1000.,.02,True,True,True)
+        unfiltered=backtest_tr(a,a,sig,lo,hi,1,0.,0.,0.,1000.,.02,True,False,True)
+        self.assertEqual(filtered[3],0)
+        self.assertEqual(unfiltered[3],1)
+        fixed=backtest_tr(a,a,sig,lo,hi,1,0.,0.,0.,1000.,.02,False,False,False)
+        hybrid=backtest_tr(a,a,sig,lo,hi,1,0.,0.,0.,1000.,.02,False,False,True)
+        self.assertLess(fixed[0],1000.)
+        self.assertGreater(hybrid[0],1000.)
+
 if __name__=='__main__': unittest.main()

@@ -60,7 +60,8 @@ from fastapi.testclient import TestClient
 from app import app, engines, persist
 import sqlite3, os, time
 with TestClient(app) as c:
-    assert len(c.get('/status').json()['accounts'])==6
+    assert len(c.get('/status').json()['accounts'])==8
+    assert 'tr_hybrid_profit' in engines and 'tr_hybrid_profit_depth' in engines
     assert c.get('/performance').json()['storage']['healthy']
     assert all(not e.enabled for e in engines.values())
     for mode in engines:
@@ -87,6 +88,6 @@ with TestClient(app) as c:
         with tempfile.TemporaryDirectory() as d:
             env=dict(os.environ,LIGHTERBOT_DATA=d,LIGHTERBOT_OFFLINE='1',PYTHONPATH=str(Path(__file__).resolve().parents[1]/'server'))
             subprocess.run([sys.executable,'-c',code],env=env,check=True,timeout=30)
-            subprocess.run([sys.executable,'-c',"from app import engines; assert engines['always'].balance==987.5; assert len(engines)==6"],env=env,check=True,timeout=30)
+            subprocess.run([sys.executable,'-c',"from app import engines; assert engines['always'].balance==987.5; assert len(engines)==8"],env=env,check=True,timeout=30)
 
 if __name__=='__main__': unittest.main()
