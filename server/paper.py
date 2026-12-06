@@ -30,7 +30,7 @@ class Paper:
     def close_bar(self, bar):
         self.bars.append(bar); self.bars=self.bars[-100:]; self.watch=None
         p=self.position
-        if p and not self.pending and (self.mode=='always' or (self.mode=='profit' and p['side']*(bar[3]-p['entry'])>=0)):
+        if p and not self.pending and (self.mode.removesuffix('_depth')=='always' or (self.mode.removesuffix('_depth')=='profit' and p['side']*(bar[3]-p['entry'])>=0)):
             p['stop']=max(p['stop'],bar[2]) if p['side']==1 else min(p['stop'],bar[1])
         if self.enabled and not p and not self.pending and len(self.bars)>=3:
             code,lo,hi=pattern_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)
@@ -74,7 +74,29 @@ class Paper:
             s=q['side']; fill=ask*(1+slip) if s==1 else bid*(1-slip); r=s*(fill-q['stop'])
             size=min(self.balance/(fill*(1+fee)),self.balance*cfg.risk_pct/100/r) if r>0 and self.balance>0 else 0
             self.pending=None
-            if not self.enabled or size<=0 or size>(ask_size if s==1 else bid_size): self.rejected+=1; return {'event':'entry_skipped'}
+            available_size=ask_size if s==1 else bid_size
+            if not self.enabled or size<=0 or size>available_size:
+                self.rejected+=1
+                reasons=[]
+                if not self.enabled: reasons.append('strategy_disabled')
+                if size<=0:
+                    if self.balance<=0: reasons.append('no_capital')
+                    if r<=0: reasons.append('stop_crossed')
+                    if not reasons or reasons==['strategy_disabled']: reasons.append('invalid_size')
+                if size>available_size: reasons.append('insufficient_top_level_size')
+                return {'event':'entry_skipped','rejection':{
+                    'mode':self.mode,'reason':reasons[0],'reasons':reasons,
+                    'rejected_ms':now,'signal_ms':q['signal_ms'],'due_ms':q['due'],
+                    'quote_ms':quote_ms,'delay_ms':now-q['signal_ms'],
+                    'configured_latency_ms':cfg.latency_ms,'quote_age_ms':now-quote_ms,
+                    'side':'long' if s==1 else 'short','pattern':q['pattern'],
+                    'signal_price':q['signal_price'],'breakout_level':q.get('level'),
+                    'stop':q['stop'],'candidate_fill':fill,'risk_per_btc':r,
+                    'requested_qty_btc':size,'available_qty_btc':available_size,
+                    'requested_notional_usdc':size*fill,'available_notional_usdc':available_size*(ask if s==1 else bid),
+                    'bid':bid,'ask':ask,'bid_size_btc':bid_size,'ask_size_btc':ask_size,
+                    'spread_pct':100*(ask-bid)/((ask+bid)/2),
+                    'balance_usdc':self.balance,'rejected_count':self.rejected}}
             f=size*fill*fee; self.balance-=f
             self.position={'side':s,'entry':fill,'qty':size,'stop':q['stop'],'target':fill+s*cfg.rr*r,'entry_fee':f,'entry_ms':now,'pattern':q['pattern'],'entry_signal':q['signal_price'],'entry_delay_ms':now-q['signal_ms']}
             return {'event':'entry'}

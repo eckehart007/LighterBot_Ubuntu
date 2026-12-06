@@ -1,0 +1,133 @@
+"""Read-only Lighter L2 book and independent paper market fills."""
+import math
+from paper import Paper
+
+ENTRY_SLIP_PCT = 0.005  # worst individual level vs best quote, excluding configured extra slip
+MIN_FILL = 0.50
+EPS = 1e-12
+
+
+class OrderBook:
+    def __init__(self):
+        self.bids = {}
+        self.asks = {}
+        self.nonce = None
+        self.ts = 0
+
+    def apply(self, msg):
+        kind = msg['type']
+        b = msg['order_book']
+        n = int(b['nonce'])
+        ts = int(msg['timestamp'])
+        if b.get('code', 0) != 0:
+            raise ValueError('Order book returned an error')
+        if kind == 'subscribed/order_book':
+            self.bids.clear(); self.asks.clear()
+        elif kind == 'update/order_book':
+            if self.nonce is None or int(b['begin_nonce']) != self.nonce or n < self.nonce or ts < self.ts:
+                raise ValueError('Order book continuity lost; fresh snapshot required')
+        else:
+            raise ValueError('Unexpected order book message')
+        for name in ('bids', 'asks'):
+            levels = getattr(self, name)
+            for level in b[name]:
+                price, size = float(level['price']), float(level['size'])
+                if not (math.isfinite(price) and math.isfinite(size) and price > 0 and size >= 0):
+                    raise ValueError('Invalid order book level')
+                if size == 0: levels.pop(price, None)
+                else: levels[price] = size
+        self.nonce, self.ts = n, ts
+
+    def levels(self):
+        return sorted(self.bids.items(), reverse=True), sorted(self.asks.items())
+
+
+def entry_sweep(levels, side, balance, stop, cfg):
+    """Quantity at best quote is the original target. Deeper fills must also obey both budgets."""
+    best = levels[0][0]
+    slip = cfg.extra_slip_pct / 100
+    fee = cfg.fee_pct / 100
+    first = best * (1 + side*slip)
+    risk = side*(first-stop)
+    cap = balance/(1+fee)
+    risk_cap = balance*cfg.risk_pct/100
+    wanted = min(cap/first, risk_cap/risk) if risk > 0 and balance > 0 else 0.
+    qty = value = risk_used = available = 0.
+    fills = []
+    for raw, size in levels:
+        if side*(raw-best)/best*100 > ENTRY_SLIP_PCT + EPS: break
+        available += size
+        px = raw*(1+side*slip)
+        r = side*(px-stop)
+        if r <= 0 or wanted-qty <= EPS: continue
+        take = max(0., min(size, wanted-qty, (cap-value)/px, (risk_cap-risk_used)/r))
+        if take <= EPS: continue
+        qty += take; value += px*take; risk_used += r*take
+        fills.append({'price':px,'qty_btc':take,'book_price':raw})
+    return wanted, qty, value, available, fills
+
+
+class DepthPaper(Paper):
+    """Same signals and trailing as baseline, with depth-limited entry and partial market exit."""
+    def quote_depth(self, now, bids, asks, quote_ms, nonce):
+        if not bids or not asks: return None
+        bid, bs = bids[0]; ask, az = asks[0]
+        if not (0 < bid <= ask and 0 <= now-quote_ms <= self.cfg.max_quote_age_ms): return None
+        self.mark(bid, ask)
+        q = self.pending
+        if not q or now < q['due'] or quote_ms < q['due']: return None
+        cfg = self.cfg
+        fee = cfg.fee_pct/100
+        slip = cfg.extra_slip_pct/100
+        if q['kind'] == 'entry':
+            s = q['side']; levels = asks if s == 1 else bids; best = levels[0][0]
+            wanted, qty, value, available, fills = entry_sweep(levels,s,self.balance,q['stop'],cfg)
+            self.pending = None
+            reason = None
+            if not self.enabled: reason = 'strategy_disabled'
+            elif self.balance <= 0: reason = 'no_capital'
+            elif wanted <= EPS: reason = 'stop_crossed_or_invalid_size'
+            elif qty <= EPS or qty/wanted + EPS < MIN_FILL: reason = 'insufficient_depth_within_slippage'
+            fill = value/qty if qty > EPS else best*(1+s*slip)
+            diagnostic = dict(mode=self.mode,side='long' if s==1 else 'short',pattern=q['pattern'],signal_ms=q['signal_ms'],due_ms=q['due'],quote_ms=quote_ms,delay_ms=now-q['signal_ms'],configured_latency_ms=cfg.latency_ms,quote_age_ms=now-quote_ms,signal_price=q['signal_price'],breakout_level=q.get('level'),stop=q['stop'],candidate_fill=fill,requested_qty_btc=wanted,available_qty_btc=available,fillable_qty_btc=qty,bid=bid,ask=ask,bid_size_btc=bs,ask_size_btc=az,spread_pct=100*(ask-bid)/((ask+bid)/2),balance_usdc=self.balance,depth_nonce=nonce,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL)
+            if reason:
+                self.rejected += 1
+                return {'event':'entry_skipped','rejection':dict(diagnostic,reason=reason,reasons=[reason],rejected_ms=now,rejected_count=self.rejected)}
+            f=value*fee; self.balance-=f
+            self.position=dict(side=s,entry=fill,qty=qty,stop=q['stop'],target=fill+s*cfg.rr*s*(fill-q['stop']),entry_fee=f,entry_ms=now,pattern=q['pattern'],entry_signal=q['signal_price'],entry_delay_ms=now-q['signal_ms'],entry_fills=fills,requested_qty_btc=wanted,fill_fraction=qty/wanted,entry_depth_slippage_pct=100*s*(fill/(1+s*slip)-best)/best,initial_qty=qty,closed_qty=0.,exit_value=0.,exit_fees=0.,exit_gross=0.)
+            self.mark(bid,ask)
+            return {'event':'entry','execution':dict(diagnostic,filled_qty_btc=qty,fill_fraction=qty/wanted,fills=fills)}
+        p=self.position
+        if not p: self.pending=None; return None
+        s=p['side']; levels=bids if s==1 else asks
+        # Do not consume unchanged displayed quantity again during a partial exit.
+        # JSON string price keys survive restarts. An observed size change starts a new allowance.
+        used=q.setdefault('depth_used',{})
+        current={str(px):size for px,size in levels}
+        for key in list(used):
+            if key not in current or current[key]!=used[key][0]: used.pop(key)
+        remaining=p['qty']; value=qty=0.; fills=[]
+        for raw, size in levels:
+            key=str(raw); old=used.get(key,[size,0.])[1]
+            take=min(max(0.,size-old),remaining-qty)
+            if take<=EPS: continue
+            px=raw*(1-s*slip); qty+=take; value+=take*px
+            used[key]=[size,old+take]; fills.append({'price':px,'qty_btc':take,'book_price':raw})
+            if remaining-qty<=EPS: break
+        if qty<=EPS: return None
+        f=value*fee; gross=s*(value-qty*p['entry'])
+        self.balance+=gross-f
+        p['closed_qty']+=qty; p['exit_value']+=value; p['exit_fees']+=f; p['exit_gross']+=gross
+        p['qty']=max(0.,remaining-qty)
+        execution=dict(fills=fills,filled_qty_btc=qty,remaining_qty_btc=p['qty'],quote_ms=quote_ms,depth_nonce=nonce,reason=q['reason'],delay_ms=now-q['signal_ms'],entry_ms=p['entry_ms'])
+        if p['qty']>EPS:
+            q['due']=now+cfg.latency_ms
+            self.mark(bid,ask)
+            return {'event':'partial_exit','execution':execution}
+        pnl=p['exit_gross']-p['exit_fees']-p['entry_fee']
+        self.trades+=1
+        if pnl>0: self.wins+=1; self.gp+=pnl
+        else: self.gl-=pnl
+        record=dict(p,qty=p['closed_qty'],exit=p['exit_value']/p['closed_qty'],exit_ms=now,exit_signal=q['signal_price'],exit_delay_ms=now-q['signal_ms'],reason=q['reason'],pnl=pnl,exit_fee=p['exit_fees'],balance=self.balance,mode=self.mode)
+        self.position=None; self.pending=None; self.mark(bid,ask)
+        return {'event':'exit','trade':record,'execution':execution}
