@@ -1,7 +1,7 @@
 """Paper-only event-driven strategy. All prices are simulated, never sent to exchange."""
 from dataclasses import dataclass, asdict
 import numpy as np
-from strategy import pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels, tr_entry_allowed, atr5_at, TR_STOP_MULT
+from strategy import LADDER_TARGETS, LADDER_STOPS, LADDER_WEIGHTS, RUNNER_TRAIL, extended_pattern_at, EXTENDED_NAMES, pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels, tr_entry_allowed, atr5_at, TR_STOP_MULT, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION, MICRO_COST_WINDOW, micro_stop_multiplier
 
 @dataclass
 class Settings:
@@ -13,20 +13,78 @@ class Settings:
     fee_pct: float = 0
     latency_ms: int = 300
     max_quote_age_ms: int = 2000
+    max_drawdown_pct: float = 10.0
+
+CLOSE_PATTERN_DEPTH = 'pattern_close_hybrid_depth'
+ALL_BREAKOUT_DEPTH = 'all_patterns_breakout_depth'
+ALL_CLOSE_DEPTH = 'all_patterns_close_depth'
+ALL_CLOSE_MICRO_DEPTH = 'all_patterns_close_micro_depth'
+EXTENDED_MODES = (ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH)
+CLOSE_MODES = (CLOSE_PATTERN_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH)
+LADDER_BASES = ('tr_profit_depth','tr_hybrid_profit_depth','atr5_profit_depth', *EXTENDED_MODES)
+LADDER_MODES = tuple(base[:-6]+'_'+profile+'_depth' for base in LADDER_BASES for profile in ('defensive','balanced'))
+
+
 
 class Paper:
     def __init__(self, mode, settings):
         self.mode=mode; self.cfg=settings; self.balance=settings.capital; self.peak=self.balance; self.dd=0.; self.position=None; self.pending=None; self.watch=None; self.enabled=False; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.trades=0; self.wins=0; self.gp=0.; self.gl=0.; self.rejected=0; self.skip_first=True
+        self.risk_halt = None
+        self.micro_cost_samples = []
     @property
-    def tr_scalping(self): return self.mode in ("tr_profit","tr_profit_depth","tr_hybrid_profit","tr_hybrid_profit_depth")
+    def ladder_profile(self):
+        return 1 if self.mode.endswith('_defensive_depth') else 2 if self.mode.endswith('_balanced_depth') else 0
     @property
-    def tr_hybrid(self): return self.mode in ("tr_hybrid_profit","tr_hybrid_profit_depth")
+    def base_mode(self):
+        return self.mode.replace('_defensive_depth','_depth').replace('_balanced_depth','_depth')
+    def ladder_stop(self, p, fraction):
+        price=p['entry']*(1+p['side']*fraction)
+        p['stop']=max(p['stop'],price) if p['side']==1 else min(p['stop'],price)
+    def promote_exit(self, reason, now, price):
+        if self.position is None: return
+        if self.pending and self.pending.get('kind')=='exit' and 'ladder_stage' not in self.pending: return
+        used=self.pending.get('depth_used',{}) if self.pending else {}
+        self.pending=dict(kind='exit',reason=reason,due=now+self.cfg.latency_ms,signal_ms=now,signal_price=price,depth_used=used)
+    @property
+    def tr_scalping(self): return self.base_mode in ("tr_profit","tr_profit_depth","tr_hybrid_profit","tr_hybrid_profit_depth","atr5_profit","atr5_profit_depth",CLOSE_PATTERN_DEPTH, *EXTENDED_MODES)
+    @property
+    def tr_hybrid(self): return self.base_mode in ("tr_hybrid_profit","tr_hybrid_profit_depth",CLOSE_PATTERN_DEPTH, *EXTENDED_MODES)
+    @property
+    def uses_atr5(self):
+        return self.tr_hybrid or self.base_mode.removesuffix('_depth') == 'atr5_profit'
+
+    @property
+    def target_fraction(self):
+        return MICRO_TARGET_FRACTION if self.base_mode == ALL_CLOSE_MICRO_DEPTH else TR_TARGET_FRACTION
+
+    @property
+    def adaptive_micro(self):
+        return self.base_mode == ALL_CLOSE_MICRO_DEPTH
+
+    @property
+    def micro_mean_cost_pct(self):
+        return sum(self.micro_cost_samples)/len(self.micro_cost_samples) if self.micro_cost_samples else None
+
+    @property
+    def micro_sl_mult(self):
+        return float(micro_stop_multiplier(self.micro_mean_cost_pct or 0.,len(self.micro_cost_samples)))
+
+    def record_micro_cost(self, cost_pct):
+        if self.adaptive_micro and np.isfinite(cost_pct) and cost_pct >= 0:
+            self.micro_cost_samples = (self.micro_cost_samples+[float(cost_pct)])[-MICRO_COST_WINDOW:]
+
+    @property
+    def stop_basis(self):
+        return 'max_tr_atr5' if self.tr_hybrid else 'atr5'
+
     def gap(self):
         self.interrupt_excursion()
         self.bars=[]; self.minute=None; self.bar=None; self.watch=None; self.skip_first=True
         if self.pending and self.pending['kind']=='entry': self.pending=None
         # Open positions survive a feed break; no fabricated fills.
     def start(self):
+        if self.risk_halt is not None:
+            raise ValueError("Account halted by drawdown protection")
         self.enabled=True; self.watch=None
     def stop(self):
         self.enabled=False; self.watch=None
@@ -35,22 +93,31 @@ class Paper:
     def close_bar(self, bar):
         self.bars.append(bar); self.bars=self.bars[-100:]; self.watch=None
         p=self.position
-        if p and not self.pending and (self.mode.removesuffix('_depth')=='always' or ((self.mode.removesuffix('_depth')=='profit' or self.tr_scalping) and p['side']*(bar[3]-p['entry'])>=0)):
+        if p and not self.ladder_profile and not self.pending and (self.base_mode.removesuffix('_depth')=='always' or ((self.base_mode.removesuffix('_depth')=='profit' or self.tr_scalping) and p['side']*(bar[3]-p['entry'])>=0)):
             p['stop']=max(p['stop'],bar[2]) if p['side']==1 else min(p['stop'],bar[1])
-        if self.enabled and not p and not self.pending and len(self.bars)>=(6 if self.tr_hybrid else 3):
-            code,lo,hi=pattern_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)
+        if self.enabled and not p and not self.pending and len(self.bars)>=(6 if self.uses_atr5 else 3):
+            detector = extended_pattern_at if self.base_mode in EXTENDED_MODES else pattern_at
+            names = EXTENDED_NAMES if self.base_mode in EXTENDED_MODES else PATTERN_NAMES
+            code,lo,hi=detector(np.asarray(self.bars,dtype=float),len(self.bars)-1)
             if code:
                 s=1 if code>0 else -1
-                self.watch={'side':s,'level':float(hi if s==1 else lo),'stop':float(lo*(1-self.cfg.buffer_pct/100) if s==1 else hi*(1+self.cfg.buffer_pct/100)),'pattern':PATTERN_NAMES[int(code)]}
+                self.watch={'side':s,'level':float(hi if s==1 else lo),'stop':float(lo*(1-self.cfg.buffer_pct/100) if s==1 else hi*(1+self.cfg.buffer_pct/100)),'pattern':names[int(code)]}
                 if self.tr_scalping:
                     tr=float(true_range(bar[1],bar[2],self.bars[-2][3]))
                     entry_limit=float(tr_stop_distance(bar[1],bar[2],self.bars[-2][3]))
-                    atr=float(atr5_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)) if self.tr_hybrid else None
-                    dist=max(entry_limit,TR_STOP_MULT*atr) if self.tr_hybrid else entry_limit
+                    atr=float(atr5_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)) if self.uses_atr5 else None
+                    dist=entry_limit
+                    if atr is not None:
+                        dist=TR_STOP_MULT*atr
+                        if self.tr_hybrid:
+                            dist=max(entry_limit,dist)
+                    if self.adaptive_micro:
+                        dist=max(tr,atr)*self.micro_sl_mult
                     if dist<=0: self.watch=None
                     else:
                         self.watch.update(signal_tr=tr,stop_distance=dist,max_entry_adverse_price=entry_limit)
-                        if self.tr_hybrid: self.watch.update(signal_atr5=atr,stop_basis="max_tr_atr5")
+                        if self.uses_atr5: self.watch.update(signal_atr5=atr,stop_basis=self.stop_basis)
+                        if self.adaptive_micro: self.watch.update(sl_multiplier=self.micro_sl_mult,sl_cost_mean_pct=self.micro_mean_cost_pct,sl_cost_samples=len(self.micro_cost_samples))
 
     def tick(self, ts, price, now):
         minute=ts//60000
@@ -66,13 +133,30 @@ class Paper:
         else:
             self.bar[1]=max(self.bar[1],price); self.bar[2]=min(self.bar[2],price); self.bar[3]=price
         self.last=price
-        if self.position and not self.pending:
+        if self.position and self.ladder_profile:
+            p=self.position; s=p['side']; stage=p['ladder_stage']
+            if s*(price-p['stop'])<=0:
+                self.promote_exit('stop',now,price)
+            elif not self.pending:
+                if stage==5:
+                    p['ladder_peak']=max(p.get('ladder_peak',.002),s*(price/p['entry']-1))
+                    self.ladder_stop(p,p['ladder_peak']-RUNNER_TRAIL)
+                elif s*(price-p['entry']*(1+s*LADDER_TARGETS[stage]))>=0:
+                    self.pending=dict(kind='exit',due=now+self.cfg.latency_ms,reason='tp'+str(stage+1),signal_price=price,signal_ms=now,ladder_stage=stage,ladder_remaining=p['initial_qty']*LADDER_WEIGHTS[self.ladder_profile-1,stage])
+        elif self.position and not self.pending:
             p=self.position; s=p['side']
             reason='stop' if s*(price-p['stop'])<=0 else 'target' if s*(price-p['target'])>=0 else None
             if reason: self.pending={'kind':'exit','due':now+self.cfg.latency_ms,'reason':reason,'signal_price':price,'signal_ms':now}
         elif self.enabled and self.watch and not self.pending:
             w=self.watch
-            if w['side']*(price-w['level'])>=0:
+            if self.base_mode in CLOSE_MODES:
+                # The first trade of the next minute confirms the preceding close.
+                # Use its closed price as reference for the normal adverse-fill check.
+                self.pending = dict(w, kind='entry', due=now+self.cfg.latency_ms,
+                                    signal_price=self.bars[-1][3], signal_ms=now)
+                self.pending.pop('level', None)
+                self.watch = None
+            elif w['side']*(price-w['level'])>=0:
                 self.pending=dict(w,kind='entry',due=now+self.cfg.latency_ms,signal_price=price,signal_ms=now); self.watch=None
         return closed
     def quote(self, now, bid, ask, bid_size, ask_size, quote_ms):
@@ -88,7 +172,7 @@ class Paper:
         if q['kind']=='entry':
             s=q['side']; fill=ask*(1+slip) if s==1 else bid*(1-slip)
             if self.tr_scalping:
-                r=q['stop_distance']; stop,target=tr_levels(fill,s,r)
+                r=q['stop_distance']; stop,target=tr_levels(fill,s,r,self.target_fraction)
                 q=dict(q,stop=stop)
                 if stop<=0 or target<=0: r=0.
             else:
@@ -126,9 +210,9 @@ class Paper:
             f=size*fill*fee; self.balance-=f
             self.position={'side':s,'entry':fill,'qty':size,'stop':q['stop'],'target':target,'entry_fee':f,'entry_ms':now,'pattern':q['pattern'],'entry_signal':q['signal_price'],'entry_delay_ms':now-q['signal_ms']}
             if self.tr_scalping: self.position.update(signal_tr=q['signal_tr'],stop_distance=q['stop_distance'],initial_stop=q['stop'],entry_adverse_price=adverse,max_entry_adverse_price=max_adverse)
-            if self.tr_hybrid: self.position.update(signal_atr5=q.get('signal_atr5'),stop_basis='max_tr_atr5')
+            if self.uses_atr5: self.position.update(signal_atr5=q.get('signal_atr5'),stop_basis=self.stop_basis)
             self.init_excursion(now)
-            self.observe_excursion(bid,ask,now)
+            self.mark(bid,ask,now)
             return {'event':'entry'}
         p=self.position
         if p is None: self.pending=None; return None
@@ -175,11 +259,21 @@ class Paper:
         self.observe_pnl(pnl,now)
     def mark(self,bid,ask,now=None):
         eq=self.equity(bid,ask); self.peak=max(self.peak,eq); self.dd=max(self.dd,1-eq/self.peak)
-        if now is not None: self.observe_excursion(bid,ask,now)
+        if now is None:
+            return
+        self.observe_excursion(bid,ask,now)
+        floor = self.peak * (1 - self.cfg.max_drawdown_pct / 100)
+        if self.risk_halt is None and eq <= floor:
+            self.risk_halt = dict(reason="max_drawdown", timestamp_ms=now,
+                                  equity=eq, peak=self.peak, floor=floor)
+            self.stop()
+        if self.risk_halt is not None and self.position and (not self.pending or "ladder_stage" in self.pending):
+            price = bid if self.position["side"] == 1 else ask
+            self.promote_exit("max_drawdown",now,price)
     def equity(self,bid=None,ask=None):
         p=self.position
         if not p: return self.balance
         price=(bid if p['side']==1 else ask) or self.last or p['entry']; price*=1-p['side']*self.cfg.extra_slip_pct/100
         return self.balance+p['side']*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100
     def state(self,bid=None,ask=None):
-        return {'mode':self.mode,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars)}
+        return {'mode':self.mode,'risk_halt':self.risk_halt,'max_drawdown_pct':self.cfg.max_drawdown_pct,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars), **({'micro_cost_samples':self.micro_cost_samples.copy(),'micro_mean_cost_pct':self.micro_mean_cost_pct,'micro_sl_multiplier':self.micro_sl_mult} if self.adaptive_micro else {})}

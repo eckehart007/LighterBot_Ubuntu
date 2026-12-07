@@ -127,6 +127,19 @@ class TRTests(unittest.TestCase):
             self.assertEqual(with_filter[3],0);self.assertEqual(with_filter[7],1)
             self.assertEqual(without_filter[3],1)
 
+    def test_atr5_stop_uses_mean_even_when_signal_candle_is_wider(self):
+        for cls, mode in [(Paper, 'atr5_profit'), (DepthPaper, 'atr5_profit_depth')]:
+            e = cls(mode, Settings())
+            e.start()
+            for bar in [[100, 101, 99, 100]] * 5:
+                e.close_bar(bar)
+            self.assertIsNone(e.watch)
+            e.close_bar([100, 101, 91, 101])
+            self.assertAlmostEqual(e.watch['signal_atr5'], 3.6)
+            self.assertAlmostEqual(e.watch['stop_distance'], .72)
+            self.assertAlmostEqual(e.watch['max_entry_adverse_price'], 2.)
+            self.assertEqual(e.watch['stop_basis'], 'atr5')
+
     def test_hybrid_closed_atr_and_signal_filter(self):
         e=Paper('tr_hybrid_profit',Settings());e.start()
         bars=[[100,110,90,100]]*5+[[100,101,96,101]]

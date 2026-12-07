@@ -1,7 +1,7 @@
 """Read-only Lighter L2 book and independent paper market fills."""
 import math
 from paper import Paper
-from strategy import tr_levels, tr_entry_allowed
+from strategy import tr_levels, tr_entry_allowed, LADDER_TARGETS, LADDER_STOPS
 
 ENTRY_SLIP_PCT = 0.005  # worst individual level vs best quote, excluding configured extra slip
 MIN_FILL = 0.50
@@ -95,7 +95,7 @@ class DepthPaper(Paper):
             elif qty <= EPS or qty/wanted + EPS < MIN_FILL: reason = 'insufficient_depth_within_slippage'
             fill = value/qty if qty > EPS else best*(1+s*slip)
             if self.tr_scalping:
-                stop,target=tr_levels(fill,s,q['stop_distance'])
+                stop,target=tr_levels(fill,s,q['stop_distance'],self.target_fraction)
                 q=dict(q,stop=stop)
                 if stop<=0 or target<=0: reason='invalid_tr_levels'
             else: target=fill+s*cfg.rr*s*(fill-q['stop'])
@@ -107,14 +107,21 @@ class DepthPaper(Paper):
                     # actually excludes book liquidity within the legacy depth bound.
                     if any(s*(raw-best)/best*100 <= ENTRY_SLIP_PCT+EPS and not tr_entry_allowed(raw*(1+s*slip),s,q['signal_price'],entry_limit) for raw,_ in levels):
                         reason='insufficient_depth_within_entry_limit'
-            if self.tr_hybrid: diagnostic.update(signal_atr5=q.get('signal_atr5'),stop_basis='max_tr_atr5')
+            if self.uses_atr5: diagnostic.update(signal_atr5=q.get('signal_atr5'),stop_basis=self.stop_basis)
             if reason:
                 self.rejected += 1
                 return {'event':'entry_skipped','rejection':dict(diagnostic,reason=reason,reasons=[reason],rejected_ms=now,rejected_count=self.rejected)}
             f=value*fee; self.balance-=f
             self.position=dict(side=s,entry=fill,qty=qty,stop=q['stop'],target=target,entry_fee=f,entry_ms=now,pattern=q['pattern'],entry_signal=q['signal_price'],entry_delay_ms=now-q['signal_ms'],entry_fills=fills,requested_qty_btc=wanted,fill_fraction=qty/wanted,entry_depth_slippage_pct=100*s*(fill/(1+s*slip)-best)/best,initial_qty=qty,closed_qty=0.,exit_value=0.,exit_fees=0.,exit_gross=0.)
             if self.tr_scalping: self.position.update(signal_tr=q['signal_tr'],stop_distance=q['stop_distance'],initial_stop=q['stop'],entry_adverse_price=diagnostic['entry_adverse_price'],max_entry_adverse_price=diagnostic['max_entry_adverse_price'])
-            if self.tr_hybrid: self.position.update(signal_atr5=q.get('signal_atr5'),stop_basis='max_tr_atr5')
+            if self.uses_atr5: self.position.update(signal_atr5=q.get('signal_atr5'),stop_basis=self.stop_basis)
+            if self.adaptive_micro:
+                self.position.update(sl_multiplier=q.get('sl_multiplier',self.micro_sl_mult),
+                    sl_cost_mean_pct=q.get('sl_cost_mean_pct'),sl_cost_samples=q.get('sl_cost_samples',0),
+                    entry_mid_cost_usdc=s*(value-qty*(bid+ask)/2),
+                    exit_mid_cost_usdc=0.)
+            if self.ladder_profile:
+                self.position.update(ladder_stage=0,ladder_peak=0.,ladder_profile=self.ladder_profile,target=fill*(1+s*LADDER_TARGETS[0]))
             self.init_excursion(now)
             self.mark(bid,ask,now)
             return {'event':'entry','execution':dict(diagnostic,filled_qty_btc=qty,fill_fraction=qty/wanted,fills=fills)}
@@ -127,20 +134,31 @@ class DepthPaper(Paper):
         current={str(px):size for px,size in levels}
         for key in list(used):
             if key not in current or current[key]!=used[key][0]: used.pop(key)
-        remaining=p['qty']; value=qty=0.; fills=[]
+        remaining=p['qty']; requested=min(remaining,q.get('ladder_remaining',remaining)); value=qty=0.; fills=[]
         for raw, size in levels:
             key=str(raw); old=used.get(key,[size,0.])[1]
-            take=min(max(0.,size-old),remaining-qty)
+            take=min(max(0.,size-old),requested-qty)
             if take<=EPS: continue
             px=raw*(1-s*slip); qty+=take; value+=take*px
             used[key]=[size,old+take]; fills.append({'price':px,'qty_btc':take,'book_price':raw})
-            if remaining-qty<=EPS: break
+            if requested-qty<=EPS: break
         if qty<=EPS: return None
         f=value*fee; gross=s*(value-qty*p['entry'])
         self.balance+=gross-f
         p['closed_qty']+=qty; p['exit_value']+=value; p['exit_fees']+=f; p['exit_gross']+=gross
+        if self.adaptive_micro and 'exit_mid_cost_usdc' in p:
+            p['exit_mid_cost_usdc']+=s*(qty*(bid+ask)/2-value)
         p['qty']=max(0.,remaining-qty)
         execution=dict(fills=fills,filled_qty_btc=qty,remaining_qty_btc=p['qty'],quote_ms=quote_ms,depth_nonce=nonce,reason=q['reason'],delay_ms=now-q['signal_ms'],entry_ms=p['entry_ms'])
+        if 'ladder_stage' in q:
+            q['ladder_remaining']=max(0.,q['ladder_remaining']-qty)
+            if q['ladder_remaining']<=EPS and p['qty']>EPS:
+                stage=q['ladder_stage']; p['ladder_stage']=stage+1
+                self.ladder_stop(p,LADDER_STOPS[stage]); p['ladder_peak']=LADDER_TARGETS[stage]
+                p['target']=p['entry']*(1+s*LADDER_TARGETS[stage+1]) if stage<4 else None
+                self.pending=None
+                self.mark(bid,ask,now)
+                return {'event':'ladder_exit','execution':execution}
         if p['qty']>EPS:
             q['due']=now+cfg.latency_ms
             self.mark(bid,ask,now)
@@ -151,5 +169,9 @@ class DepthPaper(Paper):
         else: self.gl-=pnl
         self.observe_pnl(pnl,now)
         record=dict(p,giveback_usdc=p['mfe_usdc']-pnl,qty=p['closed_qty'],exit=p['exit_value']/p['closed_qty'],exit_ms=now,exit_signal=q['signal_price'],exit_delay_ms=now-q['signal_ms'],reason=q['reason'],pnl=pnl,exit_fee=p['exit_fees'],balance=self.balance,mode=self.mode)
+        if self.adaptive_micro and 'entry_mid_cost_usdc' in p and 'exit_mid_cost_usdc' in p:
+            cost_pct=100*(p['entry_mid_cost_usdc']+p['exit_mid_cost_usdc']+p['entry_fee']+p['exit_fees'])/(p['entry']*p['closed_qty'])
+            record['roundtrip_cost_pct']=cost_pct
+            self.record_micro_cost(cost_pct)
         self.position=None; self.pending=None; self.mark(bid,ask,now)
         return {'event':'exit','trade':record,'execution':execution}
