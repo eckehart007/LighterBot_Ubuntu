@@ -1,6 +1,7 @@
 """Read-only Lighter L2 book and independent paper market fills."""
 import math
 from paper import Paper
+from analytics import exit_attempt
 from strategy import tr_levels, tr_entry_allowed, LADDER_TARGETS, LADDER_STOPS
 
 ENTRY_SLIP_PCT = 0.005  # worst individual level vs best quote, excluding configured extra slip
@@ -73,6 +74,7 @@ def entry_sweep(levels, side, balance, stop, cfg, stop_distance=None, signal_pri
 class DepthPaper(Paper):
     """Same signals and trailing as baseline, with depth-limited entry and partial market exit."""
     def quote_depth(self, now, bids, asks, quote_ms, nonce):
+        self.clear_outside_session(now)
         if not bids or not asks: return None
         bid, bs = bids[0]; ask, az = asks[0]
         if not (0 < bid <= ask and 0 <= now-quote_ms <= self.cfg.max_quote_age_ms): return None
@@ -83,7 +85,11 @@ class DepthPaper(Paper):
         fee = cfg.fee_pct/100
         slip = cfg.extra_slip_pct/100
         if q['kind'] == 'entry':
-            s = q['side']; levels = asks if s == 1 else bids; best = levels[0][0]
+            s = q['side']
+            if not self.allows_side(s) or not self.session_allows(quote_ms):
+                self.pending=None
+                return None
+            levels = asks if s == 1 else bids; best = levels[0][0]
             entry_limit=q.get('max_entry_adverse_price',q.get('stop_distance')) if self.tr_scalping else None
             wanted, qty, value, available, fills = entry_sweep(levels,s,self.balance,q['stop'],cfg,q['stop_distance'] if self.tr_scalping else None,q['signal_price'] if self.tr_scalping else None,entry_limit)
             self.pending = None
@@ -121,7 +127,8 @@ class DepthPaper(Paper):
                     entry_mid_cost_usdc=s*(value-qty*(bid+ask)/2),
                     exit_mid_cost_usdc=0.)
             if self.ladder_profile:
-                self.position.update(ladder_stage=0,ladder_peak=0.,ladder_profile=self.ladder_profile,target=fill*(1+s*LADDER_TARGETS[0]))
+                stage=self.first_ladder_stage
+                self.position.update(ladder_stage=stage,ladder_peak=0.,ladder_profile=self.ladder_profile,target=fill*(1+s*LADDER_TARGETS[stage]))
             self.init_excursion(now)
             self.mark(bid,ask,now)
             return {'event':'entry','execution':dict(diagnostic,filled_qty_btc=qty,fill_fraction=qty/wanted,fills=fills)}
@@ -142,19 +149,23 @@ class DepthPaper(Paper):
             px=raw*(1-s*slip); qty+=take; value+=take*px
             used[key]=[size,old+take]; fills.append({'price':px,'qty_btc':take,'book_price':raw})
             if requested-qty<=EPS: break
-        if qty<=EPS: return None
+        available=sum(max(0.,size-used.get(str(raw),[size,0.])[1]) for raw,size in levels)+qty
+        if qty<=EPS:
+            exit_attempt(p,q,now,bid,ask,quote_ms,requested,available,0,reason='no_unconsumed_depth')
+            return None
+        diagnostic=exit_attempt(p,q,now,bid,ask,quote_ms,requested,available,qty,value/qty)
         f=value*fee; gross=s*(value-qty*p['entry'])
         self.balance+=gross-f
         p['closed_qty']+=qty; p['exit_value']+=value; p['exit_fees']+=f; p['exit_gross']+=gross
         if self.adaptive_micro and 'exit_mid_cost_usdc' in p:
             p['exit_mid_cost_usdc']+=s*(qty*(bid+ask)/2-value)
         p['qty']=max(0.,remaining-qty)
-        execution=dict(fills=fills,filled_qty_btc=qty,remaining_qty_btc=p['qty'],quote_ms=quote_ms,depth_nonce=nonce,reason=q['reason'],delay_ms=now-q['signal_ms'],entry_ms=p['entry_ms'])
+        execution=dict(diagnostic,fills=fills,remaining_qty_btc=p['qty'],depth_nonce=nonce)
         if 'ladder_stage' in q:
             q['ladder_remaining']=max(0.,q['ladder_remaining']-qty)
             if q['ladder_remaining']<=EPS and p['qty']>EPS:
                 stage=q['ladder_stage']; p['ladder_stage']=stage+1
-                self.ladder_stop(p,LADDER_STOPS[stage]); p['ladder_peak']=LADDER_TARGETS[stage]
+                self.ladder_stop(p,self.ladder_stage_stop(stage)); p['ladder_peak']=LADDER_TARGETS[stage]
                 p['target']=p['entry']*(1+s*LADDER_TARGETS[stage+1]) if stage<4 else None
                 self.pending=None
                 self.mark(bid,ask,now)

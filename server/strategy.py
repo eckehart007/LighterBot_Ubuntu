@@ -145,6 +145,28 @@ def extended_patterns(b):
     return sig,lo,hi
 
 
+# Fixed research whitelist: positive realized P&L in both original Breakout and Close,
+# 2026-12-07/08 paper session. Do not select alternate overlapping patterns.
+PROFITABLE_PATTERN_CODES = np.array([-12, -9, -4, -3, 1, 18], dtype=np.int64)
+
+@njit
+def profitable_pattern_allowed(code):
+    for allowed in PROFITABLE_PATTERN_CODES:
+        if code == allowed:
+            return True
+    return False
+
+@njit
+def profitable_patterns(b):
+    n=len(b); sig=np.zeros(n,np.int8); lo=np.zeros(n); hi=np.zeros(n)
+    for i in range(5,n):
+        code,low,high=extended_pattern_at(b,i)
+        if profitable_pattern_allowed(code):
+            sig[i]=1 if code>0 else -1
+            lo[i]=low; hi[i]=high
+    return sig,lo,hi
+
+
 TR_STOP_MULT = 0.20
 TR_TARGET_FRACTION = 0.002
 MICRO_TARGET_FRACTION = 0.0005
@@ -152,7 +174,10 @@ MICRO_WARMUP_MULT = 0.075
 MICRO_COST_WINDOW = 30
 LADDER_TARGETS = np.array([.0002,.0005,.00075,.0015,.002])
 LADDER_STOPS = np.array([0.,.0002,.0005,.001,.0015])
-LADDER_WEIGHTS = np.array([[.30,.20,.15,.15,.10],[.10,.10,.15,.15,.20]])
+LADDER_WEIGHTS = np.array([[.30,.20,.15,.15,.10],[.10,.10,.15,.15,.20],[0.,.05,.05,.10,.20]])
+AGGRESSIVE_STOPS = np.array([0.,0.,0.,.001,.0015])
+AGGRESSIVE_LOCK_TRIGGER = .001
+AGGRESSIVE_LOCK_STOP = .0005
 RUNNER_TRAIL = .0005
 
 @njit
@@ -205,7 +230,7 @@ def patterns(b):
 
 @njit
 def backtest(a,b,sig,lo,hi,tf,trail_mode,entry_slip,exit_slip,fee,
-             capital,risk,buffer,rr,trail_n,delay_entry,legacy_fills):
+             capital,risk,buffer,rr,trail_n,delay_entry,legacy_fills,entry_mask=None):
     """All fractions (0.00005 = 0.005%). All orders modeled as market.
     trail_mode: 0 disabled, 1 profit only, 2 always.
     delay_entry: next-minute open stress test, not the baseline strategy.
@@ -228,6 +253,8 @@ def backtest(a,b,sig,lo,hi,tf,trail_mode,entry_slip,exit_slip,fee,
             if side==0 and pending==0 and k>=2 and sig[k]!=0:
                 watch=sig[k]; level=hi[k] if watch==1 else lo[k]
                 sigstop=lo[k]*(1-buffer) if watch==1 else hi[k]*(1+buffer)
+        if entry_mask is not None and not entry_mask[j]:
+            pending=0; watch=0
         if side==0 and pending!=0:
             s=pending; raw=o*(1+s*entry_slip); st=pstop; pending=0
         if side==0 and s==0 and watch!=0:
@@ -274,7 +301,7 @@ def backtest(a,b,sig,lo,hi,tf,trail_mode,entry_slip,exit_slip,fee,
 
 
 @njit
-def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=True,entry_filter=True,hybrid=False,atr5_only=False,close_entry=False,target_fraction=TR_TARGET_FRACTION,adaptive_micro=False,ladder_profile=0,max_drawdown=0.):
+def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=True,entry_filter=True,hybrid=False,atr5_only=False,close_entry=False,target_fraction=TR_TARGET_FRACTION,adaptive_micro=False,ladder_profile=0,max_drawdown=0.,entry_mask=None):
     """TR Scalping, Profit Only. With delayed=True, triggers fill next minute open
     on BOTH sides. This is a coarse stress test, not a 300 ms/1 s fill model.
     With delayed=False, OHLC touch proxy (stop first on ambiguous candles).
@@ -312,7 +339,8 @@ def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=T
             exit_gross+=gross; exit_fees+=exitfee; exit_value+=take*fill; qty=max(0.,qty-take)
             if to_stage>=0:
                 stage=to_stage
-                stop=max(stop,entry*(1+LADDER_STOPS[stage-1])) if side==1 else min(stop,entry*(1-LADDER_STOPS[stage-1]))
+                lock_fraction=AGGRESSIVE_STOPS[stage-1] if ladder_profile==3 else LADDER_STOPS[stage-1]
+                stop=max(stop,entry*(1+lock_fraction)) if side==1 else min(stop,entry*(1-lock_fraction))
                 runner_peak=LADDER_TARGETS[stage-1]
             if qty<=initial_qty*1e-10:
                 pnl=exit_gross-exit_fees-entryfee; n+=1; duration+=j-entj+1
@@ -327,6 +355,8 @@ def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=T
         if halted:
             pending=0; watch=0
         s=0; raw=0.; dist=0.; signal_price=0.; limit=0.
+        if entry_mask is not None and not entry_mask[j]:
+            pending=0; watch=0
         if side==0 and pending!=0:
             s=pending; raw=o*(1+s*entry_slip); dist=p_dist; signal_price=p_signal; limit=p_limit; pending=0
         if side==0 and s==0 and watch!=0:
@@ -345,7 +375,7 @@ def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=T
                 if stop>0 and tp>0:
                     qty=min(eq/(entry*(1+fee)),eq*risk/dist)
                     entryfee=qty*entry*fee; eq-=entryfee; entj=j; new=True
-                    initial_qty=qty; exit_gross=exit_fees=exit_value=0.; stage=0; runner_peak=0.
+                    initial_qty=qty; exit_gross=exit_fees=exit_value=0.; stage=1 if ladder_profile==3 else 0; runner_peak=0.
                 else: side=0
             watch=0
         if side!=0:
@@ -381,7 +411,8 @@ def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=T
                 exit_gross+=gross; exit_fees+=exitfee; exit_value+=take*fill; qty=max(0.,qty-take)
                 if to_stage>=0:
                     stage=to_stage
-                    stop=max(stop,entry*(1+LADDER_STOPS[stage-1])) if side==1 else min(stop,entry*(1-LADDER_STOPS[stage-1]))
+                    lock_fraction=AGGRESSIVE_STOPS[stage-1] if ladder_profile==3 else LADDER_STOPS[stage-1]
+                    stop=max(stop,entry*(1+lock_fraction)) if side==1 else min(stop,entry*(1-lock_fraction))
                     runner_peak=LADDER_TARGETS[stage-1]
                 if qty<=initial_qty*1e-10:
                     pnl=exit_gross-exit_fees-entryfee; n+=1; duration+=j-entj+1
@@ -393,6 +424,9 @@ def backtest_tr(a,b,sig,lo,hi,tf,entry_slip,exit_slip,fee,capital,risk,delayed=T
                     else: gl-=pnl
                     side=0; qty=0.
                 exit_pending=False; pending_to=-1
+            # Apply aggressive lock only after this minute; no intrabar stop lookahead.
+            if side!=0 and ladder_profile==3 and side*((h if side==1 else l)-entry*(1+side*AGGRESSIVE_LOCK_TRIGGER))>=0:
+                stop=max(stop,entry*(1+AGGRESSIVE_LOCK_STOP)) if side==1 else min(stop,entry*(1-AGGRESSIVE_LOCK_STOP))
             if side!=0 and ladder_profile and stage==5 and not exit_pending:
                 # Update runner from the completed minute; usable on the next minute only.
                 runner_peak=max(runner_peak,side*((h if side==1 else l)/entry-1))

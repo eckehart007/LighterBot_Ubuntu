@@ -1,18 +1,20 @@
-import asyncio, csv, json, os, sqlite3, time, urllib.request, math
+import asyncio, csv, json, os, sqlite3, time, urllib.request, math, logging
 from datetime import datetime, timedelta, timezone
 from contextlib import asynccontextmanager, closing
 from collections import deque
 from copy import deepcopy
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from session import GROUPS, group_matches, session_status, session_of, backtest_mask
+from analytics import MarketRegime, analytics, to_csv, side_of, MULTI_TF
 from storage import StorageWriter, StorageError
 from pathlib import Path
 import numpy as np
 import websockets
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
-from paper import Paper, Settings, CLOSE_PATTERN_DEPTH, EXTENDED_MODES, ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH, LADDER_MODES
+from paper import Paper, Settings, CLOSE_PATTERN_DEPTH, EXTENDED_MODES, ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH, PROFITABLE_CLOSE_DEPTH, PROFITABLE_BREAKOUT_DEPTH, PROFITABLE_MODES, LADDER_MODES, MODES, ORIGINAL_MODES, split_direction
 from depth import DepthPaper, OrderBook, ENTRY_SLIP_PCT, MIN_FILL
-from strategy import load_csv, aggregate, patterns, extended_patterns, backtest, backtest_tr, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION
+from strategy import load_csv, aggregate, patterns, extended_patterns, profitable_patterns, backtest, backtest_tr, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION
 
 ROOT=Path(os.environ.get('LIGHTERBOT_DATA',Path(__file__).resolve().parents[1]/'data')).resolve(); ROOT.mkdir(parents=True,exist_ok=True)
 DATASET_ROOT = (Path(__file__).resolve().parents[1] / 'data').resolve()
@@ -32,26 +34,26 @@ with DB:
                 settings["max_drawdown_pct"] = 10.0
                 DB.execute("UPDATE config SET payload=? WHERE id=1", (json.dumps(settings),))
 row=DB.execute('SELECT payload FROM config WHERE id=1').fetchone(); cfg=Settings(**json.loads(row[0])) if row else Settings()
-MODES=('profit','always','profit_depth','always_depth','tr_profit','tr_profit_depth','tr_hybrid_profit','tr_hybrid_profit_depth','atr5_profit','atr5_profit_depth',CLOSE_PATTERN_DEPTH, *EXTENDED_MODES, *LADDER_MODES)
-def make_engine(mode): return (DepthPaper if mode.endswith('_depth') else Paper)(mode,cfg)
+def make_engine(mode): return (DepthPaper if split_direction(mode)[0].endswith('_depth') else Paper)(mode,cfg)
 engines={m:make_engine(m) for m in MODES}
 for m,e in engines.items():
     row=DB.execute('SELECT payload FROM state WHERE mode=?',(m,)).fetchone()
     if row:
-        d=json.loads(row[0]); e.balance=d['balance']; e.position=d['position']; e.trades=d['trades']; e.wins=d['wins']; e.gp=d['gp']; e.gl=d['gl']; e.dd=d['drawdown_pct']/100; e.peak=d['peak']; e.rejected=d['rejected']; e.pending=d.get('pending') if d.get('pending',{} ) and d['pending']['kind']=='exit' else None
-        e.risk_halt = d.get("risk_halt")
-        if e.adaptive_micro:
-            for sample in d.get("micro_cost_samples",[]): e.record_micro_cost(sample)
-        if e.position: e.interrupt_excursion() # no observations during downtime
-        if e.pending: e.pending['due']=0 # a fresh quote is required after restart
+        e.restore_state(json.loads(row[0]))
+log=logging.getLogger('uvicorn.error')
+
 depth_market={'connected':False,'bid':None,'ask':None,'quote_ms':0,'error':'Connecting','nonce':None,'bid_levels':0,'ask_levels':0}
 market={'connected':False,'symbol':'BTC','bid':None,'ask':None,'quote_ms':0,'last':None,'error':'Connecting','market_id':None}; last_sample=0
 HOST='https://mainnet.zklighter.elliot.ai'; WS='wss://mainnet.zklighter.elliot.ai/stream?readonly=true'
 def nowms(): return time.time_ns()//1000000
 DB.executescript('''CREATE TABLE IF NOT EXISTS execution_events(id INTEGER PRIMARY KEY,mode TEXT NOT NULL,ts INTEGER NOT NULL,payload TEXT NOT NULL); CREATE INDEX IF NOT EXISTS execution_mode_id ON execution_events(mode,id);''')
+regimes=MarketRegime(reversed(DB.execute('SELECT * FROM candles ORDER BY ts DESC LIMIT 1600').fetchall()), slopes=tuple(float(os.environ.get(f'LIGHTERBOT_MA{n}_SLOPE_PCT',default)) for n,default in ((20,'.030'),(50,'.020'),(100,'.010'))), max_spread=float(os.environ.get('LIGHTERBOT_MA_SIDEWAYS_SPREAD_PCT','.10')))
 DB.close()  # startup connection only; runtime writes belong to sqlite-writer
 writer=StorageWriter(DB_PATH)
 loop_lags=deque(maxlen=1200)
+trade_compute=deque(maxlen=1200)
+depth_compute=deque(maxlen=1200)
+ticker_compute=deque(maxlen=1200)
 fill_timing={m:deque(maxlen=200) for m in MODES}
 storage_fault=None
 
@@ -67,7 +69,38 @@ def submit(ops,ack=False):
         raise
 
 def persist(e,trade=None,rejection=None,execution=None):
+    if rejection is not None: rejection.setdefault('regime',regimes.snapshot(nowms()))
     submit([state_op(e,trade,rejection,execution)])
+
+def enrich_execution(e,event,now,bid,ask,qt):
+    if not event or event.get('rejection'): return None
+    kind=event['event']; p=e.position if kind=='entry' else event.get('trade') or e.position
+    snapshot=regimes.snapshot(now)
+    x=dict(event=kind,**event.get('execution',{}))
+    if p:
+        side=side_of(p); x['side']=side
+        x['action']='buy' if (side=='long')==(kind=='entry') else 'sell'
+        x['entry_ms']=p['entry_ms']
+        if kind=='entry':
+            p['entry_regime']=snapshot; x['entry_regime']=snapshot
+            x.setdefault('spread_pct',100*(ask-bid)/((ask+bid)/2)); x.setdefault('quote_age_ms',now-qt)
+            x.setdefault('filled_qty_btc',p['qty']);x.setdefault('delay_ms',p['entry_delay_ms'])
+            x.setdefault('fill_price',p['entry']); x.setdefault('slippage_pct',100*p['side']*(p['entry']-(ask if p['side']==1 else bid))/(ask if p['side']==1 else bid))
+        else:
+            x['exit_regime']=snapshot
+            x['entry_regime']=p.get('entry_regime')
+            if kind=='exit': p['exit_regime']=snapshot
+    return x
+
+def checkpoint_failed_exit(e,now):
+    # Persist the latest bounded counters at most once per 5 seconds per pending exit.
+    p=e.position; q=e.pending
+    if not p or not q or q['kind']!='exit': return
+    d=q.get('exit_diag')
+    if not d or not d['failed_attempts']: return
+    if now-q.get('diagnostic_checkpoint_ms',0)>=5000 and q.get('diagnostic_checkpoint_count')!=d['failed_attempts']:
+        q['diagnostic_checkpoint_ms']=now; q['diagnostic_checkpoint_count']=d['failed_attempts']; persist(e)
+
 
 async def monitor(tasks):
     global storage_fault
@@ -100,6 +133,8 @@ def performance():
     names=('overdue','quote_age','quote_after_due','engine_compute')
     return {'storage':writer.stats(),'storage_fault':storage_fault,
             'event_loop':distribution(loop_lags),
+            'account_count':len(engines),'active_count':sum(e.enabled for e in engines.values()),
+            'ticker_batch_compute':distribution(ticker_compute),'trade_batch_compute':distribution(trade_compute),'depth_batch_compute':distribution(depth_compute),
             'execution_attempts':{m:{name:distribution(row[i] for row in samples) for i,name in enumerate(names)} for m,samples in fill_timing.items()},
             'configured_latency_ms':cfg.latency_ms}
 
@@ -135,18 +170,22 @@ async def feed():
                         if now-last_sample>=1000:
                             submit([('quote',now,bid,ask)])
                             last_sample=now
+                        batch_started=time.perf_counter()
                         for e in engines.values():
                             if isinstance(e,DepthPaper): continue
                             due=e.pending['due'] if e.pending else None
                             started=time.perf_counter() if due is not None else None
-                            prior_risk = (e.peak, e.risk_halt)
+                            prior_risk = (e.peak, e.risk_halt,e.pending)
                             event=e.quote(now,bid,ask,bs,az,qt)
                             if event:
                                 record_timing(e,now,qt,due,started)
-                                execution=dict(event=event['event'],position=e.position,trade=event.get('trade')) if not event.get('rejection') else None
+                                execution=enrich_execution(e,event,now,bid,ask,qt)
+                                if execution is not None: execution.update(position=e.position,trade=event.get('trade'))
                                 persist(e,event.get('trade'),event.get('rejection'),execution)
-                            elif prior_risk != (e.peak, e.risk_halt):
+                            elif prior_risk != (e.peak, e.risk_halt,e.pending):
                                 persist(e)
+                            else: checkpoint_failed_exit(e,now)
+                        ticker_compute.append((time.perf_counter()-batch_started)*1000)
                     elif typ=='update/trade' and msg.get('channel')==f'trade:{mid}':
                         for t in sorted(msg.get('trades',[])+msg.get('liquidation_trades',[]),key=lambda t:(int(t['timestamp']),int(t['trade_id']))):
                             tid=int(t['trade_id']); ts=int(t['timestamp']); p=float(t['price'])
@@ -155,6 +194,7 @@ async def feed():
                             if len(seen)>20000: seen={tid}
                             if abs(now-ts)>10000: continue
                             market['last']=p
+                            batch_started=time.perf_counter()
                             for e in engines.values():
                                 before=(e.position.copy() if e.position else None,e.pending)
                                 closed=e.tick(ts,p,now)
@@ -162,8 +202,10 @@ async def feed():
                                     q=e.pending; e.pending=None; e.rejected+=1
                                     persist(e,rejection=dict(mode=e.mode,reason='depth_quote_timeout',reasons=['depth_quote_timeout'],rejected_ms=now,signal_ms=q['signal_ms'],pattern=q['pattern'],side='long' if q['side']==1 else 'short',signal_price=q['signal_price'],rejected_count=e.rejected))
                                 if closed and e.mode=='profit':
+                                    regimes.append(closed)
                                     submit([('candle',*closed)])
                                 if before!=(e.position,e.pending): persist(e)
+                            trade_compute.append((time.perf_counter()-batch_started)*1000)
         except asyncio.CancelledError: raise
         except StorageError: return
         except Exception as exc:
@@ -199,12 +241,14 @@ async def depth_feed():
                     depth_market.update(connected=True,error='',bid=bid,ask=ask,quote_ms=qt,nonce=book.nonce,bid_levels=len(book.bids),ask_levels=len(book.asks))
                     # No fills on a disconnected trade feed, nor with a stale snapshot.
                     if not market['connected'] or market['market_id']!=mid: continue
+                    batch_started=time.perf_counter()
                     eligible=[]
                     for e in engines.values():
                         if not isinstance(e,DepthPaper): continue
-                        prior_risk = (e.peak, e.risk_halt)
+                        prior_risk = (e.peak, e.risk_halt,e.pending)
+                        e.clear_outside_session(now)
                         e.mark(bid,ask,now)
-                        if prior_risk != (e.peak, e.risk_halt):
+                        if prior_risk != (e.peak, e.risk_halt,e.pending):
                             persist(e)
                         if e.pending and e.pending['kind']=='entry' and now>e.pending['due']+cfg.max_quote_age_ms:
                             q=e.pending; e.pending=None; e.rejected+=1
@@ -218,8 +262,10 @@ async def depth_feed():
                             event=e.quote_depth(now,bids,asks,qt,book.nonce)
                             if event:
                                 record_timing(e,now,qt,due,started)
-                                execution=dict(event=event['event'],**event['execution']) if event.get('execution') else None
+                                execution=enrich_execution(e,event,now,bid,ask,qt)
                                 persist(e,event.get('trade'),event.get('rejection'),execution)
+                            else: checkpoint_failed_exit(e,now)
+                    depth_compute.append((time.perf_counter()-batch_started)*1000)
         except asyncio.CancelledError: raise
         except StorageError: return
         except Exception as exc:
@@ -237,6 +283,11 @@ async def depth_feed():
 @asynccontextmanager
 async def lifespan(app):
     await asyncio.to_thread(writer.start)
+    log.info('Paper startup: restored enabled=%d/%d; risk_halted=%d; open_positions=%d; fresh feed warmup required',
+             sum(e.enabled for e in engines.values()), len(engines),
+             sum(e.risk_halt is not None for e in engines.values()),
+             sum(e.position is not None for e in engines.values()))
+    log.info('Paper startup active modes: %s', ', '.join(m for m,e in engines.items() if e.enabled) or 'none')
     tasks=[asyncio.create_task(f()) for f in (feed,depth_feed)] if os.environ.get('LIGHTERBOT_OFFLINE')!='1' else []
     watcher=asyncio.create_task(monitor(tasks))
     try: yield
@@ -246,12 +297,34 @@ async def lifespan(app):
         try:
             if not writer.error and not storage_fault:
                 await durable([state_op(e) for e in engines.values()])
+                log.info('Paper shutdown: saved %d accounts; enabled=%d', len(engines), sum(e.enabled for e in engines.values()))
         finally:
             await asyncio.to_thread(writer.close)
 app=FastAPI(title='LighterBot V1 — PAPER ONLY',lifespan=lifespan)
 @app.get('/status')
 async def status():
-    return {'version':'1.3.10-ladder','paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
+    return {'version':'1.3.17-usa-session','usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
+@app.get('/analytics')
+async def trading_analytics(start_ms:int,end_ms:int,bucket:int=60,mode:str='all',direction:str='all',group:str='all',tf:str='1m',breakdown:str='timeline',format:str='json',combine:bool=False):
+    if not (0<=start_ms<end_ms<=253402300799000 and end_ms-start_ms<=31*86400000): raise HTTPException(400,'Choose a date range of up to 31 days')
+    if bucket not in (15,60) or mode not in ('all',*MODES) or direction not in ('all','long','short') or group not in GROUPS or tf not in ('1m','5m','15m',MULTI_TF) or breakdown not in ('timeline','hour_of_day','weekday_hour','regime') or format not in ('json','csv'): raise HTTPException(400,'Invalid analytics filter')
+    if mode=='all' and not combine and breakdown=='timeline' and (end_ms-start_ms)//(bucket*60000)*len(MODES)*2>25000: raise HTTPException(400,'Use a shorter period, a specific strategy or hour-of-day/regime grouping')
+    if analytics_lock.locked(): raise HTTPException(409,'Analytics query already running')
+    async with analytics_lock:
+        def read():
+            report=analytics(DB_PATH,start_ms,end_ms,bucket,mode,direction,group,tf,breakdown,combine)
+            if format=='csv': return Response(to_csv(report['rows']),media_type='text/csv',headers={'Content-Disposition':'attachment; filename=lighterbot_analytics.csv'})
+            return JSONResponse(report)
+        return await asyncio.to_thread(read)
+analytics_lock=asyncio.Lock()
+
+@app.get('/analytics/pending')
+async def pending_diagnostics():
+    now=nowms()
+    return {'timestamp_ms':now,'market_regime':regimes.snapshot(now),'pending_exits':[
+        dict(mode=e.mode,side=side_of(e.position),action='sell' if e.position['side']==1 else 'buy',reason=e.pending['reason'],wait_ms=now-e.pending['signal_ms'],qty=e.position['qty'],diagnostics=e.pending.get('exit_diag'),feed_connected=(depth_market if isinstance(e,DepthPaper) else market)['connected'],quote_age_ms=now-(depth_market if isinstance(e,DepthPaper) else market)['quote_ms'])
+        for e in engines.values() if e.position and e.pending and e.pending['kind']=='exit']}
+
 @app.get('/performance')
 async def perf(): return performance()
 @app.get('/settings')
@@ -291,6 +364,33 @@ async def control(mode:str,action:str):
     result=deepcopy(e.state())
     await durable([*ops,state_op(e)])
     return result
+@app.post('/paper/group/{group}/{action}')
+async def control_group(group:str,action:str,confirm:bool=False):
+    if group not in GROUPS or action not in ('start','stop','close','reset'):
+        raise HTTPException(404,'Unknown group or action')
+    if writer.error or storage_fault: raise HTTPException(503,'Storage unavailable')
+    selected=[e for e in engines.values() if group_matches(e.mode,group)]
+    changed=[]; skipped=[]; ops=[]
+    if action=='reset':
+        if not confirm: raise HTTPException(400,'Reset deletes trade history; pass confirm=true explicitly')
+        blocked=[e.mode for e in selected if e.enabled or e.position or e.pending]
+        if blocked: raise HTTPException(409,{'message':'Stop and close every selected account before reset; no accounts reset','blocked':blocked})
+    for e in selected:
+        if action=='start':
+            if e.risk_halt is not None: skipped.append(e.mode); continue
+            if e.enabled: continue
+            e.start()
+        elif action=='stop': e.stop()
+        elif action=='close':
+            e.stop()
+            if e.position: e.promote_exit('manual',nowms(),market['last'] or e.position['entry'])
+        else:
+            ops.append(('reset',e.mode))
+            engines[e.mode]=e=make_engine(e.mode)
+        changed.append(e)
+    if changed: await durable([*ops,*[state_op(e) for e in changed]])
+    return {'group':group,'action':action,'changed':[e.mode for e in changed],'risk_halted_skipped':skipped,'selected':len(selected)}
+
 def read_history(table,mode,limit,before_id):
     if table not in ('trades','rejected_trades','execution_events'): raise ValueError('Unknown history table')
     conditions=[]; args=[]
@@ -419,13 +519,13 @@ def load_dataset(name):
 async def datasets(): return list_datasets()
 class BacktestRequest(BaseModel):
     dataset:str='BTCUSD_bitstamp_1min_2025.csv'; timeframe:int=1; cost_pct:float=Field(.01,ge=0,lt=10); mode:str='both'; delay_entry:bool=False; legacy_fills:bool=False; tr_execution:str='next_open'; tr_entry_filter:bool=True
-BT_BASES=('tr_profit','tr_hybrid_profit','atr5_profit',*EXTENDED_MODES)
-BT_LADDERS=tuple((base[:-6] if base.endswith('_depth') else base)+'_'+profile+('_depth' if base.endswith('_depth') else '') for base in BT_BASES for profile in ('defensive','balanced'))
-BT_LADDER_MAP=dict(zip(BT_LADDERS,((base,profile) for base in BT_BASES for profile in (1,2))))
+BT_BASES=('tr_profit','tr_hybrid_profit','atr5_profit',ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH)
+BT_LADDERS=tuple((base[:-6] if base.endswith('_depth') else base)+'_'+profile+('_depth' if base.endswith('_depth') else '') for base in BT_BASES for profile in ('defensive','balanced','aggressive'))
+BT_LADDER_MAP=dict(zip(BT_LADDERS,((base,profile) for base in BT_BASES for profile in (1,2,3))))
 lock=asyncio.Lock()
 def run_test(req,settings):
     tf=req.timeframe
-    if tf<1 or 60%tf or req.mode not in ('both','profit','always','off','tr_profit','tr_hybrid_profit','atr5_profit','tr_compare','all_patterns_breakout_depth','all_patterns_close_depth','all_patterns_close_micro_depth','all_patterns_compare','close_tp_compare','ladder_compare',*BT_LADDERS) or req.tr_execution not in ('next_open','ohlc_touch'): raise ValueError('Invalid timeframe or mode')
+    if tf<1 or 60%tf or req.mode not in ('both','profit','always','off','tr_profit','tr_hybrid_profit','atr5_profit','tr_compare','all_patterns_breakout_depth','all_patterns_close_depth','all_patterns_close_micro_depth',*PROFITABLE_MODES,'profitable_patterns_compare','all_patterns_compare','close_tp_compare','ladder_compare',*BT_LADDERS,*MODES) or req.tr_execution not in ('next_open','ohlc_touch'): raise ValueError('Invalid timeframe or mode')
     a,first,last,period_years=load_dataset(req.dataset)
     offset = (-first.minute)%tf
     if req.dataset != ALL_HISTORY and offset: raise ValueError('Misaligned data')
@@ -434,23 +534,37 @@ def run_test(req,settings):
     a=a[offset:offset+(len(a)-offset)//tf*tf]; last=first+timedelta(minutes=len(a)-1)
     b=a if tf==1 else aggregate(a,tf); simple=patterns(b); extended=None; out=[]
     years = period_years or (len(a)/1440/365.2425)
-    for name in (list(sum(((base,*BT_LADDERS[i*2:i*2+2]) for i,base in enumerate(BT_BASES)),())) if req.mode=='ladder_compare' else ['profit','always'] if req.mode=='both' else ['tr_profit','tr_hybrid_profit'] if req.mode=='tr_compare' else [ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH] if req.mode=='all_patterns_compare' else [ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH] if req.mode=='close_tp_compare' else [req.mode]):
-        m,profile=BT_LADDER_MAP.get(name,(name,0))
-        if m in EXTENDED_MODES or m in ('tr_profit','tr_hybrid_profit','atr5_profit'):
-            if m in EXTENDED_MODES:
+    for name in (list(sum(((base,*BT_LADDERS[i*3:i*3+3]) for i,base in enumerate(BT_BASES)),())) if req.mode=='ladder_compare' else ['profit','always'] if req.mode=='both' else ['tr_profit','tr_hybrid_profit'] if req.mode=='tr_compare' else [ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH, *PROFITABLE_MODES] if req.mode=='profitable_patterns_compare' else [ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH] if req.mode=='all_patterns_compare' else [ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH] if req.mode=='close_tp_compare' else [req.mode]):
+        original,side=split_direction(name)
+        session_args=(backtest_mask(first,len(a)),) if session_of(name)=='usa' else ()
+        m,profile=BT_LADDER_MAP.get(original,(original,0))
+        if original in ORIGINAL_MODES:
+            probe=Paper(original,settings)
+            m,profile=probe.base_mode,probe.ladder_profile
+            if m not in (*EXTENDED_MODES,CLOSE_PATTERN_DEPTH): m=m.removesuffix('_depth')
+        if m in (*EXTENDED_MODES,CLOSE_PATTERN_DEPTH) or m in ('tr_profit','tr_hybrid_profit','atr5_profit'):
+            if m in PROFITABLE_MODES:
+                sig,lo,hi=profitable_patterns(b)
+            elif m in EXTENDED_MODES:
                 if extended is None: extended=extended_patterns(b)
                 sig,lo,hi=extended
             else: sig,lo,hi=simple
-            r=backtest_tr(a,b,sig,lo,hi,tf,req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,req.tr_execution=='next_open',req.tr_entry_filter,m=='tr_hybrid_profit' or m in EXTENDED_MODES,m=='atr5_profit',m in (ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH),MICRO_TARGET_FRACTION if m==ALL_CLOSE_MICRO_DEPTH else TR_TARGET_FRACTION,m==ALL_CLOSE_MICRO_DEPTH,profile,settings.max_drawdown_pct/100)
+            if side: sig=np.where(sig==side,sig,0)
+            r=backtest_tr(a,b,sig,lo,hi,tf,req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,req.tr_execution=='next_open',req.tr_entry_filter,m=='tr_hybrid_profit' or m in (*EXTENDED_MODES,CLOSE_PATTERN_DEPTH),m=='atr5_profit',m in (CLOSE_PATTERN_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH, PROFITABLE_CLOSE_DEPTH),MICRO_TARGET_FRACTION if m==ALL_CLOSE_MICRO_DEPTH else TR_TARGET_FRACTION,m==ALL_CLOSE_MICRO_DEPTH,profile,settings.max_drawdown_pct/100,*session_args)
         else:
             sig,lo,hi=simple
-            r=backtest(a,b,sig,lo,hi,tf,{'off':0,'profit':1,'always':2}[m],req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,settings.buffer_pct/100,settings.rr,1,req.delay_entry,req.legacy_fills)
-        out.append(dict(mode=name,**{k:float(v) if math.isfinite(v) else None for k,v in zip('equity return_pct drawdown_pct trades win_pct profit_factor avg_hold_min signals avg_win_usdc avg_loss_usdc wins drawdown_halted'.split(),r)}))
+            if side: sig=np.where(sig==side,sig,0)
+            r=backtest(a,b,sig,lo,hi,tf,{'off':0,'profit':1,'always':2}[m],req.cost_pct/200,req.cost_pct/200,settings.fee_pct/100,settings.capital,settings.risk_pct/100,settings.buffer_pct/100,settings.rr,1,req.delay_entry,req.legacy_fills,*session_args)
+        out.append(dict(mode=name,session=session_of(name),direction={0:'both',1:'long',-1:'short'}[side],**{k:float(v) if math.isfinite(v) else None for k,v in zip('equity return_pct drawdown_pct trades win_pct profit_factor avg_hold_min signals avg_win_usdc avg_loss_usdc wins drawdown_halted'.split(),r)}))
         if len(r)>8: out[-1]['drawdown_halted']=bool(r[11])
         equity = out[-1]['equity']
         cagr = 100 * math.expm1(math.log(equity/settings.capital)/years) if equity is not None and equity > 0 else (-100.0 if equity is not None else None)
         out[-1]['cagr_pct'] = cagr if cagr is not None and math.isfinite(cagr) else None
-    return {'dataset':req.dataset,'bars':len(a),'first':str(first),'last':str(last),'period_years':years,'model':('TR scalping: '+('both sides next minute open; coarse delay stress test' if req.tr_execution=='next_open' else 'OHLC touch proxy; stop first on ambiguous bars; optimistic entry timing')+('; TR entry filter enabled' if req.tr_entry_filter else '; TR entry filter disabled')+'; no actual fills or funding' if req.mode in ('tr_profit','tr_hybrid_profit','atr5_profit','tr_compare','all_patterns_breakout_depth','all_patterns_close_depth','all_patterns_close_micro_depth','all_patterns_compare','close_tp_compare','ladder_compare',*BT_LADDERS) else 'OHLC research; not actual fills; no funding'),'close_entry_model':'First next-minute open after pattern close; no actual 300 ms fill' if req.mode in (*EXTENDED_MODES,'all_patterns_compare','close_tp_compare') else None,'micro_sl_model':'0.075 for first 30 completed trades; then clamp(0.05 + 10 * mean round-trip cost in percent points, 0.05, 0.20); constant input cost proxy plus fees; no observed historical depth' if req.mode in (ALL_CLOSE_MICRO_DEPTH,'close_tp_compare') else None,'ladder_model': 'Sequential partial market exits; at most one new target trigger per minute; existing stop first on ambiguous candles; runner ratchets on completed minute; costs per fill; initial stop retained; 10% default drawdown halt at minute close, liquidation next open, overshoot possible' if req.mode in (*BT_LADDERS,'ladder_compare') else None,'tr_max_drawdown_pct':settings.max_drawdown_pct,'request':req.model_dump(),'results':out}
+    requested_original,_=split_direction(req.mode)
+    requested_probe=Paper(requested_original,settings) if requested_original in ORIGINAL_MODES else None
+    meta_mode=requested_probe.base_mode if requested_probe else requested_original
+    if meta_mode not in (*EXTENDED_MODES,CLOSE_PATTERN_DEPTH): meta_mode=meta_mode.removesuffix('_depth')
+    return {'dataset':req.dataset,'bars':len(a),'first':str(first),'last':str(last),'period_years':years,'model':('TR scalping: '+('both sides next minute open; coarse delay stress test' if req.tr_execution=='next_open' else 'OHLC touch proxy; stop first on ambiguous bars; optimistic entry timing')+('; TR entry filter enabled' if req.tr_entry_filter else '; TR entry filter disabled')+'; no actual fills or funding' if meta_mode in ('tr_profit','tr_hybrid_profit','atr5_profit',CLOSE_PATTERN_DEPTH,'tr_compare','all_patterns_breakout_depth','all_patterns_close_depth','all_patterns_close_micro_depth',*PROFITABLE_MODES,'profitable_patterns_compare','all_patterns_compare','close_tp_compare','ladder_compare',*BT_LADDERS) else 'OHLC research; not actual fills; no funding'),'close_entry_model':'First next-minute open after pattern close; no actual 300 ms fill' if meta_mode in (CLOSE_PATTERN_DEPTH,ALL_CLOSE_DEPTH,ALL_CLOSE_MICRO_DEPTH,PROFITABLE_CLOSE_DEPTH,'all_patterns_compare','close_tp_compare','profitable_patterns_compare') else None,'micro_sl_model':'0.075 for first 30 completed trades; then clamp(0.05 + 10 * mean round-trip cost in percent points, 0.05, 0.20); constant input cost proxy plus fees; no observed historical depth' if meta_mode in (ALL_CLOSE_MICRO_DEPTH,'close_tp_compare') else None,'ladder_model': 'Sequential partial market exits; at most one new target trigger per minute; existing stop first on ambiguous candles; runner and aggressive +0.10% lock ratchet on completed minute; costs per fill; initial stop retained until configured lock; 10% default drawdown halt at minute close, liquidation next open, overshoot possible' if requested_original in (*BT_LADDERS,'ladder_compare') or (requested_probe and requested_probe.ladder_profile) else None,'tr_max_drawdown_pct':settings.max_drawdown_pct,'request':req.model_dump(),'results':out}
 @app.post('/backtest')
 async def test(req:BacktestRequest):
     if lock.locked(): raise HTTPException(409,'Backtest already running')

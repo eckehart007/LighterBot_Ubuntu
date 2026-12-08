@@ -1,7 +1,9 @@
 """Paper-only event-driven strategy. All prices are simulated, never sent to exchange."""
 from dataclasses import dataclass, asdict
 import numpy as np
-from strategy import LADDER_TARGETS, LADDER_STOPS, LADDER_WEIGHTS, RUNNER_TRAIL, extended_pattern_at, EXTENDED_NAMES, pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels, tr_entry_allowed, atr5_at, TR_STOP_MULT, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION, MICRO_COST_WINDOW, micro_stop_multiplier
+from analytics import exit_attempt
+from session import USA_SUFFIX, strip_session, session_of, entry_allowed
+from strategy import LADDER_TARGETS, LADDER_STOPS, LADDER_WEIGHTS, AGGRESSIVE_STOPS, AGGRESSIVE_LOCK_TRIGGER, AGGRESSIVE_LOCK_STOP, RUNNER_TRAIL, extended_pattern_at, profitable_pattern_allowed, EXTENDED_NAMES, pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels, tr_entry_allowed, atr5_at, TR_STOP_MULT, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION, MICRO_COST_WINDOW, micro_stop_multiplier
 
 @dataclass
 class Settings:
@@ -19,24 +21,53 @@ CLOSE_PATTERN_DEPTH = 'pattern_close_hybrid_depth'
 ALL_BREAKOUT_DEPTH = 'all_patterns_breakout_depth'
 ALL_CLOSE_DEPTH = 'all_patterns_close_depth'
 ALL_CLOSE_MICRO_DEPTH = 'all_patterns_close_micro_depth'
-EXTENDED_MODES = (ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH)
-CLOSE_MODES = (CLOSE_PATTERN_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH)
-LADDER_BASES = ('tr_profit_depth','tr_hybrid_profit_depth','atr5_profit_depth', *EXTENDED_MODES)
-LADDER_MODES = tuple(base[:-6]+'_'+profile+'_depth' for base in LADDER_BASES for profile in ('defensive','balanced'))
+PROFITABLE_CLOSE_DEPTH = 'profitable_patterns_close_depth'
+PROFITABLE_BREAKOUT_DEPTH = 'profitable_patterns_breakout_depth'
+PROFITABLE_MODES = (PROFITABLE_BREAKOUT_DEPTH, PROFITABLE_CLOSE_DEPTH)
+EXTENDED_MODES = (ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH, *PROFITABLE_MODES)
+CLOSE_MODES = (CLOSE_PATTERN_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH, PROFITABLE_CLOSE_DEPTH)
+LADDER_BASES = ('tr_profit_depth','tr_hybrid_profit_depth','atr5_profit_depth', ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH)
+LADDER_MODES = tuple(base[:-6]+'_'+profile+'_depth' for base in LADDER_BASES for profile in ('defensive','balanced','aggressive'))
 
 
+ORIGINAL_MODES = ('profit','always','profit_depth','always_depth','tr_profit','tr_profit_depth','tr_hybrid_profit','tr_hybrid_profit_depth','atr5_profit','atr5_profit_depth',CLOSE_PATTERN_DEPTH,*EXTENDED_MODES,*LADDER_MODES)
+DIRECTION_SUFFIXES = ('_long_only','_short_only')
+CONTINUOUS_MODES = (*ORIGINAL_MODES, *(m+s for s in DIRECTION_SUFFIXES for m in ORIGINAL_MODES))
+MODES = (*CONTINUOUS_MODES, *(m+USA_SUFFIX for m in CONTINUOUS_MODES))
+
+def split_direction(mode):
+    mode=strip_session(mode)
+    for suffix, side in zip(DIRECTION_SUFFIXES, (1,-1)):
+        if mode.endswith(suffix): return mode[:-len(suffix)],side
+    return mode,0
 
 class Paper:
     def __init__(self, mode, settings):
-        self.mode=mode; self.cfg=settings; self.balance=settings.capital; self.peak=self.balance; self.dd=0.; self.position=None; self.pending=None; self.watch=None; self.enabled=False; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.trades=0; self.wins=0; self.gp=0.; self.gl=0.; self.rejected=0; self.skip_first=True
+        self.mode=mode; self.original_mode,self.allowed_side=split_direction(mode); self.cfg=settings; self.balance=settings.capital; self.peak=self.balance; self.dd=0.; self.position=None; self.pending=None; self.watch=None; self.enabled=False; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.trades=0; self.wins=0; self.gp=0.; self.gl=0.; self.rejected=0; self.skip_first=True
+        self.usa_only = mode.endswith(USA_SUFFIX)
         self.risk_halt = None
         self.micro_cost_samples = []
     @property
     def ladder_profile(self):
-        return 1 if self.mode.endswith('_defensive_depth') else 2 if self.mode.endswith('_balanced_depth') else 0
+        return 1 if self.original_mode.endswith('_defensive_depth') else 2 if self.original_mode.endswith('_balanced_depth') else 3 if self.original_mode.endswith('_aggressive_depth') else 0
     @property
     def base_mode(self):
-        return self.mode.replace('_defensive_depth','_depth').replace('_balanced_depth','_depth')
+        return self.original_mode.replace('_defensive_depth','_depth').replace('_balanced_depth','_depth').replace('_aggressive_depth','_depth')
+    @property
+    def first_ladder_stage(self):
+        return 1 if self.ladder_profile==3 else 0
+    def ladder_stage_stop(self, stage):
+        return (AGGRESSIVE_STOPS if self.ladder_profile==3 else LADDER_STOPS)[stage]
+    def allows_side(self, side):
+        return side in (1,-1) and (self.allowed_side==0 or side==self.allowed_side)
+    def session_allows(self, now):
+        return not self.usa_only or entry_allowed(now)
+    def clear_outside_session(self, now):
+        if not self.session_allows(now):
+            self.watch=None
+            if self.pending and self.pending['kind']=='entry': self.pending=None
+            return False
+        return True
     def ladder_stop(self, p, fraction):
         price=p['entry']*(1+p['side']*fraction)
         p['stop']=max(p['stop'],price) if p['side']==1 else min(p['stop'],price)
@@ -77,6 +108,23 @@ class Paper:
     def stop_basis(self):
         return 'max_tr_atr5' if self.tr_hybrid else 'atr5'
 
+    def restore_state(self, d):
+        """Restore the last durable paper snapshot; never replay an old entry signal."""
+        self.balance=d['balance']; self.position=d['position']; self.trades=d['trades']; self.wins=d['wins']
+        self.gp=d['gp']; self.gl=d['gl']; self.dd=d['drawdown_pct']/100; self.peak=d['peak']; self.rejected=d['rejected']
+        self.risk_halt=d.get('risk_halt')
+        # Old/missing flags fail closed; a drawdown halt always overrides a saved start.
+        self.enabled=d.get('enabled') is True and self.risk_halt is None
+        self.watch=None; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.skip_first=True
+        pending=d.get('pending')
+        self.pending=pending if self.position and pending and pending.get('kind')=='exit' else None
+        if self.adaptive_micro:
+            self.micro_cost_samples=[]
+            for sample in d.get('micro_cost_samples',[]): self.record_micro_cost(sample)
+        if self.position and not self.allows_side(self.position['side']):
+            raise ValueError(f'Invalid restored position direction for {self.mode}')
+        if self.position: self.interrupt_excursion()
+        if self.pending: self.pending['due']=0 # only a fresh live quote may fill a restored exit
     def gap(self):
         self.interrupt_excursion()
         self.bars=[]; self.minute=None; self.bar=None; self.watch=None; self.skip_first=True
@@ -90,17 +138,18 @@ class Paper:
         self.enabled=False; self.watch=None
         if self.pending and self.pending['kind']=='entry': self.pending=None
         # Existing positions remain managed until closed.
-    def close_bar(self, bar):
+    def close_bar(self, bar, allow_entry=True):
         self.bars.append(bar); self.bars=self.bars[-100:]; self.watch=None
         p=self.position
         if p and not self.ladder_profile and not self.pending and (self.base_mode.removesuffix('_depth')=='always' or ((self.base_mode.removesuffix('_depth')=='profit' or self.tr_scalping) and p['side']*(bar[3]-p['entry'])>=0)):
             p['stop']=max(p['stop'],bar[2]) if p['side']==1 else min(p['stop'],bar[1])
-        if self.enabled and not p and not self.pending and len(self.bars)>=(6 if self.uses_atr5 else 3):
+        if allow_entry and self.enabled and not p and not self.pending and len(self.bars)>=(6 if self.uses_atr5 else 3):
             detector = extended_pattern_at if self.base_mode in EXTENDED_MODES else pattern_at
             names = EXTENDED_NAMES if self.base_mode in EXTENDED_MODES else PATTERN_NAMES
             code,lo,hi=detector(np.asarray(self.bars,dtype=float),len(self.bars)-1)
-            if code:
+            if code and (self.base_mode not in PROFITABLE_MODES or profitable_pattern_allowed(code)):
                 s=1 if code>0 else -1
+                if not self.allows_side(s): return
                 self.watch={'side':s,'level':float(hi if s==1 else lo),'stop':float(lo*(1-self.cfg.buffer_pct/100) if s==1 else hi*(1+self.cfg.buffer_pct/100)),'pattern':names[int(code)]}
                 if self.tr_scalping:
                     tr=float(true_range(bar[1],bar[2],self.bars[-2][3]))
@@ -120,13 +169,15 @@ class Paper:
                         if self.adaptive_micro: self.watch.update(sl_multiplier=self.micro_sl_mult,sl_cost_mean_pct=self.micro_mean_cost_pct,sl_cost_samples=len(self.micro_cost_samples))
 
     def tick(self, ts, price, now):
+        allowed=self.clear_outside_session(now)
+        if self.usa_only and not entry_allowed(ts): allowed=False; self.watch=None
         minute=ts//60000
         if self.minute is not None and minute<self.minute: return None
         closed=None
         if self.minute!=minute:
             if self.minute is not None and minute==self.minute+1:
                 if not self.skip_first:
-                    closed=(self.minute*60000,*self.bar); self.close_bar(self.bar)
+                    closed=(self.minute*60000,*self.bar); self.close_bar(self.bar,allow_entry=allowed)
                 self.skip_first=False
             elif self.minute is not None: self.gap()
             self.minute=minute; self.bar=[price]*4
@@ -137,7 +188,11 @@ class Paper:
             p=self.position; s=p['side']; stage=p['ladder_stage']
             if s*(price-p['stop'])<=0:
                 self.promote_exit('stop',now,price)
-            elif not self.pending:
+            else:
+                # Independent price lock; also applies while a partial TP is pending.
+                if self.ladder_profile==3 and s*(price-p['entry']*(1+s*AGGRESSIVE_LOCK_TRIGGER))>=0:
+                    self.ladder_stop(p,AGGRESSIVE_LOCK_STOP)
+            if not self.pending and s*(price-p['stop'])>0:
                 if stage==5:
                     p['ladder_peak']=max(p.get('ladder_peak',.002),s*(price/p['entry']-1))
                     self.ladder_stop(p,p['ladder_peak']-RUNNER_TRAIL)
@@ -147,8 +202,11 @@ class Paper:
             p=self.position; s=p['side']
             reason='stop' if s*(price-p['stop'])<=0 else 'target' if s*(price-p['target'])>=0 else None
             if reason: self.pending={'kind':'exit','due':now+self.cfg.latency_ms,'reason':reason,'signal_price':price,'signal_ms':now}
-        elif self.enabled and self.watch and not self.pending:
+        elif allowed and self.enabled and self.watch and not self.pending:
             w=self.watch
+            if not self.allows_side(w['side']):
+                self.watch=None
+                return closed
             if self.base_mode in CLOSE_MODES:
                 # The first trade of the next minute confirms the preceding close.
                 # Use its closed price as reference for the normal adverse-fill check.
@@ -164,13 +222,18 @@ class Paper:
         An entry exceeding displayed size is skipped; an exit waits for adequate size.
         This is deliberately not a full depth or partial-fill matching engine.
         """
+        self.clear_outside_session(now)
         if not (0<bid<=ask and 0<=now-quote_ms<=self.cfg.max_quote_age_ms): return None
         self.mark(bid,ask,now)
         q=self.pending
         if not q or now<q['due'] or quote_ms<q['due']: return None
         cfg=self.cfg; slip=cfg.extra_slip_pct/100; fee=cfg.fee_pct/100
         if q['kind']=='entry':
-            s=q['side']; fill=ask*(1+slip) if s==1 else bid*(1-slip)
+            s=q['side']
+            if not self.allows_side(s) or (self.usa_only and not entry_allowed(quote_ms)):
+                self.pending=None
+                return None
+            fill=ask*(1+slip) if s==1 else bid*(1-slip)
             if self.tr_scalping:
                 r=q['stop_distance']; stop,target=tr_levels(fill,s,r,self.target_fraction)
                 q=dict(q,stop=stop)
@@ -217,15 +280,19 @@ class Paper:
         p=self.position
         if p is None: self.pending=None; return None
         s=p['side']; size=p['qty']
-        if size>(bid_size if s==1 else ask_size): return None
+        available=bid_size if s==1 else ask_size
+        if size>available:
+            exit_attempt(p,q,now,bid,ask,quote_ms,size,available,0,reason='insufficient_top_level_size')
+            return None
         fill=bid*(1-slip) if s==1 else ask*(1+slip); f=fill*size*fee
+        execution=exit_attempt(p,q,now,bid,ask,quote_ms,size,available,size,fill)
         pnl=s*size*(fill-p['entry'])-f-p['entry_fee']; self.balance+=pnl+p['entry_fee']; self.trades+=1
         if pnl>0: self.wins+=1; self.gp+=pnl
         else: self.gl-=pnl
         self.observe_pnl(pnl,now)
         record=dict(p,giveback_usdc=p['mfe_usdc']-pnl,exit=fill,exit_ms=now,exit_signal=q['signal_price'],exit_delay_ms=now-q['signal_ms'],reason=q['reason'],pnl=pnl,exit_fee=f,balance=self.balance,mode=self.mode)
         self.position=None; self.pending=None; self.mark(bid,ask,now)
-        return {'event':'exit','trade':record}
+        return {'event':'exit','trade':record,'execution':execution}
     def init_excursion(self,now,interrupted=False):
         """Zero anchored extrema of estimated net P&L, at observed executable-side quotes.
         Best bid/ask marks are not guarantees of liquidity or future fills.
@@ -276,4 +343,4 @@ class Paper:
         price=(bid if p['side']==1 else ask) or self.last or p['entry']; price*=1-p['side']*self.cfg.extra_slip_pct/100
         return self.balance+p['side']*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100
     def state(self,bid=None,ask=None):
-        return {'mode':self.mode,'risk_halt':self.risk_halt,'max_drawdown_pct':self.cfg.max_drawdown_pct,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars), **({'micro_cost_samples':self.micro_cost_samples.copy(),'micro_mean_cost_pct':self.micro_mean_cost_pct,'micro_sl_multiplier':self.micro_sl_mult} if self.adaptive_micro else {})}
+        return {'mode':self.mode,'session':session_of(self.mode),'original_mode':self.original_mode,'direction':{0:'both',1:'long',-1:'short'}[self.allowed_side],'risk_halt':self.risk_halt,'max_drawdown_pct':self.cfg.max_drawdown_pct,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars), **({'micro_cost_samples':self.micro_cost_samples.copy(),'micro_mean_cost_pct':self.micro_mean_cost_pct,'micro_sl_multiplier':self.micro_sl_mult} if self.adaptive_micro else {})}

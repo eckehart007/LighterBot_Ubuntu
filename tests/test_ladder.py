@@ -31,7 +31,7 @@ class LadderTest(unittest.TestCase):
         e.tick(2,98,2); self.assertEqual(e.pending['reason'],'stop'); self.assertNotIn('ladder_stage',e.pending)
         r=e.quote_depth(2,[(98,100)],[(98,100)],2,3); self.assertEqual(r['event'],'exit'); self.assertAlmostEqual(r['trade']['qty'],q)
     def test_modes(self):
-        self.assertEqual(len(LADDER_MODES),12)
+        self.assertEqual(len(LADDER_MODES),18)
         self.assertTrue(DepthPaper('all_patterns_close_micro_balanced_depth',Settings()).adaptive_micro)
     def test_backtest_ladder(self):
         for side in (-1,1):
