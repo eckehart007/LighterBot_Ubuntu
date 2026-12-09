@@ -23,8 +23,13 @@ import app
 from paper import ORIGINAL_MODES, MODES, split_direction
 from depth import DepthPaper
 async def test():
-    assert len((await app.status())['accounts'])==204
-    assert len(app.engines)==204
+    assert len((await app.status())['accounts'])==252
+    assert len(app.engines)==252
+    from paper import TrendPaper
+    from research import TREND_MODES
+    assert sum(isinstance(e,TrendPaper) for e in app.engines.values())==60
+    assert app.engines['trend_early_slip001_short_only_15m'].regime_key=='15m_ma'
+    assert set(TREND_MODES).issubset(app.engines)
     # New measurements must survive entry -> state -> completed trade -> execution.
     from analytics import MarketRegime
     app.regimes=MarketRegime((i*60000,*([100+i*.01]*4)) for i in range(105))
@@ -43,17 +48,17 @@ async def test():
     assert x['exit_regime']['1m_ma']['ma50']>100
     for m in MODES:
         assert isinstance(app.engines[m],DepthPaper)==split_direction(m)[0].endswith('_depth')
-    e=app.engines['profit_short_only']; e.risk_halt={'reason':'drawdown'}
-    r=await app.control_group('all','start');assert len(r['changed'])==203 and r['risk_halted_skipped']==[e.mode]
+    e=app.engines['bearish_harami_close_depth_short_only']; e.risk_halt={'reason':'drawdown'}
+    r=await app.control_group('all','start');assert len(r['changed'])==251 and r['risk_halted_skipped']==[e.mode]
     assert not e.enabled
-    assert len([x for x in app.writer.ops if x[0]=='state'])==203
-    r=await app.control_group('long','stop');assert len(r['changed'])==68
-    assert sum(x.enabled for x in app.engines.values())==135
-    await app.control('profit_long_only','start')
-    assert app.engines['profit_long_only'].enabled
-    await app.control('profit_long_only','stop')
-    await app.control('profit_long_only','reset')
-    assert not app.engines['profit_long_only'].enabled
+    assert len([x for x in app.writer.ops if x[0]=='state'])==251
+    r=await app.control_group('long','stop');assert len(r['changed'])==32
+    assert sum(x.enabled for x in app.engines.values())==219
+    await app.control('profit_transition_long_only','start')
+    assert app.engines['profit_transition_long_only'].enabled
+    await app.control('profit_transition_long_only','stop')
+    await app.control('profit_transition_long_only','reset')
+    assert not app.engines['profit_transition_long_only'].enabled
     assert app.engines['profit'].enabled
     # Guard reset before changing any selected accounts or writing to the queue.
     from fastapi import HTTPException
@@ -69,7 +74,7 @@ async def test():
     # Supply a proper paper position using the regular entry function for serialization.
     e.pending=dict(kind='entry',due=0,side=1,stop=99,pattern='Hammer',signal_price=100,signal_ms=0)
     assert e.quote(0,100,100,100,100,0)['event']=='entry'
-    r=await app.control_group('all','close');assert len(r['changed'])==204
+    r=await app.control_group('all','close');assert len(r['changed'])==252
     assert all(not x.enabled for x in app.engines.values())
     assert e.pending['reason']=='manual' and e.position
     await blocked(409,confirm=True)
@@ -77,15 +82,15 @@ async def test():
     app.engines['profit'].balance=1042
     before=len(app.writer.ops)
     r=await app.control_group('all','reset',confirm=True)
-    assert len(r['changed'])==204 and len(app.writer.ops)-before==408
-    assert sum(op[0]=='reset' for op in app.writer.ops[before:])==204
+    assert len(r['changed'])==252 and len(app.writer.ops)-before==252
+    assert sum(op[0]=='reset' for op in app.writer.ops[before:])==0
     assert all(x.balance==app.cfg.capital and not x.enabled and x.risk_halt is None for x in app.engines.values())
-    r=await app.control_group('all','start');assert len(r['changed'])==204
+    r=await app.control_group('all','start');assert len(r['changed'])==252
     await app.control_group('all','stop')
-    r=await app.control_group('usa','start');assert len(r['changed'])==102
+    r=await app.control_group('usa','start');assert len(r['changed'])==0
     assert all(e.enabled==e.usa_only for e in app.engines.values())
-    r=await app.control_group('usa_long','stop');assert len(r['changed'])==34
-    r=await app.control_group('usa','stop');assert r['selected']==102
+    r=await app.control_group('usa_long','stop');assert len(r['changed'])==0
+    r=await app.control_group('usa','stop');assert r['selected']==0
 asyncio.run(test())
 a=np.tile([100.,105.,95.,101.],(10,1)); d=datetime(2026,1,1)
 sig=np.array([0,1,-1,1,-1,1,-1,1,-1,0],dtype=np.int8); lo=np.ones(10)*95; hi=np.ones(10)*105

@@ -9,7 +9,7 @@ class DirectionsTest(unittest.TestCase):
     def make(self,m): return (DepthPaper if split_direction(m)[0].endswith('_depth') else Paper)(m,Settings())
     def test_inventory_and_profiles(self):
         self.assertEqual(len(ORIGINAL_MODES),34)
-        self.assertEqual(len(set(MODES)),204)
+        self.assertEqual(len(set(MODES)),252)
         for m in ORIGINAL_MODES:
             orig=self.make(m)
             for suffix,side in (('_long_only',1),('_short_only',-1)):

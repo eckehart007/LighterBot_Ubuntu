@@ -60,7 +60,7 @@ from fastapi.testclient import TestClient
 from app import app, engines, persist
 import sqlite3, os, time
 with TestClient(app) as c:
-    assert len(c.get('/status').json()['accounts'])==204
+    assert len(c.get('/status').json()['accounts'])==252
     assert {'tr_hybrid_profit','tr_hybrid_profit_depth','atr5_profit','atr5_profit_depth','pattern_close_hybrid_depth','all_patterns_breakout_depth','all_patterns_close_depth','profitable_patterns_breakout_depth','profitable_patterns_close_depth'} <= engines.keys()
     assert c.get('/performance').json()['storage']['healthy']
     assert all(not e.enabled for e in engines.values())
@@ -81,13 +81,13 @@ with TestClient(app) as c:
     assert time.perf_counter()-t < .25
     db.rollback(); db.close()
     assert c.post('/paper/profit/reset').status_code==200
-    assert c.get('/trades?mode=profit').json()==[]
+    assert len(c.get('/trades?mode=profit').json())==1
     assert len(c.get('/rejected?mode=profit').json())==1
     e=engines['always']; e.balance=987.5; persist(e)
 '''
         with tempfile.TemporaryDirectory() as d:
             env=dict(os.environ,LIGHTERBOT_DATA=d,LIGHTERBOT_OFFLINE='1',PYTHONPATH=str(Path(__file__).resolve().parents[1]/'server'))
             subprocess.run([sys.executable,'-c',code],env=env,check=True,timeout=30)
-            subprocess.run([sys.executable,'-c',"from app import engines; assert engines['always'].balance==987.5; assert len(engines)==204; assert engines['always'].enabled; assert not engines['profit'].enabled"],env=env,check=True,timeout=30)
+            subprocess.run([sys.executable,'-c',"from app import engines; assert engines['always'].balance==987.5; assert len(engines)==252; assert engines['always'].enabled; assert not engines['profit'].enabled"],env=env,check=True,timeout=30)
 
 if __name__=='__main__': unittest.main()

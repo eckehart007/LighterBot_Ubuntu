@@ -2,6 +2,7 @@
 from dataclasses import dataclass, asdict
 import numpy as np
 from analytics import exit_attempt
+from research import NEW_MODES, TREND_MODES, ADAPTIVE, TIMEFRAMES, split_tf, mode_id, atr14
 from session import USA_SUFFIX, strip_session, session_of, entry_allowed
 from strategy import LADDER_TARGETS, LADDER_STOPS, LADDER_WEIGHTS, AGGRESSIVE_STOPS, AGGRESSIVE_LOCK_TRIGGER, AGGRESSIVE_LOCK_STOP, RUNNER_TRAIL, extended_pattern_at, profitable_pattern_allowed, EXTENDED_NAMES, pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels, tr_entry_allowed, atr5_at, TR_STOP_MULT, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION, MICRO_COST_WINDOW, micro_stop_multiplier
 
@@ -32,11 +33,11 @@ LADDER_MODES = tuple(base[:-6]+'_'+profile+'_depth' for base in LADDER_BASES for
 
 ORIGINAL_MODES = ('profit','always','profit_depth','always_depth','tr_profit','tr_profit_depth','tr_hybrid_profit','tr_hybrid_profit_depth','atr5_profit','atr5_profit_depth',CLOSE_PATTERN_DEPTH,*EXTENDED_MODES,*LADDER_MODES)
 DIRECTION_SUFFIXES = ('_long_only','_short_only')
-CONTINUOUS_MODES = (*ORIGINAL_MODES, *(m+s for s in DIRECTION_SUFFIXES for m in ORIGINAL_MODES))
-MODES = (*CONTINUOUS_MODES, *(m+USA_SUFFIX for m in CONTINUOUS_MODES))
+CONTINUOUS_MODES = (*ORIGINAL_MODES, *NEW_MODES)
+MODES = tuple(mode_id(m,tf) for tf in TIMEFRAMES for m in (*CONTINUOUS_MODES,*TREND_MODES))
 
 def split_direction(mode):
-    mode=strip_session(mode)
+    mode=strip_session(split_tf(mode)[0])
     for suffix, side in zip(DIRECTION_SUFFIXES, (1,-1)):
         if mode.endswith(suffix): return mode[:-len(suffix)],side
     return mode,0
@@ -45,14 +46,18 @@ class Paper:
     def __init__(self, mode, settings):
         self.mode=mode; self.original_mode,self.allowed_side=split_direction(mode); self.cfg=settings; self.balance=settings.capital; self.peak=self.balance; self.dd=0.; self.position=None; self.pending=None; self.watch=None; self.enabled=False; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.trades=0; self.wins=0; self.gp=0.; self.gl=0.; self.rejected=0; self.skip_first=True
         self.usa_only = mode.endswith(USA_SUFFIX)
+        self.research_mode,self.timeframe=split_tf(mode)
+        self.parent_mode,self.regime_filter,self.pattern_filter=NEW_MODES.get(strip_session(self.research_mode),(self.original_mode,None,None))
+        self.current_regime="unknown"; self.signal_event=None; self.experiment={"atr14_mult":None,"rr":None,"trailing":True,"trend_direction":False}
+        self.run_started_ms=None
         self.risk_halt = None
         self.micro_cost_samples = []
     @property
     def ladder_profile(self):
-        return 1 if self.original_mode.endswith('_defensive_depth') else 2 if self.original_mode.endswith('_balanced_depth') else 3 if self.original_mode.endswith('_aggressive_depth') else 0
+        return 1 if self.parent_mode.endswith('_defensive_depth') else 2 if self.parent_mode.endswith('_balanced_depth') else 3 if self.parent_mode.endswith('_aggressive_depth') else 0
     @property
     def base_mode(self):
-        return self.original_mode.replace('_defensive_depth','_depth').replace('_balanced_depth','_depth').replace('_aggressive_depth','_depth')
+        return self.parent_mode.replace('_defensive_depth','_depth').replace('_balanced_depth','_depth').replace('_aggressive_depth','_depth')
     @property
     def first_ladder_stage(self):
         return 1 if self.ladder_profile==3 else 0
@@ -106,13 +111,14 @@ class Paper:
 
     @property
     def stop_basis(self):
-        return 'max_tr_atr5' if self.tr_hybrid else 'atr5'
+        return 'atr14' if self.experiment['atr14_mult'] is not None else 'max_tr_atr5' if self.tr_hybrid else 'atr5'
 
     def restore_state(self, d):
         """Restore the last durable paper snapshot; never replay an old entry signal."""
         self.balance=d['balance']; self.position=d['position']; self.trades=d['trades']; self.wins=d['wins']
         self.gp=d['gp']; self.gl=d['gl']; self.dd=d['drawdown_pct']/100; self.peak=d['peak']; self.rejected=d['rejected']
         self.risk_halt=d.get('risk_halt')
+        self.experiment.update(d.get('experiment',{}));self.run_started_ms=d.get('run_started_ms')
         # Old/missing flags fail closed; a drawdown halt always overrides a saved start.
         self.enabled=d.get('enabled') is True and self.risk_halt is None
         self.watch=None; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.skip_first=True
@@ -138,23 +144,36 @@ class Paper:
         self.enabled=False; self.watch=None
         if self.pending and self.pending['kind']=='entry': self.pending=None
         # Existing positions remain managed until closed.
-    def close_bar(self, bar, allow_entry=True):
-        self.bars.append(bar); self.bars=self.bars[-100:]; self.watch=None
+    def close_bar(self, bar, allow_entry=True, frame=None):
+        self.bars=frame.bars if frame is not None else (self.bars+[bar])[-100:]; self.watch=None; self.signal_event=None
         p=self.position
-        if p and not self.ladder_profile and not self.pending and (self.base_mode.removesuffix('_depth')=='always' or ((self.base_mode.removesuffix('_depth')=='profit' or self.tr_scalping) and p['side']*(bar[3]-p['entry'])>=0)):
+        if p and self.experiment["trailing"] and not self.ladder_profile and not self.pending and (self.base_mode.removesuffix('_depth')=='always' or ((self.base_mode.removesuffix('_depth')=='profit' or self.tr_scalping) and p['side']*(bar[3]-p['entry'])>=0)):
             p['stop']=max(p['stop'],bar[2]) if p['side']==1 else min(p['stop'],bar[1])
-        if allow_entry and self.enabled and not p and not self.pending and len(self.bars)>=(6 if self.uses_atr5 else 3):
+        if self.enabled and len(self.bars)>=(6 if self.uses_atr5 else 3):
             detector = extended_pattern_at if self.base_mode in EXTENDED_MODES else pattern_at
             names = EXTENDED_NAMES if self.base_mode in EXTENDED_MODES else PATTERN_NAMES
-            code,lo,hi=detector(np.asarray(self.bars,dtype=float),len(self.bars)-1)
-            if code and (self.base_mode not in PROFITABLE_MODES or profitable_pattern_allowed(code)):
+            code,lo,hi=frame.detector(self.base_mode in EXTENDED_MODES) if frame is not None else detector(np.asarray(self.bars,dtype=float),len(self.bars)-1)
+            if code:
                 s=1 if code>0 else -1
-                if not self.allows_side(s): return
-                self.watch={'side':s,'level':float(hi if s==1 else lo),'stop':float(lo*(1-self.cfg.buffer_pct/100) if s==1 else hi*(1+self.cfg.buffer_pct/100)),'pattern':names[int(code)]}
+                style="close" if self.base_mode in CLOSE_MODES else "breakout"
+                reason=None
+                if self.pattern_filter=="adaptive" and code not in ADAPTIVE.get(self.current_regime,()): reason="pattern_regime_filter"
+                elif isinstance(self.pattern_filter,dict):
+                    if code not in self.pattern_filter: reason="pattern_filter"
+                    else: style=self.pattern_filter[code]
+                elif self.base_mode in PROFITABLE_MODES and not profitable_pattern_allowed(code): reason="pattern_filter"
+                if not self.allows_side(s): reason=reason or "direction_filter"
+                if self.regime_filter and self.current_regime!=self.regime_filter: reason=reason or "regime_filter"
+                if self.experiment["trend_direction"] and self.current_regime not in (("bullish","strong_bullish") if s==1 else ("bearish","strong_bearish")): reason=reason or "trend_direction_filter"
+                if p: reason=reason or "position_open"
+                if self.pending: reason=reason or "pending_order"
+                if not allow_entry: reason=reason or "entry_not_allowed"
+                self.signal_event=dict(event="signal",pattern=names[int(code)],pattern_code=int(code),side="long" if s==1 else "short",entry_style=style,regime=self.current_regime,timeframe=self.timeframe,close_price=bar[3],level=float(hi if s==1 else lo),reason=reason or "watch_created")
+                self.watch={'side':s,'level':float(hi if s==1 else lo),'stop':float(lo*(1-self.cfg.buffer_pct/100) if s==1 else hi*(1+self.cfg.buffer_pct/100)),'pattern':names[int(code)],'entry_style':style,'pattern_code':int(code)}
                 if self.tr_scalping:
                     tr=float(true_range(bar[1],bar[2],self.bars[-2][3]))
                     entry_limit=float(tr_stop_distance(bar[1],bar[2],self.bars[-2][3]))
-                    atr=float(atr5_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)) if self.uses_atr5 else None
+                    atr=(frame.atr(5) if frame is not None else float(atr5_at(np.asarray(self.bars,dtype=float),len(self.bars)-1))) if self.uses_atr5 else None
                     dist=entry_limit
                     if atr is not None:
                         dist=TR_STOP_MULT*atr
@@ -162,28 +181,69 @@ class Paper:
                             dist=max(entry_limit,dist)
                     if self.adaptive_micro:
                         dist=max(tr,atr)*self.micro_sl_mult
-                    if dist<=0: self.watch=None
+                    if dist<=0: self.watch=None; self.signal_event["reason"]="invalid_stop"
                     else:
                         self.watch.update(signal_tr=tr,stop_distance=dist,max_entry_adverse_price=entry_limit)
                         if self.uses_atr5: self.watch.update(signal_atr5=atr,stop_basis=self.stop_basis)
                         if self.adaptive_micro: self.watch.update(sl_multiplier=self.micro_sl_mult,sl_cost_mean_pct=self.micro_mean_cost_pct,sl_cost_samples=len(self.micro_cost_samples))
 
-    def tick(self, ts, price, now):
-        allowed=self.clear_outside_session(now)
-        if self.usa_only and not entry_allowed(ts): allowed=False; self.watch=None
-        minute=ts//60000
-        if self.minute is not None and minute<self.minute: return None
+                if self.watch and self.experiment['atr14_mult'] is not None:
+                    a=frame.atr(14) if frame is not None else atr14(self.bars)
+                    if a is None or a<=0:
+                        self.watch=None;self.signal_event['reason']='atr14_warmup'
+                    else:
+                        self.watch.update(stop_distance=a*self.experiment['atr14_mult'],signal_atr14=a)
+                if frame is not None and frame.closed:
+                    signal_id=f'{self.mode}:{frame.closed[0]}'
+                    self.signal_event['signal_id']=signal_id
+                    if self.watch:self.watch['signal_id']=signal_id
+                if self.watch:self.signal_event.update(candidate=dict(self.watch))
+                if reason:self.watch=None
+                self.signal_event.update(experiment=dict(self.experiment))
+
+    def permits_entry(self, side, code=None):
+        if self.pattern_filter=="adaptive" and code is not None and code not in ADAPTIVE.get(self.current_regime,()):return False
+        if self.regime_filter and self.current_regime!=self.regime_filter:return False
+        if self.experiment['trend_direction'] and self.current_regime not in (('bullish','strong_bullish') if side==1 else ('bearish','strong_bearish')):return False
+        return True
+    def levels(self, fill, q):
+        side=q['side']; dist=q.get('stop_distance')
+        if self.tr_scalping or self.experiment['atr14_mult'] is not None:
+            target_fraction=self.target_fraction if self.tr_scalping else dist*self.cfg.rr/fill
+            if self.experiment['rr'] is not None: target_fraction=dist*self.experiment['rr']/fill
+            return tr_levels(fill,side,dist,target_fraction)
+        stop=q['stop']; rr=self.experiment['rr'] or self.cfg.rr
+        return stop,fill+side*rr*side*(fill-stop)
+
+    def _local_candle(self, ts, price, allowed):
+        minute=ts//(self.timeframe*60000)
+        if self.minute is not None and minute<self.minute:return None
         closed=None
         if self.minute!=minute:
             if self.minute is not None and minute==self.minute+1:
                 if not self.skip_first:
-                    closed=(self.minute*60000,*self.bar); self.close_bar(self.bar,allow_entry=allowed)
+                    closed=(self.minute*self.timeframe*60000,*self.bar); self.close_bar(self.bar,allow_entry=allowed)
                 self.skip_first=False
-            elif self.minute is not None: self.gap()
-            self.minute=minute; self.bar=[price]*4
+            elif self.minute is not None:self.gap()
+            self.minute=minute;self.bar=[price]*4
         else:
-            self.bar[1]=max(self.bar[1],price); self.bar[2]=min(self.bar[2],price); self.bar[3]=price
+            self.bar[1]=max(self.bar[1],price);self.bar[2]=min(self.bar[2],price);self.bar[3]=price
+        return closed
+
+    def tick(self, ts, price, now, frame=None):
+        allowed=self.clear_outside_session(now)
+        if self.usa_only and not entry_allowed(ts): allowed=False; self.watch=None
+        self.signal_event=None
+        if frame is None and self.minute is not None and ts//(self.timeframe*60000)<self.minute:return None
+        if frame is not None:
+            closed=frame.closed; self.bars=frame.bars
+            if closed:self.close_bar(list(closed[1:]),allow_entry=allowed,frame=frame)
+            elif not frame.bars:self.watch=None
+            self.minute=frame.bucket; self.bar=frame.bar
+        else:
+            closed=self._local_candle(ts,price,allowed)
         self.last=price
+        # All exits and breakout triggers still run on each tick, not on bar close.
         if self.position and self.ladder_profile:
             p=self.position; s=p['side']; stage=p['ladder_stage']
             if s*(price-p['stop'])<=0:
@@ -204,10 +264,10 @@ class Paper:
             if reason: self.pending={'kind':'exit','due':now+self.cfg.latency_ms,'reason':reason,'signal_price':price,'signal_ms':now}
         elif allowed and self.enabled and self.watch and not self.pending:
             w=self.watch
-            if not self.allows_side(w['side']):
+            if not self.allows_side(w['side']) or not self.permits_entry(w['side'],w.get('pattern_code')):
                 self.watch=None
                 return closed
-            if self.base_mode in CLOSE_MODES:
+            if w.get("entry_style", "close" if self.base_mode in CLOSE_MODES else "breakout")=="close":
                 # The first trade of the next minute confirms the preceding close.
                 # Use its closed price as reference for the normal adverse-fill check.
                 self.pending = dict(w, kind='entry', due=now+self.cfg.latency_ms,
@@ -217,6 +277,9 @@ class Paper:
             elif w['side']*(price-w['level'])>=0:
                 self.pending=dict(w,kind='entry',due=now+self.cfg.latency_ms,signal_price=price,signal_ms=now); self.watch=None
         return closed
+    @property
+    def effective_slip_pct(self): return self.cfg.extra_slip_pct
+
     def quote(self, now, bid, ask, bid_size, ask_size, quote_ms):
         """Use a post-latency quote, not the pre-trigger quote. Top-level size only.
         An entry exceeding displayed size is skipped; an exit waits for adequate size.
@@ -227,19 +290,16 @@ class Paper:
         self.mark(bid,ask,now)
         q=self.pending
         if not q or now<q['due'] or quote_ms<q['due']: return None
-        cfg=self.cfg; slip=cfg.extra_slip_pct/100; fee=cfg.fee_pct/100
+        cfg=self.cfg; slip=self.effective_slip_pct/100; fee=cfg.fee_pct/100
         if q['kind']=='entry':
             s=q['side']
-            if not self.allows_side(s) or (self.usa_only and not entry_allowed(quote_ms)):
+            if not self.allows_side(s) or not self.permits_entry(s,q.get('pattern_code')) or (self.usa_only and not entry_allowed(quote_ms)):
                 self.pending=None
-                return None
+                self.rejected+=1
+                return {'event':'entry_skipped','rejection':dict(mode=self.mode,reason='entry_filter_changed',reasons=['entry_filter_changed'],rejected_ms=now,signal_ms=q.get('signal_ms'),pattern=q.get('pattern'),signal_id=q.get('signal_id'),side='long' if s==1 else 'short')}
             fill=ask*(1+slip) if s==1 else bid*(1-slip)
-            if self.tr_scalping:
-                r=q['stop_distance']; stop,target=tr_levels(fill,s,r,self.target_fraction)
-                q=dict(q,stop=stop)
-                if stop<=0 or target<=0: r=0.
-            else:
-                r=s*(fill-q['stop']); target=fill+s*cfg.rr*r
+            stop,target=self.levels(fill,q);q=dict(q,stop=stop);r=s*(fill-stop)
+            if stop<=0 or target<=0:r=0.
             size=min(self.balance/(fill*(1+fee)),self.balance*cfg.risk_pct/100/r) if r>0 and self.balance>0 else 0
             self.pending=None
             available_size=ask_size if s==1 else bid_size
@@ -274,6 +334,8 @@ class Paper:
             self.position={'side':s,'entry':fill,'qty':size,'stop':q['stop'],'target':target,'entry_fee':f,'entry_ms':now,'pattern':q['pattern'],'entry_signal':q['signal_price'],'entry_delay_ms':now-q['signal_ms']}
             if self.tr_scalping: self.position.update(signal_tr=q['signal_tr'],stop_distance=q['stop_distance'],initial_stop=q['stop'],entry_adverse_price=adverse,max_entry_adverse_price=max_adverse)
             if self.uses_atr5: self.position.update(signal_atr5=q.get('signal_atr5'),stop_basis=self.stop_basis)
+            self.position.update(entry_style=q.get('entry_style'),timeframe=self.timeframe,run_started_ms=self.run_started_ms,experiment=dict(self.experiment),signal_atr14=q.get('signal_atr14'),signal_id=q.get('signal_id'))
+            if self.experiment['atr14_mult'] is not None:self.position.update(stop_basis='atr14',stop_distance=q['stop_distance'],initial_stop=q['stop'])
             self.init_excursion(now)
             self.mark(bid,ask,now)
             return {'event':'entry'}
@@ -319,7 +381,7 @@ class Paper:
     def observe_excursion(self,bid,ask,now):
         p=self.position
         if p is None: return
-        s=p['side']; price=(bid if s==1 else ask)*(1-s*self.cfg.extra_slip_pct/100)
+        s=p['side']; price=(bid if s==1 else ask)*(1-s*self.effective_slip_pct/100)
         # Include already realized partial exits and estimated closing fees on remaining size.
         pnl=(p.get('exit_gross',0.)-p.get('exit_fees',0.)-p['entry_fee']
              +s*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100)
@@ -340,7 +402,127 @@ class Paper:
     def equity(self,bid=None,ask=None):
         p=self.position
         if not p: return self.balance
-        price=(bid if p['side']==1 else ask) or self.last or p['entry']; price*=1-p['side']*self.cfg.extra_slip_pct/100
+        price=(bid if p['side']==1 else ask) or self.last or p['entry']; price*=1-p['side']*self.effective_slip_pct/100
         return self.balance+p['side']*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100
     def state(self,bid=None,ask=None):
-        return {'mode':self.mode,'session':session_of(self.mode),'original_mode':self.original_mode,'direction':{0:'both',1:'long',-1:'short'}[self.allowed_side],'risk_halt':self.risk_halt,'max_drawdown_pct':self.cfg.max_drawdown_pct,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars), **({'micro_cost_samples':self.micro_cost_samples.copy(),'micro_mean_cost_pct':self.micro_mean_cost_pct,'micro_sl_multiplier':self.micro_sl_mult} if self.adaptive_micro else {})}
+        return {'mode':self.mode,'session':session_of(self.mode),'original_mode':self.original_mode,'timeframe':self.timeframe,'run_started_ms':self.run_started_ms,'experiment':dict(self.experiment),'regime_filter':self.regime_filter,'direction':{0:'both',1:'long',-1:'short'}[self.allowed_side],'risk_halt':self.risk_halt,'max_drawdown_pct':self.cfg.max_drawdown_pct,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars), **({'micro_cost_samples':self.micro_cost_samples.copy(),'micro_mean_cost_pct':self.micro_mean_cost_pct,'micro_sl_multiplier':self.micro_sl_mult} if self.adaptive_micro else {})}
+
+
+class TrendPaper(Paper):
+    """Directional regime onset/exit, no pattern or fixed price SL/TP. 1x notional.
+    Uses the shared completed-bar MA20/50/100 for its own timeframe. No lookahead.
+    An already-running trend at startup is a baseline, not a fresh entry.
+    """
+    def __init__(self, mode, settings):
+        super().__init__(mode, settings)
+        self.trend_style,self.allowed_side,self.variant_slip_pct=TREND_MODES[strip_session(self.research_mode)]
+        self.previous_regime=None
+        self.deferred=None
+        self.experiment['trailing']=False
+
+    @property
+    def effective_slip_pct(self): return self.cfg.extra_slip_pct+self.variant_slip_pct
+
+    @property
+    def regime_key(self): return f'{self.timeframe}m_ma'
+
+    def signal_side(self, regime):
+        if regime=='strong_bullish' or (self.trend_style=='early' and regime=='bullish'): return 1
+        if regime=='strong_bearish' or (self.trend_style=='early' and regime=='bearish'): return -1
+        return 0
+
+    @staticmethod
+    def hold_side(regime):
+        return 1 if regime in ('bullish','strong_bullish') else -1 if regime in ('bearish','strong_bearish') else 0
+
+    def restore_state(self,d):
+        super().restore_state(d)
+        self.previous_regime=None;self.deferred=None
+        self.experiment={'atr14_mult':None,'rr':None,'trailing':False,'trend_direction':False}
+
+    def gap(self):
+        super().gap();self.previous_regime=None;self.deferred=None
+
+    def stop(self):
+        super().stop();self.deferred=None
+
+    def close_bar(self,bar,allow_entry=True,frame=None):
+        # Never route a trend mode through the inherited candlestick logic.
+        self.bars=frame.bars if frame is not None else (self.bars+[bar])[-100:]
+
+    def _candidate(self,s,now,price):
+        return dict(kind='entry',side=s,due=now+self.cfg.latency_ms,signal_ms=now,
+                    signal_price=price,pattern='Trend '+self.trend_style.title(),entry_style='trend',
+                    signal_regime=self.current_regime,signal_id=f'{self.mode}:trend:{now}')
+
+    def _manage(self,now,price):
+        side=self.signal_side(self.current_regime)
+        if self.deferred and (not self.enabled or side!=self.deferred['side'] or now>self.deferred['due']+self.cfg.max_quote_age_ms):self.deferred=None
+        if self.position and self.hold_side(self.current_regime)!=self.position['side']:
+            self.promote_exit('trend_end',now,price)
+
+    def tick(self,ts,price,now,frame=None):
+        self.signal_event=None;self.last=price
+        if frame is not None:
+            self.bars=frame.bars;self.minute=frame.bucket;self.bar=frame.bar
+            closed=frame.closed
+        else:closed=None
+        self._manage(now,price)
+        old=self.previous_regime;reg=self.current_regime;self.previous_regime=reg
+        side=self.signal_side(reg)
+        if old is None or not side or side==self.signal_side(old) or not self.enabled:return closed
+        q=self._candidate(side,now,price)
+        reason='candidate'
+        if not self.allows_side(side):reason='direction_filter'
+        elif self.risk_halt:reason='risk_halt'
+        elif self.position:
+            if self.position['side']!=side and self.pending and self.pending['kind']=='exit':
+                self.deferred=q;reason='reversal_queued'
+            else:reason='position_open'
+        elif self.pending:
+            if self.pending['kind']=='entry' and self.pending['side']!=side:
+                self.pending=q;reason='candidate'
+            else:reason='pending_order'
+        else:self.pending=q
+        self.signal_event=dict(event='signal',reason=reason,pattern=q['pattern'],side=side,
+                               regime=reg,entry_style='trend',timeframe=self.timeframe,
+                               signal_id=q['signal_id'],candidate=dict(q),experiment=dict(self.experiment))
+        return closed
+
+    def quote(self,now,bid,ask,bid_size,ask_size,quote_ms):
+        if not (0<bid<=ask and 0<=now-quote_ms<=self.cfg.max_quote_age_ms):return None
+        self._manage(now,(bid+ask)/2)
+        self.mark(bid,ask,now)
+        q=self.pending
+        if not q:return None
+        if q['kind']=='exit':
+            event=super().quote(now,bid,ask,bid_size,ask_size,quote_ms)
+            if event and event['event']=='exit':
+                event['trade']['trend_exit_regime']=self.current_regime
+                if self.deferred and self.enabled and not self.risk_halt and self.signal_side(self.current_regime)==self.deferred['side']:
+                    self.pending=dict(self.deferred,due=now+self.cfg.latency_ms)
+                self.deferred=None
+            return event
+        s=q['side']
+        reason=None
+        if not self.enabled or self.risk_halt:reason='strategy_disabled'
+        elif self.signal_side(self.current_regime)!=s or not self.allows_side(s):reason='entry_filter_changed'
+        elif now>q['due']+self.cfg.max_quote_age_ms:reason='quote_timeout'
+        elif now<q['due'] or quote_ms<q['due']:return None
+        slip=self.effective_slip_pct/100;fee=self.cfg.fee_pct/100
+        fill=ask*(1+slip) if s==1 else bid*(1-slip)
+        qty=self.balance/(fill*(1+fee)) if fill>0 and self.balance>0 else 0.
+        if reason is None:
+            if qty<=0:reason='no_capital'
+            elif qty>(ask_size if s==1 else bid_size):reason='insufficient_top_level_size'
+        self.pending=None
+        if reason:
+            self.rejected+=1
+            return dict(event='entry_skipped',rejection=dict(mode=self.mode,reason=reason,reasons=[reason],rejected_ms=now,signal_ms=q['signal_ms'],signal_id=q['signal_id'],pattern=q['pattern'],side='long' if s==1 else 'short',timeframe=self.timeframe,trend_signal_regime=q['signal_regime'],extra_slippage_pct=self.effective_slip_pct))
+        f=qty*fill*fee;self.balance-=f
+        self.position=dict(side=s,entry=fill,qty=qty,stop=None,target=None,entry_fee=f,entry_ms=now,pattern=q['pattern'],entry_signal=q['signal_price'],entry_delay_ms=now-q['signal_ms'],entry_style='trend',timeframe=self.timeframe,run_started_ms=self.run_started_ms,signal_id=q['signal_id'],trend_signal_regime=q['signal_regime'],trend_entry_regime=self.current_regime,trend_model=self.regime_key,extra_slippage_pct=self.effective_slip_pct)
+        self.init_excursion(now);self.mark(bid,ask,now)
+        return dict(event='entry')
+
+    def state(self,bid=None,ask=None):
+        return dict(super().state(bid,ask),trend_style=self.trend_style,trend_model=self.regime_key,trend_regime=self.current_regime,variant_slippage_pct=self.variant_slip_pct,effective_slippage_pct=self.effective_slip_pct,position_sizing='1x_notional',exit_model='trend_end_or_bot_stop')

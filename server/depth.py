@@ -38,6 +38,7 @@ class OrderBook:
                     raise ValueError('Invalid order book level')
                 if size == 0: levels.pop(price, None)
                 else: levels[price] = size
+        if len(self.bids)+len(self.asks)>100000: raise ValueError("Order book size safety limit exceeded")
         self.nonce, self.ts = n, ts
 
     def levels(self):
@@ -86,12 +87,12 @@ class DepthPaper(Paper):
         slip = cfg.extra_slip_pct/100
         if q['kind'] == 'entry':
             s = q['side']
-            if not self.allows_side(s) or not self.session_allows(quote_ms):
-                self.pending=None
-                return None
+            if not self.allows_side(s) or not self.permits_entry(s,q.get('pattern_code')) or not self.session_allows(quote_ms):
+                self.pending=None;self.rejected+=1
+                return {'event':'entry_skipped','rejection':dict(mode=self.mode,reason='entry_filter_changed',reasons=['entry_filter_changed'],rejected_ms=now,signal_ms=q.get('signal_ms'),pattern=q.get('pattern'),signal_id=q.get('signal_id'),side='long' if s==1 else 'short')}
             levels = asks if s == 1 else bids; best = levels[0][0]
             entry_limit=q.get('max_entry_adverse_price',q.get('stop_distance')) if self.tr_scalping else None
-            wanted, qty, value, available, fills = entry_sweep(levels,s,self.balance,q['stop'],cfg,q['stop_distance'] if self.tr_scalping else None,q['signal_price'] if self.tr_scalping else None,entry_limit)
+            wanted, qty, value, available, fills = entry_sweep(levels,s,self.balance,q['stop'],cfg,q.get('stop_distance') if self.tr_scalping or self.experiment['atr14_mult'] is not None else None,q['signal_price'] if self.tr_scalping else None,entry_limit)
             self.pending = None
             reason = None
             if not self.enabled: reason = 'strategy_disabled'
@@ -100,11 +101,8 @@ class DepthPaper(Paper):
             elif wanted <= EPS: reason = 'stop_crossed_or_invalid_size'
             elif qty <= EPS or qty/wanted + EPS < MIN_FILL: reason = 'insufficient_depth_within_slippage'
             fill = value/qty if qty > EPS else best*(1+s*slip)
-            if self.tr_scalping:
-                stop,target=tr_levels(fill,s,q['stop_distance'],self.target_fraction)
-                q=dict(q,stop=stop)
-                if stop<=0 or target<=0: reason='invalid_tr_levels'
-            else: target=fill+s*cfg.rr*s*(fill-q['stop'])
+            stop,target=self.levels(fill,q);q=dict(q,stop=stop)
+            if stop<=0 or target<=0:reason='invalid_levels'
             diagnostic = dict(mode=self.mode,side='long' if s==1 else 'short',pattern=q['pattern'],signal_ms=q['signal_ms'],due_ms=q['due'],quote_ms=quote_ms,delay_ms=now-q['signal_ms'],configured_latency_ms=cfg.latency_ms,quote_age_ms=now-quote_ms,signal_price=q['signal_price'],breakout_level=q.get('level'),stop=q['stop'],candidate_fill=fill,requested_qty_btc=wanted,available_qty_btc=available,fillable_qty_btc=qty,bid=bid,ask=ask,bid_size_btc=bs,ask_size_btc=az,spread_pct=100*(ask-bid)/((ask+bid)/2),balance_usdc=self.balance,depth_nonce=nonce,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL)
             if self.tr_scalping:
                 diagnostic.update(signal_tr=q['signal_tr'],entry_adverse_price=s*(fill-q['signal_price']),max_entry_adverse_price=entry_limit)
@@ -129,6 +127,8 @@ class DepthPaper(Paper):
             if self.ladder_profile:
                 stage=self.first_ladder_stage
                 self.position.update(ladder_stage=stage,ladder_peak=0.,ladder_profile=self.ladder_profile,target=fill*(1+s*LADDER_TARGETS[stage]))
+            self.position.update(entry_style=q.get('entry_style'),timeframe=self.timeframe,run_started_ms=self.run_started_ms,experiment=dict(self.experiment),signal_atr14=q.get('signal_atr14'),signal_id=q.get('signal_id'))
+            if self.experiment['atr14_mult'] is not None:self.position.update(stop_basis='atr14',stop_distance=q['stop_distance'],initial_stop=q['stop'])
             self.init_excursion(now)
             self.mark(bid,ask,now)
             return {'event':'entry','execution':dict(diagnostic,filled_qty_btc=qty,fill_fraction=qty/wanted,fills=fills)}

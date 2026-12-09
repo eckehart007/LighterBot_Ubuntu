@@ -16,7 +16,7 @@ class AggressiveTest(unittest.TestCase):
         for base in LADDER_BASES:
             for suf,side in (('',0),('_long_only',1),('_short_only',-1)):
                 m=base[:-6]+'_aggressive_depth'+suf
-                self.assertIn(m,MODES);e=DepthPaper(m,Settings());orig=DepthPaper(base+suf,Settings())
+                self.assertEqual(m in MODES,side==0);e=DepthPaper(m,Settings());orig=DepthPaper(base+suf,Settings())
                 self.assertEqual(e.ladder_profile,3);self.assertEqual(e.base_mode,base);self.assertEqual(e.allowed_side,side)
                 for a in ('tr_scalping','tr_hybrid','uses_atr5','adaptive_micro','micro_sl_mult'):
                     self.assertEqual(getattr(e,a),getattr(orig,a))
