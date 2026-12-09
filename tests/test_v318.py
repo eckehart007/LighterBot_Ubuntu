@@ -18,15 +18,17 @@ class ResearchTests(unittest.TestCase):
         with patch('paper.extended_pattern_at',return_value=(code,97.,103.)),patch('paper.pattern_at',return_value=(code,97.,103.)):
             e.close_bar([100.,103.,97.,100.])
     def test_inventory(self):
-        self.assertEqual(len(NEW_MODES),14);self.assertEqual(len(ORIGINAL_MODES),34);self.assertEqual(len(set(MODES)),252)
+        self.assertEqual(len(NEW_MODES),14);self.assertEqual(len(ORIGINAL_MODES),34);self.assertEqual(len(set(MODES)),268)
         for tf in TIMEFRAMES:
-            self.assertEqual(sum(group_matches(m,f'{tf}m') for m in MODES),63)
+            self.assertEqual(sum(group_matches(m,f'{tf}m') for m in MODES),67)
             for m,(parent,regime,allowed) in NEW_MODES.items():
                 e=self.make(mode_id(m,tf));p=self.make(parent)
                 self.assertEqual(e.timeframe,tf);self.assertEqual(e.base_mode,p.base_mode);self.assertEqual(e.ladder_profile,p.ladder_profile);self.assertEqual(type(e),type(p));self.assertEqual(e.regime_filter,regime);self.assertFalse(e.enabled)
-        self.assertFalse(any(m.endswith('_usa_session') for m in MODES))
+        from research import RESTORED_MODES
+        from session import session_of
+        self.assertEqual(sum(session_of(m)=="usa" for m in MODES),8)
         for m in ORIGINAL_MODES:
-            self.assertNotIn(m+'_long_only',MODES);self.assertNotIn(m+'_short_only',MODES)
+            self.assertEqual(m+'_long_only' in MODES,m+'_long_only' in RESTORED_MODES);self.assertNotIn(m+'_short_only',MODES)
     def test_shared_frame_alignment_gap_and_cache(self):
         for tf in TIMEFRAMES:
             f=CandleFrame(tf);closed=[]

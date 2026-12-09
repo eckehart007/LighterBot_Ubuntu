@@ -2,7 +2,7 @@
 from dataclasses import dataclass, asdict
 import numpy as np
 from analytics import exit_attempt
-from research import NEW_MODES, TREND_MODES, ADAPTIVE, TIMEFRAMES, split_tf, mode_id, atr14
+from research import NEW_MODES, TREND_MODES, RESTORED_MODES, ADAPTIVE, TIMEFRAMES, split_tf, mode_id, atr14
 from session import USA_SUFFIX, strip_session, session_of, entry_allowed
 from strategy import LADDER_TARGETS, LADDER_STOPS, LADDER_WEIGHTS, AGGRESSIVE_STOPS, AGGRESSIVE_LOCK_TRIGGER, AGGRESSIVE_LOCK_STOP, RUNNER_TRAIL, extended_pattern_at, profitable_pattern_allowed, EXTENDED_NAMES, pattern_at, PATTERN_NAMES, true_range, tr_stop_distance, tr_levels, tr_entry_allowed, atr5_at, TR_STOP_MULT, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION, MICRO_COST_WINDOW, micro_stop_multiplier
 
@@ -34,7 +34,7 @@ LADDER_MODES = tuple(base[:-6]+'_'+profile+'_depth' for base in LADDER_BASES for
 ORIGINAL_MODES = ('profit','always','profit_depth','always_depth','tr_profit','tr_profit_depth','tr_hybrid_profit','tr_hybrid_profit_depth','atr5_profit','atr5_profit_depth',CLOSE_PATTERN_DEPTH,*EXTENDED_MODES,*LADDER_MODES)
 DIRECTION_SUFFIXES = ('_long_only','_short_only')
 CONTINUOUS_MODES = (*ORIGINAL_MODES, *NEW_MODES)
-MODES = tuple(mode_id(m,tf) for tf in TIMEFRAMES for m in (*CONTINUOUS_MODES,*TREND_MODES))
+MODES = tuple(mode_id(m,tf) for tf in TIMEFRAMES for m in (*CONTINUOUS_MODES,*TREND_MODES,*RESTORED_MODES))
 
 def split_direction(mode):
     mode=strip_session(split_tf(mode)[0])
@@ -45,7 +45,7 @@ def split_direction(mode):
 class Paper:
     def __init__(self, mode, settings):
         self.mode=mode; self.original_mode,self.allowed_side=split_direction(mode); self.cfg=settings; self.balance=settings.capital; self.peak=self.balance; self.dd=0.; self.position=None; self.pending=None; self.watch=None; self.enabled=False; self.bars=[]; self.minute=None; self.bar=None; self.last=None; self.trades=0; self.wins=0; self.gp=0.; self.gl=0.; self.rejected=0; self.skip_first=True
-        self.usa_only = mode.endswith(USA_SUFFIX)
+        self.usa_only = session_of(mode)=="usa"
         self.research_mode,self.timeframe=split_tf(mode)
         self.parent_mode,self.regime_filter,self.pattern_filter=NEW_MODES.get(strip_session(self.research_mode),(self.original_mode,None,None))
         self.current_regime="unknown"; self.signal_event=None; self.experiment={"atr14_mult":None,"rr":None,"trailing":True,"trend_direction":False}

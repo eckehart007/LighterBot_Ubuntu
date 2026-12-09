@@ -363,7 +363,7 @@ async def lifespan(app):
 app=FastAPI(title='LighterBot V1 — PAPER ONLY',lifespan=lifespan)
 @app.get('/status')
 async def status():
-    return {'version':'1.3.18-trend','usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
+    return {'version':'1.3.18-trend-268','usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
 @app.get('/analytics')
 async def trading_analytics(start_ms:int,end_ms:int,bucket:int=60,mode:str='all',direction:str='all',group:str='all',tf:str='1m',breakdown:str='timeline',format:str='json',combine:bool=False):
     if not (0<=start_ms<end_ms<=253402300799000 and end_ms-start_ms<=31*86400000): raise HTTPException(400,'Choose a date range of up to 31 days')

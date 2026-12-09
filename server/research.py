@@ -3,6 +3,12 @@ from collections import deque
 import numpy as np
 from strategy import pattern_at, extended_pattern_at, atr5_at, true_range
 TIMEFRAMES=(1,3,5,15)
+# Selected legacy winners; preserve their original 1m IDs and execution profiles.
+RESTORED_MODES=(
+    "profit_depth_long_only", "profit_long_only",
+    "all_patterns_close_aggressive_depth_long_only_usa_session",
+    "all_patterns_close_depth_long_only_usa_session",
+)
 # mode -> (execution parent, allowed regime, pattern whitelist / entry style)
 NEW_MODES={
  'hammer_harami_hybrid_depth':('all_patterns_breakout_depth',None,{1:'breakout',-9:'close'}),

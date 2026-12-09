@@ -15,9 +15,9 @@ class TrendTest(unittest.TestCase):
         self.assertIsNone(e.quote(t+299,100,100,100,100,t+299))
         self.assertEqual(e.quote(t+300,100,100,100,100,t+300)['event'],'entry')
     def test_inventory(self):
-        self.assertEqual(len(TREND_MODES),15);self.assertEqual(len(MODES),252)
+        self.assertEqual(len(TREND_MODES),15);self.assertEqual(len(MODES),268)
         for tf in TIMEFRAMES:
-            self.assertEqual(sum(group_matches(m,f'{tf}m') for m in MODES),63)
+            self.assertEqual(sum(group_matches(m,f'{tf}m') for m in MODES),67)
             for m,(style,side,slip) in TREND_MODES.items():
                 e=TrendPaper(mode_id(m,tf),Settings())
                 self.assertIn(e.mode,MODES);self.assertEqual(e.regime_key,f'{tf}m_ma');self.assertEqual((e.trend_style,e.allowed_side,e.effective_slip_pct),(style,side,slip));self.assertFalse(e.enabled)

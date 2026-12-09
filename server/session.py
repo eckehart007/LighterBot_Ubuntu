@@ -27,22 +27,27 @@ def minute_allowed(minute):
     w=window(d)
     return w is not None and w[0]<=ms<w[1]
 def entry_allowed(ms): return minute_allowed(ms//60000)
-def session_of(mode): return 'usa' if mode.endswith(USA_SUFFIX) else 'continuous'
+def session_of(mode):
+    from research import split_tf
+    return 'usa' if split_tf(mode)[0].endswith(USA_SUFFIX) else 'continuous'
 def strip_session(mode): return mode.removesuffix(USA_SUFFIX)
 def group_matches(mode,group):
     if group=='all': return True
+    if group=='restored':
+        from research import RESTORED_MODES, split_tf
+        return split_tf(mode)[0] in RESTORED_MODES
     if group in ('1m','3m','5m','15m'):
         tf=next((x for x in ('3m','5m','15m') if mode.endswith('_'+x)), '1m')
         return tf==group
     if group in ('usa','continuous'): return session_of(mode)==group
-    m=strip_session(mode)
-    for suffix in ('_3m','_5m','_15m'):m=m.removesuffix(suffix)
+    from research import split_tf
+    m=strip_session(split_tf(mode)[0])
     direction='long' if m.endswith('_long_only') else 'short' if m.endswith('_short_only') else 'both'
     if group.startswith(('usa_','continuous_')):
         session,group=group.split('_',1)
         if session_of(mode)!=session:return False
     return direction==group
-GROUPS=('all','1m','3m','5m','15m','both','long','short','continuous','usa','continuous_both','continuous_long','continuous_short','usa_both','usa_long','usa_short')
+GROUPS=('all','restored','1m','3m','5m','15m','both','long','short','continuous','usa','continuous_both','continuous_long','continuous_short','usa_both','usa_long','usa_short')
 def session_status(ms):
     d=datetime.fromtimestamp(ms/1000,NY).date(); w=window(d)
     return dict(entry_open=entry_allowed(ms),timezone='America/New_York',calendar_supported=d.year in HOLIDAYS,entry_start_ms=w[0] if w else None,entry_end_ms=w[1] if w else None)

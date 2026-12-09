@@ -23,8 +23,8 @@ class SessionTest(unittest.TestCase):
         self.assertTrue(entry_allowed(ms('2026-12-24T12:59')))
         self.assertFalse(entry_allowed(ms('2026-12-24T13:00')))
     def test_inventory(self):
-        self.assertEqual(len(MODES),252)
-        self.assertEqual(len(set(MODES)),252)
+        self.assertEqual(len(MODES),268)
+        self.assertEqual(len(set(MODES)),268)
         for m in CONTINUOUS_MODES:
             c=m+USA_SUFFIX
             self.assertNotIn(c,MODES);self.assertEqual(split_direction(c),split_direction(m))
@@ -32,7 +32,7 @@ class SessionTest(unittest.TestCase):
             self.assertEqual((a.base_mode,a.ladder_profile,a.allowed_side),(b.base_mode,b.ladder_profile,b.allowed_side))
             self.assertFalse(b.enabled);self.assertTrue(b.usa_only)
             b.start();r=Paper(c,Settings());r.restore_state(copy.deepcopy(b.state()));self.assertTrue(r.enabled)
-        for g,n in [('usa',0),('continuous',252),('usa_long',0),('long',32),('short',28),('all',252),('3m',63)]:
+        for g,n in [('usa',8),('continuous',260),('usa_long',8),('long',48),('short',28),('all',268),('3m',67),('restored',16)]:
             self.assertEqual(sum(group_matches(m,g) for m in MODES),n)
     def test_signals_and_close_boundary(self):
         for cls,m in ((Paper,'always'),(DepthPaper,'always_depth')):

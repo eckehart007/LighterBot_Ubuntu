@@ -23,8 +23,8 @@ import app
 from paper import ORIGINAL_MODES, MODES, split_direction
 from depth import DepthPaper
 async def test():
-    assert len((await app.status())['accounts'])==252
-    assert len(app.engines)==252
+    assert len((await app.status())['accounts'])==268
+    assert len(app.engines)==268
     from paper import TrendPaper
     from research import TREND_MODES
     assert sum(isinstance(e,TrendPaper) for e in app.engines.values())==60
@@ -49,10 +49,10 @@ async def test():
     for m in MODES:
         assert isinstance(app.engines[m],DepthPaper)==split_direction(m)[0].endswith('_depth')
     e=app.engines['bearish_harami_close_depth_short_only']; e.risk_halt={'reason':'drawdown'}
-    r=await app.control_group('all','start');assert len(r['changed'])==251 and r['risk_halted_skipped']==[e.mode]
+    r=await app.control_group('all','start');assert len(r['changed'])==267 and r['risk_halted_skipped']==[e.mode]
     assert not e.enabled
-    assert len([x for x in app.writer.ops if x[0]=='state'])==251
-    r=await app.control_group('long','stop');assert len(r['changed'])==32
+    assert len([x for x in app.writer.ops if x[0]=='state'])==267
+    r=await app.control_group('long','stop');assert len(r['changed'])==48
     assert sum(x.enabled for x in app.engines.values())==219
     await app.control('profit_transition_long_only','start')
     assert app.engines['profit_transition_long_only'].enabled
@@ -74,7 +74,7 @@ async def test():
     # Supply a proper paper position using the regular entry function for serialization.
     e.pending=dict(kind='entry',due=0,side=1,stop=99,pattern='Hammer',signal_price=100,signal_ms=0)
     assert e.quote(0,100,100,100,100,0)['event']=='entry'
-    r=await app.control_group('all','close');assert len(r['changed'])==252
+    r=await app.control_group('all','close');assert len(r['changed'])==268
     assert all(not x.enabled for x in app.engines.values())
     assert e.pending['reason']=='manual' and e.position
     await blocked(409,confirm=True)
@@ -82,15 +82,26 @@ async def test():
     app.engines['profit'].balance=1042
     before=len(app.writer.ops)
     r=await app.control_group('all','reset',confirm=True)
-    assert len(r['changed'])==252 and len(app.writer.ops)-before==252
+    assert len(r['changed'])==268 and len(app.writer.ops)-before==268
     assert sum(op[0]=='reset' for op in app.writer.ops[before:])==0
     assert all(x.balance==app.cfg.capital and not x.enabled and x.risk_halt is None for x in app.engines.values())
-    r=await app.control_group('all','start');assert len(r['changed'])==252
+    r=await app.control_group('all','start');assert len(r['changed'])==268
     await app.control_group('all','stop')
-    r=await app.control_group('usa','start');assert len(r['changed'])==0
+    r=await app.control_group('usa','start');assert len(r['changed'])==8
     assert all(e.enabled==e.usa_only for e in app.engines.values())
-    r=await app.control_group('usa_long','stop');assert len(r['changed'])==0
-    r=await app.control_group('usa','stop');assert r['selected']==0
+    r=await app.control_group('usa_long','stop');assert len(r['changed'])==8
+    r=await app.control_group('usa','stop');assert r['selected']==8
+    # New group resets only the 16 restored accounts, without deleting trade history.
+    app.engines['profit'].balance=1042
+    app.engines['profit'].start()
+    app.engines['profit_long_only'].balance=997
+    before=len(app.writer.ops)
+    r=await app.control_group('restored','reset',confirm=True)
+    assert len(r['changed'])==16 and len(app.writer.ops)-before==16
+    assert all(op[0]=='state' for op in app.writer.ops[before:])
+    assert app.engines['profit'].balance==1042 and app.engines['profit'].enabled
+    assert app.engines['profit_long_only'].balance==1000 and not app.engines['profit_long_only'].enabled
+    r=await app.control_group('restored','start');assert len(r['changed'])==16
 asyncio.run(test())
 a=np.tile([100.,105.,95.,101.],(10,1)); d=datetime(2026,1,1)
 sig=np.array([0,1,-1,1,-1,1,-1,1,-1,0],dtype=np.int8); lo=np.ones(10)*95; hi=np.ones(10)*105
