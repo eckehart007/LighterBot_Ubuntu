@@ -361,6 +361,30 @@ async def lifespan(app):
         finally:
             await asyncio.to_thread(writer.close)
 app=FastAPI(title='LighterBot V1 — PAPER ONLY',lifespan=lifespan)
+# Read-only browser dashboard. Existing trading endpoints are unchanged.
+from fastapi.responses import FileResponse
+from dashboard_stats import WINDOWS as DASHBOARD_WINDOWS, report as dashboard_report
+_dashboard_lock=asyncio.Lock()
+_dashboard_cache={}
+@app.get('/dashboard', include_in_schema=False)
+@app.get('/dashboard/', include_in_schema=False)
+async def dashboard():
+    return FileResponse(Path(__file__).with_name('dashboard.html'), media_type='text/html', headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"})
+@app.get('/dashboard/system')
+async def dashboard_system():
+    return {'memory':memory_status()}
+@app.get('/dashboard/stats')
+async def dashboard_stats(period:str='24h'):
+    if period not in DASHBOARD_WINDOWS: raise HTTPException(400,'Unknown period')
+    runs={m:e.run_started_ms for m,e in engines.items()}
+    cached=_dashboard_cache.get(period)
+    if cached and cached[0]==runs and time.monotonic()-cached[1]<20: return cached[2]
+    if _dashboard_lock.locked(): raise HTTPException(429,'Dashboard report busy; retry later')
+    async with _dashboard_lock:
+        try: result=await asyncio.to_thread(dashboard_report, DB_PATH, runs, nowms(), period)
+        except sqlite3.Error as exc: raise HTTPException(503,'Dashboard report temporarily unavailable') from exc
+        _dashboard_cache[period]=(runs,time.monotonic(),result)
+        return result
 @app.get('/status')
 async def status():
     return {'version':'1.3.18-trend-268','usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
