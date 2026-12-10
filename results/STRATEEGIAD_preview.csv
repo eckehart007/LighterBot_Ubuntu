@@ -1,0 +1,533 @@
+﻿mode,strategy_name,timeframe,session,direction,selection,saved_equity_usdc
+all_patterns_close_sideways_depth,All Patterns Close Sideways Depth – 1m,1,continuous,both,retain_preview,1002.9544067585708
+all_patterns_breakout_sideways_depth,All Patterns Breakout Sideways Depth – 1m,1,continuous,both,retain_preview,1000.5530712101014
+all_patterns_close_aggressive_bullish_depth,All Patterns Close Aggressive Bullish Depth – 1m,1,continuous,both,retain_preview,1005.280627936976
+profit_transition_long_only,Profit Transition Long – 1m,1,continuous,long,retain_preview,1000.0909658346721
+trend_extended,Extended Both – 1m – Slippage 0%,1,continuous,both,retain_preview,1023.0661238101253
+trend_early,Early Both – 1m – Slippage 0%,1,continuous,both,retain_preview,1014.1408944039284
+trend_early_slip001,Early Both – 1m – Slippage 0.01%,1,continuous,both,retain_preview,1011.1121451730234
+trend_extended_short_only,Extended Short – 1m – Slippage 0%,1,continuous,short,retain_preview,1024.6261016483597
+trend_extended_slip001_short_only,Extended Short – 1m – Slippage 0.01%,1,continuous,short,retain_preview,1023.6116639226498
+trend_extended_slip0025_short_only,Extended Short – 1m – Slippage 0.025%,1,continuous,short,retain_preview,1022.0911340156341
+trend_early_short_only,Early Short – 1m – Slippage 0%,1,continuous,short,retain_preview,1023.705943593733
+trend_early_slip001_short_only,Early Short – 1m – Slippage 0.01%,1,continuous,short,retain_preview,1022.2829739561994
+trend_early_slip0025_short_only,Early Short – 1m – Slippage 0.025%,1,continuous,short,retain_preview,1020.1511658863633
+all_patterns_close_aggressive_depth_long_only_usa_session,All Patterns Close Aggressive Depth Long Usa – 1m,1,usa,long,retain_preview,1001.9659755249359
+all_patterns_close_depth_long_only_usa_session,All Patterns Close Depth Long Usa – 1m,1,usa,long,retain_preview,1003.8487879073255
+profit_3m,Profit – 3m,3,continuous,both,retain_preview,1001.9259489882683
+profit_depth_3m,Profit Depth – 3m,3,continuous,both,retain_preview,1007.1197221420938
+profitable_patterns_v2_depth_3m,Profitable Patterns V2 Depth – 3m,3,continuous,both,retain_preview,1003.8763042245748
+all_patterns_close_depth_long_only_usa_session_3m,All Patterns Close Depth Long Usa – 3m,3,usa,long,retain_preview,1003.971345222817
+profit_depth_5m,Profit Depth – 5m,5,continuous,both,retain_preview,1005.7675533353585
+pattern_close_hybrid_depth_5m,Pattern Close Hybrid Depth – 5m,5,continuous,both,retain_preview,1006.9879612617657
+all_patterns_close_depth_5m,All Patterns Close Depth – 5m,5,continuous,both,retain_preview,1004.2073989230975
+profitable_patterns_close_depth_5m,Profitable Patterns Close Depth – 5m,5,continuous,both,retain_preview,1001.6415489111978
+all_patterns_close_defensive_depth_5m,All Patterns Close Defensive Depth – 5m,5,continuous,both,retain_preview,1001.2154587211317
+all_patterns_close_balanced_depth_5m,All Patterns Close Balanced Depth – 5m,5,continuous,both,retain_preview,1001.6627447409103
+all_patterns_close_aggressive_depth_5m,All Patterns Close Aggressive Depth – 5m,5,continuous,both,retain_preview,1003.6547433069305
+all_patterns_close_micro_balanced_depth_5m,All Patterns Close Micro Balanced Depth – 5m,5,continuous,both,retain_preview,1000.1081946405169
+all_patterns_close_micro_aggressive_depth_5m,All Patterns Close Micro Aggressive Depth – 5m,5,continuous,both,retain_preview,1004.0987029098437
+trend_adaptive_patterns_breakout_depth_5m,Trend Adaptive Patterns Breakout Depth – 5m,5,continuous,both,retain_preview,1001.3640601382384
+all_patterns_close_aggressive_bullish_depth_5m,All Patterns Close Aggressive Bullish Depth – 5m,5,continuous,both,retain_preview,1000.9730379964599
+profit_15m,Profit – 15m,15,continuous,both,retain_preview,1004.0401906457303
+profit_depth_15m,Profit Depth – 15m,15,continuous,both,retain_preview,1018.4435043424785
+always_depth_15m,Always Depth – 15m,15,continuous,both,retain_preview,1004.5902413947695
+tr_hybrid_profit_15m,Tr Hybrid Profit – 15m,15,continuous,both,retain_preview,1003.742523072842
+tr_hybrid_profit_depth_15m,Tr Hybrid Profit Depth – 15m,15,continuous,both,retain_preview,1005.7239129884049
+atr5_profit_15m,Atr5 Profit – 15m,15,continuous,both,retain_preview,1001.1053955740913
+atr5_profit_depth_15m,Atr5 Profit Depth – 15m,15,continuous,both,retain_preview,1003.038596565405
+pattern_close_hybrid_depth_15m,Pattern Close Hybrid Depth – 15m,15,continuous,both,retain_preview,1006.1345940618799
+all_patterns_close_depth_15m,All Patterns Close Depth – 15m,15,continuous,both,retain_preview,1006.2231079334379
+profitable_patterns_breakout_depth_15m,Profitable Patterns Breakout Depth – 15m,15,continuous,both,retain_preview,1002.0139303482587
+profitable_patterns_close_depth_15m,Profitable Patterns Close Depth – 15m,15,continuous,both,retain_preview,1000.0062796904933
+tr_profit_defensive_depth_15m,Tr Profit Defensive Depth – 15m,15,continuous,both,retain_preview,1000.9952639540094
+tr_profit_balanced_depth_15m,Tr Profit Balanced Depth – 15m,15,continuous,both,retain_preview,1000.5966659091062
+tr_hybrid_profit_defensive_depth_15m,Tr Hybrid Profit Defensive Depth – 15m,15,continuous,both,retain_preview,1000.166447951909
+tr_hybrid_profit_balanced_depth_15m,Tr Hybrid Profit Balanced Depth – 15m,15,continuous,both,retain_preview,1000.0129765992708
+tr_hybrid_profit_aggressive_depth_15m,Tr Hybrid Profit Aggressive Depth – 15m,15,continuous,both,retain_preview,1000.2756575897
+atr5_profit_defensive_depth_15m,Atr5 Profit Defensive Depth – 15m,15,continuous,both,retain_preview,1000.166447951909
+atr5_profit_balanced_depth_15m,Atr5 Profit Balanced Depth – 15m,15,continuous,both,retain_preview,1000.0129765992708
+atr5_profit_aggressive_depth_15m,Atr5 Profit Aggressive Depth – 15m,15,continuous,both,retain_preview,1000.2756575897
+all_patterns_breakout_defensive_depth_15m,All Patterns Breakout Defensive Depth – 15m,15,continuous,both,retain_preview,1000.006677224114
+all_patterns_close_defensive_depth_15m,All Patterns Close Defensive Depth – 15m,15,continuous,both,retain_preview,1001.3149481900422
+all_patterns_close_balanced_depth_15m,All Patterns Close Balanced Depth – 15m,15,continuous,both,retain_preview,1000.6298890358003
+all_patterns_close_aggressive_depth_15m,All Patterns Close Aggressive Depth – 15m,15,continuous,both,retain_preview,1001.6045544706694
+all_patterns_close_micro_defensive_depth_15m,All Patterns Close Micro Defensive Depth – 15m,15,continuous,both,retain_preview,1000.4748589294694
+profit_transition_15m,Profit Transition – 15m,15,continuous,both,retain_preview,1001.0413765636866
+all_patterns_close_aggressive_bullish_depth_15m,All Patterns Close Aggressive Bullish Depth – 15m,15,continuous,both,retain_preview,1002.4174925709743
+profitable_patterns_v2_depth_15m,Profitable Patterns V2 Depth – 15m,15,continuous,both,retain_preview,1000.5146333765181
+all_patterns_breakout_sideways_depth_3m,All Patterns Breakout Sideways Depth – 3m,3,continuous,both,retire_preview,1000.0
+trend_extended_3m,Extended Both – 3m – Slippage 0%,3,continuous,both,retire_preview,1000.0
+trend_early_3m,Early Both – 3m – Slippage 0%,3,continuous,both,retire_preview,1000.0
+trend_early_slip001_3m,Early Both – 3m – Slippage 0.01%,3,continuous,both,retire_preview,1000.0
+trend_extended_long_only_3m,Extended Long – 3m – Slippage 0%,3,continuous,long,retire_preview,1000.0
+trend_extended_slip001_long_only_3m,Extended Long – 3m – Slippage 0.01%,3,continuous,long,retire_preview,1000.0
+trend_extended_slip0025_long_only_3m,Extended Long – 3m – Slippage 0.025%,3,continuous,long,retire_preview,1000.0
+trend_extended_short_only_3m,Extended Short – 3m – Slippage 0%,3,continuous,short,retire_preview,1000.0
+trend_extended_slip001_short_only_3m,Extended Short – 3m – Slippage 0.01%,3,continuous,short,retire_preview,1000.0
+trend_extended_slip0025_short_only_3m,Extended Short – 3m – Slippage 0.025%,3,continuous,short,retire_preview,1000.0
+trend_early_long_only_3m,Early Long – 3m – Slippage 0%,3,continuous,long,retire_preview,1000.0
+trend_early_slip001_long_only_3m,Early Long – 3m – Slippage 0.01%,3,continuous,long,retire_preview,1000.0
+trend_early_slip0025_long_only_3m,Early Long – 3m – Slippage 0.025%,3,continuous,long,retire_preview,1000.0
+trend_early_short_only_3m,Early Short – 3m – Slippage 0%,3,continuous,short,retire_preview,1000.0
+trend_early_slip001_short_only_3m,Early Short – 3m – Slippage 0.01%,3,continuous,short,retire_preview,1000.0
+trend_early_slip0025_short_only_3m,Early Short – 3m – Slippage 0.025%,3,continuous,short,retire_preview,1000.0
+all_patterns_close_sideways_depth_5m,All Patterns Close Sideways Depth – 5m,5,continuous,both,retire_preview,1000.0
+all_patterns_breakout_sideways_depth_5m,All Patterns Breakout Sideways Depth – 5m,5,continuous,both,retire_preview,1000.0
+hammer_breakout_depth_long_only_5m,Hammer Breakout Depth Long – 5m,5,continuous,long,retire_preview,1000.0
+trend_extended_5m,Extended Both – 5m – Slippage 0%,5,continuous,both,retire_preview,1000.0
+trend_early_5m,Early Both – 5m – Slippage 0%,5,continuous,both,retire_preview,1000.0
+trend_early_slip001_5m,Early Both – 5m – Slippage 0.01%,5,continuous,both,retire_preview,1000.0
+trend_extended_long_only_5m,Extended Long – 5m – Slippage 0%,5,continuous,long,retire_preview,1000.0
+trend_extended_slip001_long_only_5m,Extended Long – 5m – Slippage 0.01%,5,continuous,long,retire_preview,1000.0
+trend_extended_slip0025_long_only_5m,Extended Long – 5m – Slippage 0.025%,5,continuous,long,retire_preview,1000.0
+trend_extended_short_only_5m,Extended Short – 5m – Slippage 0%,5,continuous,short,retire_preview,1000.0
+trend_extended_slip001_short_only_5m,Extended Short – 5m – Slippage 0.01%,5,continuous,short,retire_preview,1000.0
+trend_extended_slip0025_short_only_5m,Extended Short – 5m – Slippage 0.025%,5,continuous,short,retire_preview,1000.0
+trend_early_long_only_5m,Early Long – 5m – Slippage 0%,5,continuous,long,retire_preview,1000.0
+trend_early_slip001_long_only_5m,Early Long – 5m – Slippage 0.01%,5,continuous,long,retire_preview,1000.0
+trend_early_slip0025_long_only_5m,Early Long – 5m – Slippage 0.025%,5,continuous,long,retire_preview,1000.0
+trend_early_short_only_5m,Early Short – 5m – Slippage 0%,5,continuous,short,retire_preview,1000.0
+trend_early_slip001_short_only_5m,Early Short – 5m – Slippage 0.01%,5,continuous,short,retire_preview,1000.0
+trend_early_slip0025_short_only_5m,Early Short – 5m – Slippage 0.025%,5,continuous,short,retire_preview,1000.0
+hammer_harami_hybrid_depth_15m,Hammer Harami Hybrid Depth – 15m,15,continuous,both,retire_preview,1000.0
+all_patterns_close_sideways_depth_15m,All Patterns Close Sideways Depth – 15m,15,continuous,both,retire_preview,1000.0
+all_patterns_breakout_sideways_depth_15m,All Patterns Breakout Sideways Depth – 15m,15,continuous,both,retire_preview,1000.0
+hammer_breakout_depth_long_only_15m,Hammer Breakout Depth Long – 15m,15,continuous,long,retire_preview,1000.0
+bearish_harami_close_depth_short_only_15m,Bearish Harami Close Depth Short – 15m,15,continuous,short,retire_preview,1000.0
+trend_extended_15m,Extended Both – 15m – Slippage 0%,15,continuous,both,retire_preview,1000.0
+trend_early_15m,Early Both – 15m – Slippage 0%,15,continuous,both,retire_preview,1000.0
+trend_early_slip001_15m,Early Both – 15m – Slippage 0.01%,15,continuous,both,retire_preview,1000.0
+trend_extended_long_only_15m,Extended Long – 15m – Slippage 0%,15,continuous,long,retire_preview,1000.0
+trend_extended_slip001_long_only_15m,Extended Long – 15m – Slippage 0.01%,15,continuous,long,retire_preview,1000.0
+trend_extended_slip0025_long_only_15m,Extended Long – 15m – Slippage 0.025%,15,continuous,long,retire_preview,1000.0
+trend_extended_short_only_15m,Extended Short – 15m – Slippage 0%,15,continuous,short,retire_preview,1000.0
+trend_extended_slip001_short_only_15m,Extended Short – 15m – Slippage 0.01%,15,continuous,short,retire_preview,1000.0
+trend_extended_slip0025_short_only_15m,Extended Short – 15m – Slippage 0.025%,15,continuous,short,retire_preview,1000.0
+trend_early_long_only_15m,Early Long – 15m – Slippage 0%,15,continuous,long,retire_preview,1000.0
+trend_early_slip001_long_only_15m,Early Long – 15m – Slippage 0.01%,15,continuous,long,retire_preview,1000.0
+trend_early_slip0025_long_only_15m,Early Long – 15m – Slippage 0.025%,15,continuous,long,retire_preview,1000.0
+trend_early_short_only_15m,Early Short – 15m – Slippage 0%,15,continuous,short,retire_preview,1000.0
+trend_early_slip001_short_only_15m,Early Short – 15m – Slippage 0.01%,15,continuous,short,retire_preview,1000.0
+trend_early_slip0025_short_only_15m,Early Short – 15m – Slippage 0.025%,15,continuous,short,retire_preview,1000.0
+profit,Profit – 1m,1,continuous,both,retire_preview,953.9164050257978
+always,Always – 1m,1,continuous,both,retire_preview,969.4479144583782
+profit_depth,Profit Depth – 1m,1,continuous,both,retire_preview,959.468259657307
+always_depth,Always Depth – 1m,1,continuous,both,retire_preview,975.7391691603733
+tr_profit,Tr Profit – 1m,1,continuous,both,retire_preview,987.6810486271279
+tr_profit_depth,Tr Profit Depth – 1m,1,continuous,both,retire_preview,987.689868985487
+tr_hybrid_profit,Tr Hybrid Profit – 1m,1,continuous,both,retire_preview,991.4482556130715
+tr_hybrid_profit_depth,Tr Hybrid Profit Depth – 1m,1,continuous,both,retire_preview,988.3699186233447
+atr5_profit,Atr5 Profit – 1m,1,continuous,both,retire_preview,987.5288006986406
+atr5_profit_depth,Atr5 Profit Depth – 1m,1,continuous,both,retire_preview,980.2127428129339
+pattern_close_hybrid_depth,Pattern Close Hybrid Depth – 1m,1,continuous,both,retire_preview,995.5252251244001
+all_patterns_breakout_depth,All Patterns Breakout Depth – 1m,1,continuous,both,retire_preview,972.3077100257344
+all_patterns_close_depth,All Patterns Close Depth – 1m,1,continuous,both,retire_preview,975.492702641687
+all_patterns_close_micro_depth,All Patterns Close Micro Depth – 1m,1,continuous,both,retire_preview,972.3338536519876
+profitable_patterns_breakout_depth,Profitable Patterns Breakout Depth – 1m,1,continuous,both,retire_preview,989.6551956482328
+profitable_patterns_close_depth,Profitable Patterns Close Depth – 1m,1,continuous,both,retire_preview,996.6045255408204
+tr_profit_defensive_depth,Tr Profit Defensive Depth – 1m,1,continuous,both,retire_preview,992.7994886656
+tr_profit_balanced_depth,Tr Profit Balanced Depth – 1m,1,continuous,both,retire_preview,993.4134853126152
+tr_profit_aggressive_depth,Tr Profit Aggressive Depth – 1m,1,continuous,both,retire_preview,988.218889171883
+tr_hybrid_profit_defensive_depth,Tr Hybrid Profit Defensive Depth – 1m,1,continuous,both,retire_preview,994.1017093717782
+tr_hybrid_profit_balanced_depth,Tr Hybrid Profit Balanced Depth – 1m,1,continuous,both,retire_preview,995.074150320084
+tr_hybrid_profit_aggressive_depth,Tr Hybrid Profit Aggressive Depth – 1m,1,continuous,both,retire_preview,986.9336487518738
+atr5_profit_defensive_depth,Atr5 Profit Defensive Depth – 1m,1,continuous,both,retire_preview,993.6631056370535
+atr5_profit_balanced_depth,Atr5 Profit Balanced Depth – 1m,1,continuous,both,retire_preview,994.069444034199
+atr5_profit_aggressive_depth,Atr5 Profit Aggressive Depth – 1m,1,continuous,both,retire_preview,982.8615021006475
+all_patterns_breakout_defensive_depth,All Patterns Breakout Defensive Depth – 1m,1,continuous,both,retire_preview,984.7880388601661
+all_patterns_breakout_balanced_depth,All Patterns Breakout Balanced Depth – 1m,1,continuous,both,retire_preview,983.3145968954559
+all_patterns_breakout_aggressive_depth,All Patterns Breakout Aggressive Depth – 1m,1,continuous,both,retire_preview,978.3903062020065
+all_patterns_close_defensive_depth,All Patterns Close Defensive Depth – 1m,1,continuous,both,retire_preview,972.0379600571525
+all_patterns_close_balanced_depth,All Patterns Close Balanced Depth – 1m,1,continuous,both,retire_preview,971.2295788526222
+all_patterns_close_aggressive_depth,All Patterns Close Aggressive Depth – 1m,1,continuous,both,retire_preview,983.418978253849
+all_patterns_close_micro_defensive_depth,All Patterns Close Micro Defensive Depth – 1m,1,continuous,both,retire_preview,970.4866370480681
+all_patterns_close_micro_balanced_depth,All Patterns Close Micro Balanced Depth – 1m,1,continuous,both,retire_preview,968.5517690462779
+all_patterns_close_micro_aggressive_depth,All Patterns Close Micro Aggressive Depth – 1m,1,continuous,both,retire_preview,984.15071340468
+hammer_harami_hybrid_depth,Hammer Harami Hybrid Depth – 1m,1,continuous,both,retire_preview,993.652545129504
+profit_transition,Profit Transition – 1m,1,continuous,both,retire_preview,995.3990684473654
+profitable_patterns_close_unknown_depth,Profitable Patterns Close Unknown Depth – 1m,1,continuous,both,retire_preview,991.6501396653213
+tr_profit_unknown,Tr Profit Unknown – 1m,1,continuous,both,retire_preview,985.6269332715774
+tr_profit_unknown_depth,Tr Profit Unknown Depth – 1m,1,continuous,both,retire_preview,989.1645721564912
+trend_adaptive_patterns_breakout_depth,Trend Adaptive Patterns Breakout Depth – 1m,1,continuous,both,retire_preview,995.891353347835
+trend_adaptive_patterns_close_depth,Trend Adaptive Patterns Close Depth – 1m,1,continuous,both,retire_preview,994.7365692102936
+hammer_breakout_depth_long_only,Hammer Breakout Depth Long – 1m,1,continuous,long,retire_preview,997.933064840805
+bearish_harami_close_depth_short_only,Bearish Harami Close Depth Short – 1m,1,continuous,short,retire_preview,995.7099216248911
+profitable_patterns_v2_depth,Profitable Patterns V2 Depth – 1m,1,continuous,both,retire_preview,984.8062477646281
+trend_extended_long_only,Extended Long – 1m – Slippage 0%,1,continuous,long,retire_preview,998.4775150313615
+trend_extended_slip001_long_only,Extended Long – 1m – Slippage 0.01%,1,continuous,long,retire_preview,997.8786082103597
+trend_extended_slip0025_long_only,Extended Long – 1m – Slippage 0.025%,1,continuous,long,retire_preview,996.9809214534299
+trend_early_long_only,Early Long – 1m – Slippage 0%,1,continuous,long,retire_preview,990.6522646123256
+trend_early_slip001_long_only,Early Long – 1m – Slippage 0.01%,1,continuous,long,retire_preview,989.0684883425549
+trend_early_slip0025_long_only,Early Long – 1m – Slippage 0.025%,1,continuous,long,retire_preview,986.6975701333689
+profit_depth_long_only,Profit Depth Long – 1m,1,continuous,long,retire_preview,985.8032728622892
+profit_long_only,Profit Long – 1m,1,continuous,long,retire_preview,989.0070196643106
+always_3m,Always – 3m,3,continuous,both,retire_preview,988.9964092350305
+always_depth_3m,Always Depth – 3m,3,continuous,both,retire_preview,997.3712546421771
+tr_profit_3m,Tr Profit – 3m,3,continuous,both,retire_preview,992.1567264657012
+tr_profit_depth_3m,Tr Profit Depth – 3m,3,continuous,both,retire_preview,987.1576937357073
+tr_hybrid_profit_3m,Tr Hybrid Profit – 3m,3,continuous,both,retire_preview,992.8901102280603
+tr_hybrid_profit_depth_3m,Tr Hybrid Profit Depth – 3m,3,continuous,both,retire_preview,987.8271157784516
+atr5_profit_3m,Atr5 Profit – 3m,3,continuous,both,retire_preview,994.459028421114
+atr5_profit_depth_3m,Atr5 Profit Depth – 3m,3,continuous,both,retire_preview,992.0221968285447
+pattern_close_hybrid_depth_3m,Pattern Close Hybrid Depth – 3m,3,continuous,both,retire_preview,982.246061002309
+all_patterns_breakout_depth_3m,All Patterns Breakout Depth – 3m,3,continuous,both,retire_preview,989.9453489253544
+all_patterns_close_depth_3m,All Patterns Close Depth – 3m,3,continuous,both,retire_preview,992.3353731236905
+all_patterns_close_micro_depth_3m,All Patterns Close Micro Depth – 3m,3,continuous,both,retire_preview,989.6436550718308
+profitable_patterns_breakout_depth_3m,Profitable Patterns Breakout Depth – 3m,3,continuous,both,retire_preview,995.6147315326701
+profitable_patterns_close_depth_3m,Profitable Patterns Close Depth – 3m,3,continuous,both,retire_preview,983.5481257001037
+tr_profit_defensive_depth_3m,Tr Profit Defensive Depth – 3m,3,continuous,both,retire_preview,994.3500055708066
+tr_profit_balanced_depth_3m,Tr Profit Balanced Depth – 3m,3,continuous,both,retire_preview,994.489572995163
+tr_profit_aggressive_depth_3m,Tr Profit Aggressive Depth – 3m,3,continuous,both,retire_preview,991.035259194364
+tr_hybrid_profit_defensive_depth_3m,Tr Hybrid Profit Defensive Depth – 3m,3,continuous,both,retire_preview,996.0872779360682
+tr_hybrid_profit_balanced_depth_3m,Tr Hybrid Profit Balanced Depth – 3m,3,continuous,both,retire_preview,996.4670710763726
+tr_hybrid_profit_aggressive_depth_3m,Tr Hybrid Profit Aggressive Depth – 3m,3,continuous,both,retire_preview,991.9694298715314
+atr5_profit_defensive_depth_3m,Atr5 Profit Defensive Depth – 3m,3,continuous,both,retire_preview,996.4845283322582
+atr5_profit_balanced_depth_3m,Atr5 Profit Balanced Depth – 3m,3,continuous,both,retire_preview,996.8423502570919
+atr5_profit_aggressive_depth_3m,Atr5 Profit Aggressive Depth – 3m,3,continuous,both,retire_preview,992.5574341174508
+all_patterns_breakout_defensive_depth_3m,All Patterns Breakout Defensive Depth – 3m,3,continuous,both,retire_preview,994.4050658687834
+all_patterns_breakout_balanced_depth_3m,All Patterns Breakout Balanced Depth – 3m,3,continuous,both,retire_preview,994.7909126947856
+all_patterns_breakout_aggressive_depth_3m,All Patterns Breakout Aggressive Depth – 3m,3,continuous,both,retire_preview,988.4219053654369
+all_patterns_close_defensive_depth_3m,All Patterns Close Defensive Depth – 3m,3,continuous,both,retire_preview,995.0205699211679
+all_patterns_close_balanced_depth_3m,All Patterns Close Balanced Depth – 3m,3,continuous,both,retire_preview,993.628671443565
+all_patterns_close_aggressive_depth_3m,All Patterns Close Aggressive Depth – 3m,3,continuous,both,retire_preview,990.2135710907872
+all_patterns_close_micro_defensive_depth_3m,All Patterns Close Micro Defensive Depth – 3m,3,continuous,both,retire_preview,991.6664310727448
+all_patterns_close_micro_balanced_depth_3m,All Patterns Close Micro Balanced Depth – 3m,3,continuous,both,retire_preview,990.5022881149691
+all_patterns_close_micro_aggressive_depth_3m,All Patterns Close Micro Aggressive Depth – 3m,3,continuous,both,retire_preview,990.166805847531
+hammer_harami_hybrid_depth_3m,Hammer Harami Hybrid Depth – 3m,3,continuous,both,retire_preview,997.0612134200956
+all_patterns_close_sideways_depth_3m,All Patterns Close Sideways Depth – 3m,3,continuous,both,retire_preview,998.822996919281
+profit_transition_3m,Profit Transition – 3m,3,continuous,both,retire_preview,992.2784847983057
+profitable_patterns_close_unknown_depth_3m,Profitable Patterns Close Unknown Depth – 3m,3,continuous,both,retire_preview,990.6412821308285
+tr_profit_unknown_3m,Tr Profit Unknown – 3m,3,continuous,both,retire_preview,993.0968010939766
+tr_profit_unknown_depth_3m,Tr Profit Unknown Depth – 3m,3,continuous,both,retire_preview,990.7851931244857
+trend_adaptive_patterns_breakout_depth_3m,Trend Adaptive Patterns Breakout Depth – 3m,3,continuous,both,retire_preview,997.7178716050975
+trend_adaptive_patterns_close_depth_3m,Trend Adaptive Patterns Close Depth – 3m,3,continuous,both,retire_preview,996.2933940348622
+all_patterns_close_aggressive_bullish_depth_3m,All Patterns Close Aggressive Bullish Depth – 3m,3,continuous,both,retire_preview,999.2661010401238
+profit_transition_long_only_3m,Profit Transition Long – 3m,3,continuous,long,retire_preview,990.7659272143584
+hammer_breakout_depth_long_only_3m,Hammer Breakout Depth Long – 3m,3,continuous,long,retire_preview,998.7065267084776
+bearish_harami_close_depth_short_only_3m,Bearish Harami Close Depth Short – 3m,3,continuous,short,retire_preview,998.3525248945521
+profit_depth_long_only_3m,Profit Depth Long – 3m,3,continuous,long,retire_preview,993.0153643305476
+profit_long_only_3m,Profit Long – 3m,3,continuous,long,retire_preview,989.0536897370889
+all_patterns_close_aggressive_depth_long_only_usa_session_3m,All Patterns Close Aggressive Depth Long Usa – 3m,3,usa,long,retire_preview,999.808645819825
+profit_5m,Profit – 5m,5,continuous,both,retire_preview,993.1809503789626
+always_5m,Always – 5m,5,continuous,both,retire_preview,986.8013986357973
+always_depth_5m,Always Depth – 5m,5,continuous,both,retire_preview,998.33558101924
+tr_profit_5m,Tr Profit – 5m,5,continuous,both,retire_preview,994.7817931069549
+tr_profit_depth_5m,Tr Profit Depth – 5m,5,continuous,both,retire_preview,996.21886627153
+tr_hybrid_profit_5m,Tr Hybrid Profit – 5m,5,continuous,both,retire_preview,993.4807970328703
+tr_hybrid_profit_depth_5m,Tr Hybrid Profit Depth – 5m,5,continuous,both,retire_preview,993.5114667844041
+atr5_profit_5m,Atr5 Profit – 5m,5,continuous,both,retire_preview,994.5880318016874
+atr5_profit_depth_5m,Atr5 Profit Depth – 5m,5,continuous,both,retire_preview,994.6828850846545
+all_patterns_breakout_depth_5m,All Patterns Breakout Depth – 5m,5,continuous,both,retire_preview,992.5390587232627
+all_patterns_close_micro_depth_5m,All Patterns Close Micro Depth – 5m,5,continuous,both,retire_preview,999.174371121881
+profitable_patterns_breakout_depth_5m,Profitable Patterns Breakout Depth – 5m,5,continuous,both,retire_preview,999.5862295812016
+tr_profit_defensive_depth_5m,Tr Profit Defensive Depth – 5m,5,continuous,both,retire_preview,998.5895457696068
+tr_profit_balanced_depth_5m,Tr Profit Balanced Depth – 5m,5,continuous,both,retire_preview,998.6931325565695
+tr_profit_aggressive_depth_5m,Tr Profit Aggressive Depth – 5m,5,continuous,both,retire_preview,997.0339569289944
+tr_hybrid_profit_defensive_depth_5m,Tr Hybrid Profit Defensive Depth – 5m,5,continuous,both,retire_preview,996.9806472315493
+tr_hybrid_profit_balanced_depth_5m,Tr Hybrid Profit Balanced Depth – 5m,5,continuous,both,retire_preview,997.0282809326837
+tr_hybrid_profit_aggressive_depth_5m,Tr Hybrid Profit Aggressive Depth – 5m,5,continuous,both,retire_preview,996.0034489284079
+atr5_profit_defensive_depth_5m,Atr5 Profit Defensive Depth – 5m,5,continuous,both,retire_preview,997.3506878337962
+atr5_profit_balanced_depth_5m,Atr5 Profit Balanced Depth – 5m,5,continuous,both,retire_preview,997.3983374263049
+atr5_profit_aggressive_depth_5m,Atr5 Profit Aggressive Depth – 5m,5,continuous,both,retire_preview,996.7629569806304
+all_patterns_breakout_defensive_depth_5m,All Patterns Breakout Defensive Depth – 5m,5,continuous,both,retire_preview,997.5074751127648
+all_patterns_breakout_balanced_depth_5m,All Patterns Breakout Balanced Depth – 5m,5,continuous,both,retire_preview,997.6440215769363
+all_patterns_breakout_aggressive_depth_5m,All Patterns Breakout Aggressive Depth – 5m,5,continuous,both,retire_preview,993.2487204052903
+all_patterns_close_micro_defensive_depth_5m,All Patterns Close Micro Defensive Depth – 5m,5,continuous,both,retire_preview,999.5636944084083
+hammer_harami_hybrid_depth_5m,Hammer Harami Hybrid Depth – 5m,5,continuous,both,retire_preview,998.2857867130147
+profit_transition_5m,Profit Transition – 5m,5,continuous,both,retire_preview,994.1363711588273
+profitable_patterns_close_unknown_depth_5m,Profitable Patterns Close Unknown Depth – 5m,5,continuous,both,retire_preview,997.0045672629567
+tr_profit_unknown_5m,Tr Profit Unknown – 5m,5,continuous,both,retire_preview,997.2883526142501
+tr_profit_unknown_depth_5m,Tr Profit Unknown Depth – 5m,5,continuous,both,retire_preview,996.7996633003082
+trend_adaptive_patterns_close_depth_5m,Trend Adaptive Patterns Close Depth – 5m,5,continuous,both,retire_preview,999.5821485221952
+profit_transition_long_only_5m,Profit Transition Long – 5m,5,continuous,long,retire_preview,993.6503486396622
+bearish_harami_close_depth_short_only_5m,Bearish Harami Close Depth Short – 5m,5,continuous,short,retire_preview,998.2857867130147
+profitable_patterns_v2_depth_5m,Profitable Patterns V2 Depth – 5m,5,continuous,both,retire_preview,993.9585137474837
+profit_depth_long_only_5m,Profit Depth Long – 5m,5,continuous,long,retire_preview,984.123097375687
+profit_long_only_5m,Profit Long – 5m,5,continuous,long,retire_preview,986.2138043855924
+all_patterns_close_aggressive_depth_long_only_usa_session_5m,All Patterns Close Aggressive Depth Long Usa – 5m,5,usa,long,retire_preview,998.4975178143372
+all_patterns_close_depth_long_only_usa_session_5m,All Patterns Close Depth Long Usa – 5m,5,usa,long,retire_preview,995.8459521088092
+always_15m,Always – 15m,15,continuous,both,retire_preview,990.3436232836677
+tr_profit_15m,Tr Profit – 15m,15,continuous,both,retire_preview,997.033847133351
+tr_profit_depth_15m,Tr Profit Depth – 15m,15,continuous,both,retire_preview,998.9761590891286
+all_patterns_breakout_depth_15m,All Patterns Breakout Depth – 15m,15,continuous,both,retire_preview,997.6203000581665
+all_patterns_close_micro_depth_15m,All Patterns Close Micro Depth – 15m,15,continuous,both,retire_preview,999.9816387659641
+tr_profit_aggressive_depth_15m,Tr Profit Aggressive Depth – 15m,15,continuous,both,retire_preview,998.4688715162412
+all_patterns_breakout_balanced_depth_15m,All Patterns Breakout Balanced Depth – 15m,15,continuous,both,retire_preview,999.8652188354074
+all_patterns_breakout_aggressive_depth_15m,All Patterns Breakout Aggressive Depth – 15m,15,continuous,both,retire_preview,996.4901691002882
+all_patterns_close_micro_balanced_depth_15m,All Patterns Close Micro Balanced Depth – 15m,15,continuous,both,retire_preview,999.9293857742888
+all_patterns_close_micro_aggressive_depth_15m,All Patterns Close Micro Aggressive Depth – 15m,15,continuous,both,retire_preview,999.2056571726245
+profitable_patterns_close_unknown_depth_15m,Profitable Patterns Close Unknown Depth – 15m,15,continuous,both,retire_preview,999.0936892679956
+tr_profit_unknown_15m,Tr Profit Unknown – 15m,15,continuous,both,retire_preview,992.7721612432504
+tr_profit_unknown_depth_15m,Tr Profit Unknown Depth – 15m,15,continuous,both,retire_preview,992.7335608791259
+trend_adaptive_patterns_breakout_depth_15m,Trend Adaptive Patterns Breakout Depth – 15m,15,continuous,both,retire_preview,998.1807444857702
+trend_adaptive_patterns_close_depth_15m,Trend Adaptive Patterns Close Depth – 15m,15,continuous,both,retire_preview,997.3693730382743
+profit_transition_long_only_15m,Profit Transition Long – 15m,15,continuous,long,retire_preview,998.9884668810104
+profit_depth_long_only_15m,Profit Depth Long – 15m,15,continuous,long,retire_preview,991.4419221588936
+profit_long_only_15m,Profit Long – 15m,15,continuous,long,retire_preview,991.3594142110699
+all_patterns_close_aggressive_depth_long_only_usa_session_15m,All Patterns Close Aggressive Depth Long Usa – 15m,15,usa,long,retire_preview,999.8618181207263
+all_patterns_close_depth_long_only_usa_session_15m,All Patterns Close Depth Long Usa – 15m,15,usa,long,retire_preview,999.0520870621441
+v319_usa_hybrid,Pattern Close Hybrid Depth – 1m – USA,1,usa,both,new,1000
+v319_usa_always,Always Depth – 1m – USA,1,usa,both,new,1000
+v319_usa_profit_long,Profit Depth – 1m – USA – Long,1,usa,long,new,1000
+v319_usa_all_close_3m,All Patterns Close Depth – 3m – USA,3,usa,both,new,1000
+v319_usa_profitable_v2_3m,Profitable Patterns V2 Depth – 3m – USA,3,usa,both,new,1000
+v319_japan_profit_5m,Profit Depth – 5m – Japan,5,japan,both,new,1000
+v319_japan_always_5m,Always Depth – 5m – Japan,5,japan,both,new,1000
+v319_japan_all_close_short_5m,All Patterns Close Depth – 5m – Japan – Short,5,japan,short,new,1000
+v319_japan_all_close_short_15m,All Patterns Close Depth – 15m – Japan – Short,15,japan,short,new,1000
+v319_japan_sideways_short,All Patterns Close Depth – 1m – Japan – Short – Sideways,1,japan,short,new,1000
+v319_japan_bullish_short,All Patterns Close Depth – 1m – Japan – Short – Bullish,1,japan,short,new,1000
+v319_usa_selected_patterns,Selected Candlestick Patterns Close – 1m – USA,1,usa,both,new,1000
+v319_japan_selected_patterns,Selected Candlestick Patterns Close – 1m – Japan,1,japan,both,new,1000
+v319_japan_sideways_short_3m,All Patterns Close Depth – 3m – Japan – Short – Sideways,3,japan,short,new,1000
+v319_japan_bullish_short_3m,All Patterns Close Depth – 3m – Japan – Short – Bullish,3,japan,short,new,1000
+v319_usa_selected_patterns_3m,Selected Candlestick Patterns Close – 3m – USA,3,usa,both,new,1000
+v319_japan_selected_patterns_3m,Selected Candlestick Patterns Close – 3m – Japan,3,japan,both,new,1000
+v319_japan_sideways_short_5m,All Patterns Close Depth – 5m – Japan – Short – Sideways,5,japan,short,new,1000
+v319_japan_bullish_short_5m,All Patterns Close Depth – 5m – Japan – Short – Bullish,5,japan,short,new,1000
+v319_usa_selected_patterns_5m,Selected Candlestick Patterns Close – 5m – USA,5,usa,both,new,1000
+v319_japan_selected_patterns_5m,Selected Candlestick Patterns Close – 5m – Japan,5,japan,both,new,1000
+v319_japan_sideways_short_15m,All Patterns Close Depth – 15m – Japan – Short – Sideways,15,japan,short,new,1000
+v319_japan_bullish_short_15m,All Patterns Close Depth – 15m – Japan – Short – Bullish,15,japan,short,new,1000
+v319_usa_selected_patterns_15m,Selected Candlestick Patterns Close – 15m – USA,15,usa,both,new,1000
+v319_japan_selected_patterns_15m,Selected Candlestick Patterns Close – 15m – Japan,15,japan,both,new,1000
+v319_strong_bearish_close_micro_aggressive_3m,All Patterns Close Micro Aggressive Depth – 3m – Strong Bearish,3,continuous,both,new,1000
+v319_sideways_pattern_close_hybrid,Pattern Close Hybrid Depth – 1m – Sideways,1,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_0_3m,Profit Depth – 3m – Strong Bullish,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_1_3m,Profit Depth – 3m – Strong Bullish – Secure Profit 0.25%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_2_3m,Profit Depth – 3m – Strong Bullish – Secure Profit 0.50%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_3_3m,Profit Depth – 3m – Strong Bullish – Secure Profit 0.75%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_4_3m,Profit Depth – 3m – Strong Bullish – Secure Profit 1.00%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_5_3m,Profit Depth – 3m – Strong Bullish – Secure Profit 0.50% – Activate at 0.50%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_6_3m,Profit Depth – 3m – Strong Bullish – Secure Profit 0.50% – Activate at 1.00%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_7_3m,Profit Depth – 3m – Strong Bullish – Secure Profit Dynamic Moderate,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_8_3m,Profit Depth – 3m – Strong Bullish – Secure Profit Dynamic Balanced,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_9_3m,Profit Depth – 3m – Strong Bullish – Secure Profit Dynamic Aggressive,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_secure_10_3m,Profit Depth – 3m – Strong Bullish – Secure Profit Dynamic Very Aggressive,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_0_3m,Profit Depth – 3m – Unknown,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_1_3m,Profit Depth – 3m – Unknown – Secure Profit 0.25%,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_2_3m,Profit Depth – 3m – Unknown – Secure Profit 0.50%,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_3_3m,Profit Depth – 3m – Unknown – Secure Profit 0.75%,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_4_3m,Profit Depth – 3m – Unknown – Secure Profit 1.00%,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_5_3m,Profit Depth – 3m – Unknown – Secure Profit 0.50% – Activate at 0.50%,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_6_3m,Profit Depth – 3m – Unknown – Secure Profit 0.50% – Activate at 1.00%,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_7_3m,Profit Depth – 3m – Unknown – Secure Profit Dynamic Moderate,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_8_3m,Profit Depth – 3m – Unknown – Secure Profit Dynamic Balanced,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_9_3m,Profit Depth – 3m – Unknown – Secure Profit Dynamic Aggressive,3,continuous,both,new,1000
+v319_profit_depth_unknown_secure_10_3m,Profit Depth – 3m – Unknown – Secure Profit Dynamic Very Aggressive,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_0_3m,Profit Depth – 3m – Strong Bullish & Unknown,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_1_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit 0.25%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_2_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit 0.50%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_3_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit 0.75%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_4_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit 1.00%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_5_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit 0.50% – Activate at 0.50%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_6_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit 0.50% – Activate at 1.00%,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_7_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit Dynamic Moderate,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_8_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit Dynamic Balanced,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_9_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit Dynamic Aggressive,3,continuous,both,new,1000
+v319_profit_depth_strong_bullish_unknown_secure_10_3m,Profit Depth – 3m – Strong Bullish & Unknown – Secure Profit Dynamic Very Aggressive,3,continuous,both,new,1000
+v319_profit_depth_bullish_secure_0_15m,Profit Depth – 15m – Bullish,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_1_15m,Profit Depth – 15m – Bullish – Secure Profit 0.25%,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_2_15m,Profit Depth – 15m – Bullish – Secure Profit 0.50%,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_3_15m,Profit Depth – 15m – Bullish – Secure Profit 0.75%,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_4_15m,Profit Depth – 15m – Bullish – Secure Profit 1.00%,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_5_15m,Profit Depth – 15m – Bullish – Secure Profit 0.50% – Activate at 0.50%,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_6_15m,Profit Depth – 15m – Bullish – Secure Profit 0.50% – Activate at 1.00%,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_7_15m,Profit Depth – 15m – Bullish – Secure Profit Dynamic Moderate,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_8_15m,Profit Depth – 15m – Bullish – Secure Profit Dynamic Balanced,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_9_15m,Profit Depth – 15m – Bullish – Secure Profit Dynamic Aggressive,15,continuous,both,new,1000
+v319_profit_depth_bullish_secure_10_15m,Profit Depth – 15m – Bullish – Secure Profit Dynamic Very Aggressive,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_0_15m,Profit Depth – 15m – Transition,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_1_15m,Profit Depth – 15m – Transition – Secure Profit 0.25%,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_2_15m,Profit Depth – 15m – Transition – Secure Profit 0.50%,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_3_15m,Profit Depth – 15m – Transition – Secure Profit 0.75%,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_4_15m,Profit Depth – 15m – Transition – Secure Profit 1.00%,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_5_15m,Profit Depth – 15m – Transition – Secure Profit 0.50% – Activate at 0.50%,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_6_15m,Profit Depth – 15m – Transition – Secure Profit 0.50% – Activate at 1.00%,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_7_15m,Profit Depth – 15m – Transition – Secure Profit Dynamic Moderate,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_8_15m,Profit Depth – 15m – Transition – Secure Profit Dynamic Balanced,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_9_15m,Profit Depth – 15m – Transition – Secure Profit Dynamic Aggressive,15,continuous,both,new,1000
+v319_profit_depth_transition_secure_10_15m,Profit Depth – 15m – Transition – Secure Profit Dynamic Very Aggressive,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_0_15m,Profit Depth – 15m – Bullish & Transition,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_1_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit 0.25%,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_2_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit 0.50%,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_3_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit 0.75%,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_4_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit 1.00%,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_5_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit 0.50% – Activate at 0.50%,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_6_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit 0.50% – Activate at 1.00%,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_7_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit Dynamic Moderate,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_8_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit Dynamic Balanced,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_9_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit Dynamic Aggressive,15,continuous,both,new,1000
+v319_profit_depth_bullish_transition_secure_10_15m,Profit Depth – 15m – Bullish & Transition – Secure Profit Dynamic Very Aggressive,15,continuous,both,new,1000
+v319_ribbon_v4_1_long_slip0,Ribbon V4.1 Long – 1m – Slippage 0%,1,continuous,long,new,1000
+v319_ribbon_v4_1_long_slip001,Ribbon V4.1 Long – 1m – Slippage 0.01%,1,continuous,long,new,1000
+v319_ribbon_v4_1_long_slip0025,Ribbon V4.1 Long – 1m – Slippage 0.025%,1,continuous,long,new,1000
+v319_ribbon_v4_1_with_extended_short_slip0,Ribbon V4.1 Long & Extended Short – 1m – Slippage 0%,1,continuous,both,new,1000
+v319_ribbon_v4_1_with_extended_short_slip001,Ribbon V4.1 Long & Extended Short – 1m – Slippage 0.01%,1,continuous,both,new,1000
+v319_ribbon_v4_1_with_extended_short_slip0025,Ribbon V4.1 Long & Extended Short – 1m – Slippage 0.025%,1,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip0,Ribbon V4.1 Long & Early Short – 1m – Slippage 0%,1,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip001,Ribbon V4.1 Long & Early Short – 1m – Slippage 0.01%,1,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip0025,Ribbon V4.1 Long & Early Short – 1m – Slippage 0.025%,1,continuous,both,new,1000
+v319_early_v3_0_long_slip0,Early V3.0 Long – 1m – Slippage 0%,1,continuous,long,new,1000
+v319_early_v3_0_long_slip001,Early V3.0 Long – 1m – Slippage 0.01%,1,continuous,long,new,1000
+v319_early_v3_0_long_slip0025,Early V3.0 Long – 1m – Slippage 0.025%,1,continuous,long,new,1000
+v319_early_v3_0_with_extended_short_slip0,Early V3.0 Long & Extended Short – 1m – Slippage 0%,1,continuous,both,new,1000
+v319_early_v3_0_with_extended_short_slip001,Early V3.0 Long & Extended Short – 1m – Slippage 0.01%,1,continuous,both,new,1000
+v319_early_v3_0_with_extended_short_slip0025,Early V3.0 Long & Extended Short – 1m – Slippage 0.025%,1,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip0,Early V3.0 Long & Early Short – 1m – Slippage 0%,1,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip001,Early V3.0 Long & Early Short – 1m – Slippage 0.01%,1,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip0025,Early V3.0 Long & Early Short – 1m – Slippage 0.025%,1,continuous,both,new,1000
+v319_early_v3_1_long_slip0,Early V3.1 Long – 1m – Slippage 0%,1,continuous,long,new,1000
+v319_early_v3_1_long_slip001,Early V3.1 Long – 1m – Slippage 0.01%,1,continuous,long,new,1000
+v319_early_v3_1_long_slip0025,Early V3.1 Long – 1m – Slippage 0.025%,1,continuous,long,new,1000
+v319_early_v3_1_with_extended_short_slip0,Early V3.1 Long & Extended Short – 1m – Slippage 0%,1,continuous,both,new,1000
+v319_early_v3_1_with_extended_short_slip001,Early V3.1 Long & Extended Short – 1m – Slippage 0.01%,1,continuous,both,new,1000
+v319_early_v3_1_with_extended_short_slip0025,Early V3.1 Long & Extended Short – 1m – Slippage 0.025%,1,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip0,Early V3.1 Long & Early Short – 1m – Slippage 0%,1,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip001,Early V3.1 Long & Early Short – 1m – Slippage 0.01%,1,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip0025,Early V3.1 Long & Early Short – 1m – Slippage 0.025%,1,continuous,both,new,1000
+v319_early_v3_4_long_slip0,Early V3.4 Long – 1m – Slippage 0%,1,continuous,long,new,1000
+v319_early_v3_4_long_slip001,Early V3.4 Long – 1m – Slippage 0.01%,1,continuous,long,new,1000
+v319_early_v3_4_long_slip0025,Early V3.4 Long – 1m – Slippage 0.025%,1,continuous,long,new,1000
+v319_early_v3_4_with_extended_short_slip0,Early V3.4 Long & Extended Short – 1m – Slippage 0%,1,continuous,both,new,1000
+v319_early_v3_4_with_extended_short_slip001,Early V3.4 Long & Extended Short – 1m – Slippage 0.01%,1,continuous,both,new,1000
+v319_early_v3_4_with_extended_short_slip0025,Early V3.4 Long & Extended Short – 1m – Slippage 0.025%,1,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip0,Early V3.4 Long & Early Short – 1m – Slippage 0%,1,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip001,Early V3.4 Long & Early Short – 1m – Slippage 0.01%,1,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip0025,Early V3.4 Long & Early Short – 1m – Slippage 0.025%,1,continuous,both,new,1000
+v319_ribbon_v4_1_long_slip0_3m,Ribbon V4.1 Long – 3m – Slippage 0%,3,continuous,long,new,1000
+v319_ribbon_v4_1_long_slip001_3m,Ribbon V4.1 Long – 3m – Slippage 0.01%,3,continuous,long,new,1000
+v319_ribbon_v4_1_long_slip0025_3m,Ribbon V4.1 Long – 3m – Slippage 0.025%,3,continuous,long,new,1000
+v319_ribbon_v4_1_with_extended_short_slip0_3m,Ribbon V4.1 Long & Extended Short – 3m – Slippage 0%,3,continuous,both,new,1000
+v319_ribbon_v4_1_with_extended_short_slip001_3m,Ribbon V4.1 Long & Extended Short – 3m – Slippage 0.01%,3,continuous,both,new,1000
+v319_ribbon_v4_1_with_extended_short_slip0025_3m,Ribbon V4.1 Long & Extended Short – 3m – Slippage 0.025%,3,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip0_3m,Ribbon V4.1 Long & Early Short – 3m – Slippage 0%,3,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip001_3m,Ribbon V4.1 Long & Early Short – 3m – Slippage 0.01%,3,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip0025_3m,Ribbon V4.1 Long & Early Short – 3m – Slippage 0.025%,3,continuous,both,new,1000
+v319_early_v3_0_long_slip0_3m,Early V3.0 Long – 3m – Slippage 0%,3,continuous,long,new,1000
+v319_early_v3_0_long_slip001_3m,Early V3.0 Long – 3m – Slippage 0.01%,3,continuous,long,new,1000
+v319_early_v3_0_long_slip0025_3m,Early V3.0 Long – 3m – Slippage 0.025%,3,continuous,long,new,1000
+v319_early_v3_0_with_extended_short_slip0_3m,Early V3.0 Long & Extended Short – 3m – Slippage 0%,3,continuous,both,new,1000
+v319_early_v3_0_with_extended_short_slip001_3m,Early V3.0 Long & Extended Short – 3m – Slippage 0.01%,3,continuous,both,new,1000
+v319_early_v3_0_with_extended_short_slip0025_3m,Early V3.0 Long & Extended Short – 3m – Slippage 0.025%,3,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip0_3m,Early V3.0 Long & Early Short – 3m – Slippage 0%,3,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip001_3m,Early V3.0 Long & Early Short – 3m – Slippage 0.01%,3,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip0025_3m,Early V3.0 Long & Early Short – 3m – Slippage 0.025%,3,continuous,both,new,1000
+v319_early_v3_1_long_slip0_3m,Early V3.1 Long – 3m – Slippage 0%,3,continuous,long,new,1000
+v319_early_v3_1_long_slip001_3m,Early V3.1 Long – 3m – Slippage 0.01%,3,continuous,long,new,1000
+v319_early_v3_1_long_slip0025_3m,Early V3.1 Long – 3m – Slippage 0.025%,3,continuous,long,new,1000
+v319_early_v3_1_with_extended_short_slip0_3m,Early V3.1 Long & Extended Short – 3m – Slippage 0%,3,continuous,both,new,1000
+v319_early_v3_1_with_extended_short_slip001_3m,Early V3.1 Long & Extended Short – 3m – Slippage 0.01%,3,continuous,both,new,1000
+v319_early_v3_1_with_extended_short_slip0025_3m,Early V3.1 Long & Extended Short – 3m – Slippage 0.025%,3,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip0_3m,Early V3.1 Long & Early Short – 3m – Slippage 0%,3,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip001_3m,Early V3.1 Long & Early Short – 3m – Slippage 0.01%,3,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip0025_3m,Early V3.1 Long & Early Short – 3m – Slippage 0.025%,3,continuous,both,new,1000
+v319_early_v3_4_long_slip0_3m,Early V3.4 Long – 3m – Slippage 0%,3,continuous,long,new,1000
+v319_early_v3_4_long_slip001_3m,Early V3.4 Long – 3m – Slippage 0.01%,3,continuous,long,new,1000
+v319_early_v3_4_long_slip0025_3m,Early V3.4 Long – 3m – Slippage 0.025%,3,continuous,long,new,1000
+v319_early_v3_4_with_extended_short_slip0_3m,Early V3.4 Long & Extended Short – 3m – Slippage 0%,3,continuous,both,new,1000
+v319_early_v3_4_with_extended_short_slip001_3m,Early V3.4 Long & Extended Short – 3m – Slippage 0.01%,3,continuous,both,new,1000
+v319_early_v3_4_with_extended_short_slip0025_3m,Early V3.4 Long & Extended Short – 3m – Slippage 0.025%,3,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip0_3m,Early V3.4 Long & Early Short – 3m – Slippage 0%,3,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip001_3m,Early V3.4 Long & Early Short – 3m – Slippage 0.01%,3,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip0025_3m,Early V3.4 Long & Early Short – 3m – Slippage 0.025%,3,continuous,both,new,1000
+v319_ribbon_v4_1_long_slip0_5m,Ribbon V4.1 Long – 5m – Slippage 0%,5,continuous,long,new,1000
+v319_ribbon_v4_1_long_slip001_5m,Ribbon V4.1 Long – 5m – Slippage 0.01%,5,continuous,long,new,1000
+v319_ribbon_v4_1_long_slip0025_5m,Ribbon V4.1 Long – 5m – Slippage 0.025%,5,continuous,long,new,1000
+v319_ribbon_v4_1_with_extended_short_slip0_5m,Ribbon V4.1 Long & Extended Short – 5m – Slippage 0%,5,continuous,both,new,1000
+v319_ribbon_v4_1_with_extended_short_slip001_5m,Ribbon V4.1 Long & Extended Short – 5m – Slippage 0.01%,5,continuous,both,new,1000
+v319_ribbon_v4_1_with_extended_short_slip0025_5m,Ribbon V4.1 Long & Extended Short – 5m – Slippage 0.025%,5,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip0_5m,Ribbon V4.1 Long & Early Short – 5m – Slippage 0%,5,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip001_5m,Ribbon V4.1 Long & Early Short – 5m – Slippage 0.01%,5,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip0025_5m,Ribbon V4.1 Long & Early Short – 5m – Slippage 0.025%,5,continuous,both,new,1000
+v319_early_v3_0_long_slip0_5m,Early V3.0 Long – 5m – Slippage 0%,5,continuous,long,new,1000
+v319_early_v3_0_long_slip001_5m,Early V3.0 Long – 5m – Slippage 0.01%,5,continuous,long,new,1000
+v319_early_v3_0_long_slip0025_5m,Early V3.0 Long – 5m – Slippage 0.025%,5,continuous,long,new,1000
+v319_early_v3_0_with_extended_short_slip0_5m,Early V3.0 Long & Extended Short – 5m – Slippage 0%,5,continuous,both,new,1000
+v319_early_v3_0_with_extended_short_slip001_5m,Early V3.0 Long & Extended Short – 5m – Slippage 0.01%,5,continuous,both,new,1000
+v319_early_v3_0_with_extended_short_slip0025_5m,Early V3.0 Long & Extended Short – 5m – Slippage 0.025%,5,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip0_5m,Early V3.0 Long & Early Short – 5m – Slippage 0%,5,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip001_5m,Early V3.0 Long & Early Short – 5m – Slippage 0.01%,5,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip0025_5m,Early V3.0 Long & Early Short – 5m – Slippage 0.025%,5,continuous,both,new,1000
+v319_early_v3_1_long_slip0_5m,Early V3.1 Long – 5m – Slippage 0%,5,continuous,long,new,1000
+v319_early_v3_1_long_slip001_5m,Early V3.1 Long – 5m – Slippage 0.01%,5,continuous,long,new,1000
+v319_early_v3_1_long_slip0025_5m,Early V3.1 Long – 5m – Slippage 0.025%,5,continuous,long,new,1000
+v319_early_v3_1_with_extended_short_slip0_5m,Early V3.1 Long & Extended Short – 5m – Slippage 0%,5,continuous,both,new,1000
+v319_early_v3_1_with_extended_short_slip001_5m,Early V3.1 Long & Extended Short – 5m – Slippage 0.01%,5,continuous,both,new,1000
+v319_early_v3_1_with_extended_short_slip0025_5m,Early V3.1 Long & Extended Short – 5m – Slippage 0.025%,5,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip0_5m,Early V3.1 Long & Early Short – 5m – Slippage 0%,5,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip001_5m,Early V3.1 Long & Early Short – 5m – Slippage 0.01%,5,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip0025_5m,Early V3.1 Long & Early Short – 5m – Slippage 0.025%,5,continuous,both,new,1000
+v319_early_v3_4_long_slip0_5m,Early V3.4 Long – 5m – Slippage 0%,5,continuous,long,new,1000
+v319_early_v3_4_long_slip001_5m,Early V3.4 Long – 5m – Slippage 0.01%,5,continuous,long,new,1000
+v319_early_v3_4_long_slip0025_5m,Early V3.4 Long – 5m – Slippage 0.025%,5,continuous,long,new,1000
+v319_early_v3_4_with_extended_short_slip0_5m,Early V3.4 Long & Extended Short – 5m – Slippage 0%,5,continuous,both,new,1000
+v319_early_v3_4_with_extended_short_slip001_5m,Early V3.4 Long & Extended Short – 5m – Slippage 0.01%,5,continuous,both,new,1000
+v319_early_v3_4_with_extended_short_slip0025_5m,Early V3.4 Long & Extended Short – 5m – Slippage 0.025%,5,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip0_5m,Early V3.4 Long & Early Short – 5m – Slippage 0%,5,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip001_5m,Early V3.4 Long & Early Short – 5m – Slippage 0.01%,5,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip0025_5m,Early V3.4 Long & Early Short – 5m – Slippage 0.025%,5,continuous,both,new,1000
+v319_ribbon_v4_1_long_slip0_15m,Ribbon V4.1 Long – 15m – Slippage 0%,15,continuous,long,new,1000
+v319_ribbon_v4_1_long_slip001_15m,Ribbon V4.1 Long – 15m – Slippage 0.01%,15,continuous,long,new,1000
+v319_ribbon_v4_1_long_slip0025_15m,Ribbon V4.1 Long – 15m – Slippage 0.025%,15,continuous,long,new,1000
+v319_ribbon_v4_1_with_extended_short_slip0_15m,Ribbon V4.1 Long & Extended Short – 15m – Slippage 0%,15,continuous,both,new,1000
+v319_ribbon_v4_1_with_extended_short_slip001_15m,Ribbon V4.1 Long & Extended Short – 15m – Slippage 0.01%,15,continuous,both,new,1000
+v319_ribbon_v4_1_with_extended_short_slip0025_15m,Ribbon V4.1 Long & Extended Short – 15m – Slippage 0.025%,15,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip0_15m,Ribbon V4.1 Long & Early Short – 15m – Slippage 0%,15,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip001_15m,Ribbon V4.1 Long & Early Short – 15m – Slippage 0.01%,15,continuous,both,new,1000
+v319_ribbon_v4_1_with_early_short_slip0025_15m,Ribbon V4.1 Long & Early Short – 15m – Slippage 0.025%,15,continuous,both,new,1000
+v319_early_v3_0_long_slip0_15m,Early V3.0 Long – 15m – Slippage 0%,15,continuous,long,new,1000
+v319_early_v3_0_long_slip001_15m,Early V3.0 Long – 15m – Slippage 0.01%,15,continuous,long,new,1000
+v319_early_v3_0_long_slip0025_15m,Early V3.0 Long – 15m – Slippage 0.025%,15,continuous,long,new,1000
+v319_early_v3_0_with_extended_short_slip0_15m,Early V3.0 Long & Extended Short – 15m – Slippage 0%,15,continuous,both,new,1000
+v319_early_v3_0_with_extended_short_slip001_15m,Early V3.0 Long & Extended Short – 15m – Slippage 0.01%,15,continuous,both,new,1000
+v319_early_v3_0_with_extended_short_slip0025_15m,Early V3.0 Long & Extended Short – 15m – Slippage 0.025%,15,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip0_15m,Early V3.0 Long & Early Short – 15m – Slippage 0%,15,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip001_15m,Early V3.0 Long & Early Short – 15m – Slippage 0.01%,15,continuous,both,new,1000
+v319_early_v3_0_with_early_short_slip0025_15m,Early V3.0 Long & Early Short – 15m – Slippage 0.025%,15,continuous,both,new,1000
+v319_early_v3_1_long_slip0_15m,Early V3.1 Long – 15m – Slippage 0%,15,continuous,long,new,1000
+v319_early_v3_1_long_slip001_15m,Early V3.1 Long – 15m – Slippage 0.01%,15,continuous,long,new,1000
+v319_early_v3_1_long_slip0025_15m,Early V3.1 Long – 15m – Slippage 0.025%,15,continuous,long,new,1000
+v319_early_v3_1_with_extended_short_slip0_15m,Early V3.1 Long & Extended Short – 15m – Slippage 0%,15,continuous,both,new,1000
+v319_early_v3_1_with_extended_short_slip001_15m,Early V3.1 Long & Extended Short – 15m – Slippage 0.01%,15,continuous,both,new,1000
+v319_early_v3_1_with_extended_short_slip0025_15m,Early V3.1 Long & Extended Short – 15m – Slippage 0.025%,15,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip0_15m,Early V3.1 Long & Early Short – 15m – Slippage 0%,15,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip001_15m,Early V3.1 Long & Early Short – 15m – Slippage 0.01%,15,continuous,both,new,1000
+v319_early_v3_1_with_early_short_slip0025_15m,Early V3.1 Long & Early Short – 15m – Slippage 0.025%,15,continuous,both,new,1000
+v319_early_v3_4_long_slip0_15m,Early V3.4 Long – 15m – Slippage 0%,15,continuous,long,new,1000
+v319_early_v3_4_long_slip001_15m,Early V3.4 Long – 15m – Slippage 0.01%,15,continuous,long,new,1000
+v319_early_v3_4_long_slip0025_15m,Early V3.4 Long – 15m – Slippage 0.025%,15,continuous,long,new,1000
+v319_early_v3_4_with_extended_short_slip0_15m,Early V3.4 Long & Extended Short – 15m – Slippage 0%,15,continuous,both,new,1000
+v319_early_v3_4_with_extended_short_slip001_15m,Early V3.4 Long & Extended Short – 15m – Slippage 0.01%,15,continuous,both,new,1000
+v319_early_v3_4_with_extended_short_slip0025_15m,Early V3.4 Long & Extended Short – 15m – Slippage 0.025%,15,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip0_15m,Early V3.4 Long & Early Short – 15m – Slippage 0%,15,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip001_15m,Early V3.4 Long & Early Short – 15m – Slippage 0.01%,15,continuous,both,new,1000
+v319_early_v3_4_with_early_short_slip0025_15m,Early V3.4 Long & Early Short – 15m – Slippage 0.025%,15,continuous,both,new,1000
+v319_extended_short_profit_depth_1_slip0,Extended Short 1m & Profit Depth – 3m – Slippage 0%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_1_slip001,Extended Short 1m & Profit Depth – 3m – Slippage 0.01%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_1_slip0025,Extended Short 1m & Profit Depth – 3m – Slippage 0.025%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_2_slip0,Extended Short 1m & Profit Depth – 15m – Slippage 0%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_2_slip001,Extended Short 1m & Profit Depth – 15m – Slippage 0.01%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_2_slip0025,Extended Short 1m & Profit Depth – 15m – Slippage 0.025%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_3_slip0,Extended Short 1m & Profit Depth – 3m & Profit Depth – 15m – Slippage 0%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_3_slip001,Extended Short 1m & Profit Depth – 3m & Profit Depth – 15m – Slippage 0.01%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_3_slip0025,Extended Short 1m & Profit Depth – 3m & Profit Depth – 15m – Slippage 0.025%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_4_slip0,Extended Short 1m & Profit Depth – 3m – USA – Slippage 0%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_4_slip001,Extended Short 1m & Profit Depth – 3m – USA – Slippage 0.01%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_4_slip0025,Extended Short 1m & Profit Depth – 3m – USA – Slippage 0.025%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_5_slip0,Extended Short 1m & Profit Depth – 3m – USA – Short – Slippage 0%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_5_slip001,Extended Short 1m & Profit Depth – 3m – USA – Short – Slippage 0.01%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_5_slip0025,Extended Short 1m & Profit Depth – 3m – USA – Short – Slippage 0.025%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_6_slip0,Extended Short 1m & Profit Depth – 3m – Japan – Short – Slippage 0%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_6_slip001,Extended Short 1m & Profit Depth – 3m – Japan – Short – Slippage 0.01%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_6_slip0025,Extended Short 1m & Profit Depth – 3m – Japan – Short – Slippage 0.025%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_7_slip0,Extended Short 1m & Profit Depth – 15m – Long – Slippage 0%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_7_slip001,Extended Short 1m & Profit Depth – 15m – Long – Slippage 0.01%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_7_slip0025,Extended Short 1m & Profit Depth – 15m – Long – Slippage 0.025%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_8_slip0,Extended Short 1m & Profit Depth – 3m – USA & Profit Depth – 15m – USA – Slippage 0%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_8_slip001,Extended Short 1m & Profit Depth – 3m – USA & Profit Depth – 15m – USA – Slippage 0.01%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_8_slip0025,Extended Short 1m & Profit Depth – 3m – USA & Profit Depth – 15m – USA – Slippage 0.025%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_9_slip0,Extended Short 1m & Profit Depth – 3m – USA – Short & Profit Depth – 15m – Long – Slippage 0%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_9_slip001,Extended Short 1m & Profit Depth – 3m – USA – Short & Profit Depth – 15m – Long – Slippage 0.01%,1,continuous,both,new,1000
+v319_extended_short_profit_depth_9_slip0025,Extended Short 1m & Profit Depth – 3m – USA – Short & Profit Depth – 15m – Long – Slippage 0.025%,1,continuous,both,new,1000

@@ -28,11 +28,22 @@ def minute_allowed(minute):
     return w is not None and w[0]<=ms<w[1]
 def entry_allowed(ms): return minute_allowed(ms//60000)
 def session_of(mode):
+    if mode.startswith('v319_'):
+        from v319 import metadata
+        return metadata(mode)[1]
     from research import split_tf
     return 'usa' if split_tf(mode)[0].endswith(USA_SUFFIX) else 'continuous'
 def strip_session(mode): return mode.removesuffix(USA_SUFFIX)
 def group_matches(mode,group):
     if group=='all': return True
+    if group=='new':return mode.startswith('v319_')
+    if mode.startswith('v319_'):
+        from v319 import metadata
+        tf,session,direction=metadata(mode)
+        if group in ('1m','3m','5m','15m'):return group==f'{tf}m'
+        if group in ('usa','japan','continuous'):return group==session
+        if group.startswith(('usa_','japan_','continuous_')):return group==f'{session}_{direction}'
+        return group==direction
     if group=='restored':
         from research import RESTORED_MODES, split_tf
         return split_tf(mode)[0] in RESTORED_MODES
@@ -47,7 +58,7 @@ def group_matches(mode,group):
         session,group=group.split('_',1)
         if session_of(mode)!=session:return False
     return direction==group
-GROUPS=('all','restored','1m','3m','5m','15m','both','long','short','continuous','usa','continuous_both','continuous_long','continuous_short','usa_both','usa_long','usa_short')
+GROUPS=('all','new','japan','japan_both','japan_long','japan_short','restored','1m','3m','5m','15m','both','long','short','continuous','usa','continuous_both','continuous_long','continuous_short','usa_both','usa_long','usa_short')
 def session_status(ms):
     d=datetime.fromtimestamp(ms/1000,NY).date(); w=window(d)
     return dict(entry_open=entry_allowed(ms),timezone='America/New_York',calendar_supported=d.year in HOLIDAYS,entry_start_ms=w[0] if w else None,entry_end_ms=w[1] if w else None)

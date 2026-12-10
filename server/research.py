@@ -57,6 +57,36 @@ class CandleFrame:
         self.tf=tf;self.width=tf*60000;self.reset()
     def reset(self):
         self.bucket=None;self.bar=None;self.full=False;self.bars=[];self.last_minute=None;self.closed=None;self.cache={}
+    def seed(self,rows,ts):
+        """Restore only a contiguous suffix of fully closed minutes adjacent to the first live tick.
+        A first tick after the first second is treated as partial: no invented history.
+        """
+        self.reset()
+        minute=ts//60000
+        if ts%60000>1000:return False
+        suffix=[]; expected=(minute-1)*60000
+        for row in reversed(rows):
+            if row[0]>expected:continue
+            if row[0]!=expected:break
+            suffix.append(row);expected-=60000
+            if len(suffix)>=260*self.tf+self.tf:break
+        if not suffix:return False
+        grouped={}
+        for row in reversed(suffix):grouped.setdefault(row[0]//self.width,[]).append(row)
+        current=minute//self.tf
+        def ohlc(g):return [g[0][1],max(x[2] for x in g),min(x[3] for x in g),g[-1][4]]
+        for bucket,g in grouped.items():
+            if bucket==current:continue
+            if len(g)==self.tf and g[0][0]==bucket*self.width:self.bars.append(ohlc(g))
+        self.bars=self.bars[-260:]
+        if current in grouped:
+            g=grouped[current];self.bucket=current;self.bar=ohlc(g);self.full=g[0][0]==current*self.width
+            if not self.full:self.bars=[]
+            self.last_minute=minute-1
+        else:
+            # Current bucket begins with this live tick; no duplicate prior close.
+            self.bucket=current;self.bar=None;self.full=True;self.last_minute=minute-1
+        return True
     def tick(self,ts,price):
         bucket=ts//self.width;minute=ts//60000;self.closed=None;self.cache={};self.gapped=False
         if self.last_minute is not None and minute<self.last_minute:return
@@ -64,20 +94,21 @@ class CandleFrame:
         if self.bucket!=bucket:
             if self.bucket is not None and bucket==self.bucket+1 and self.full and self.last_minute==bucket*self.tf-1:
                 self.closed=(self.bucket*self.width,*self.bar)
-                self.bars=(self.bars+[self.bar])[-100:]
+                self.bars=(self.bars+[self.bar])[-260:]
             elif self.bucket is not None:self.bars=[]
             # First bucket after connection can be partial; never use it.
             self.full=self.bucket is not None and minute==bucket*self.tf
             self.bucket=bucket;self.bar=[price]*4
+        elif self.bar is None:self.bar=[price]*4
         else:
             self.bar[1]=max(self.bar[1],price);self.bar[2]=min(self.bar[2],price);self.bar[3]=price
         self.last_minute=minute
     def detector(self,extended):
         if extended not in self.cache:
-            a=np.asarray(self.bars,dtype=float)
+            a=np.asarray(self.bars[-100:],dtype=float)
             self.cache[extended]=(extended_pattern_at if extended else pattern_at)(a,len(a)-1)
         return self.cache[extended]
     def atr(self,n):
         key=('atr',n)
-        if key not in self.cache:self.cache[key]=atr14(self.bars) if n==14 else float(atr5_at(np.asarray(self.bars,dtype=float),len(self.bars)-1))
+        if key not in self.cache:self.cache[key]=atr14(self.bars[-100:]) if n==14 else float(atr5_at(np.asarray(self.bars[-100:],dtype=float),min(len(self.bars),100)-1))
         return self.cache[key]

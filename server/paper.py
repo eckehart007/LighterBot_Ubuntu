@@ -163,7 +163,7 @@ class Paper:
                     else: style=self.pattern_filter[code]
                 elif self.base_mode in PROFITABLE_MODES and not profitable_pattern_allowed(code): reason="pattern_filter"
                 if not self.allows_side(s): reason=reason or "direction_filter"
-                if self.regime_filter and self.current_regime!=self.regime_filter: reason=reason or "regime_filter"
+                if self.regime_filter and self.current_regime not in ((self.regime_filter,) if isinstance(self.regime_filter,str) else self.regime_filter): reason=reason or "regime_filter"
                 if self.experiment["trend_direction"] and self.current_regime not in (("bullish","strong_bullish") if s==1 else ("bearish","strong_bearish")): reason=reason or "trend_direction_filter"
                 if p: reason=reason or "position_open"
                 if self.pending: reason=reason or "pending_order"
@@ -203,7 +203,7 @@ class Paper:
 
     def permits_entry(self, side, code=None):
         if self.pattern_filter=="adaptive" and code is not None and code not in ADAPTIVE.get(self.current_regime,()):return False
-        if self.regime_filter and self.current_regime!=self.regime_filter:return False
+        if self.regime_filter and self.current_regime not in ((self.regime_filter,) if isinstance(self.regime_filter,str) else self.regime_filter):return False
         if self.experiment['trend_direction'] and self.current_regime not in (('bullish','strong_bullish') if side==1 else ('bearish','strong_bearish')):return False
         return True
     def levels(self, fill, q):
@@ -232,7 +232,7 @@ class Paper:
 
     def tick(self, ts, price, now, frame=None):
         allowed=self.clear_outside_session(now)
-        if self.usa_only and not entry_allowed(ts): allowed=False; self.watch=None
+        if not self.session_allows(ts): allowed=False; self.watch=None
         self.signal_event=None
         if frame is None and self.minute is not None and ts//(self.timeframe*60000)<self.minute:return None
         if frame is not None:
@@ -293,7 +293,7 @@ class Paper:
         cfg=self.cfg; slip=self.effective_slip_pct/100; fee=cfg.fee_pct/100
         if q['kind']=='entry':
             s=q['side']
-            if not self.allows_side(s) or not self.permits_entry(s,q.get('pattern_code')) or (self.usa_only and not entry_allowed(quote_ms)):
+            if not self.allows_side(s) or not self.permits_entry(s,q.get('pattern_code')) or not self.session_allows(quote_ms):
                 self.pending=None
                 self.rejected+=1
                 return {'event':'entry_skipped','rejection':dict(mode=self.mode,reason='entry_filter_changed',reasons=['entry_filter_changed'],rejected_ms=now,signal_ms=q.get('signal_ms'),pattern=q.get('pattern'),signal_id=q.get('signal_id'),side='long' if s==1 else 'short')}
@@ -398,7 +398,7 @@ class Paper:
             self.stop()
         if self.risk_halt is not None and self.position and (not self.pending or "ladder_stage" in self.pending):
             price = bid if self.position["side"] == 1 else ask
-            self.promote_exit("max_drawdown",now,price)
+            self.promote_exit(self.risk_halt.get("reason","max_drawdown"),now,price)
     def equity(self,bid=None,ask=None):
         p=self.position
         if not p: return self.balance

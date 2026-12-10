@@ -17,6 +17,9 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 from paper import Paper, TrendPaper, Settings, CLOSE_PATTERN_DEPTH, EXTENDED_MODES, ALL_BREAKOUT_DEPTH, ALL_CLOSE_DEPTH, ALL_CLOSE_MICRO_DEPTH, PROFITABLE_CLOSE_DEPTH, PROFITABLE_BREAKOUT_DEPTH, PROFITABLE_MODES, LADDER_MODES, MODES, ORIGINAL_MODES, split_direction
 from depth import DepthPaper, OrderBook, ENTRY_SLIP_PCT, MIN_FILL
+from v319 import NEW_MODES as V319_MODES, make_new, MixedPaper, FilteredDepth, label, japan_allowed
+from warmup import recover, merge, LIMIT
+from v319 import LongTrendPaper, long_flags
 from strategy import load_csv, aggregate, patterns, extended_patterns, profitable_patterns, backtest, backtest_tr, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION
 
 ROOT=Path(os.environ.get('LIGHTERBOT_DATA',Path(__file__).resolve().parents[1]/'data')).resolve(); ROOT.mkdir(parents=True,exist_ok=True)
@@ -37,21 +40,44 @@ with DB:
                 settings["max_drawdown_pct"] = 10.0
                 DB.execute("UPDATE config SET payload=? WHERE id=1", (json.dumps(settings),))
 row=DB.execute('SELECT payload FROM config WHERE id=1').fetchone(); cfg=Settings(**json.loads(row[0])) if row else Settings()
+# A frozen allowlist is mandatory when upgrading a live legacy DB. Fresh installations
+# run all new candidates; explicit legacy test mode is only available offline.
+manifest=ROOT/'active_v319.json'
+if os.environ.get('LIGHTERBOT_OFFLINE')=='1' and os.environ.get('LIGHTERBOT_LEGACY_TEST')=='1':
+    ACTIVE_MODES=MODES
+elif manifest.exists():
+    selection=json.loads(manifest.read_text());keep=selection['keep']
+    if selection.get('version')!='1.3.19' or len(keep)!=len(set(keep)) or not set(keep)<=set(MODES):raise RuntimeError('Invalid V1.3.19 manifest')
+    ACTIVE_MODES=tuple(keep)+V319_MODES
+elif DB.execute('SELECT COUNT(*) FROM state').fetchone()[0]:
+    raise RuntimeError('Missing active_v319.json; stop/close all V1.3.18 accounts and run upgrade_v319.py --apply')
+else:
+    ACTIVE_MODES=V319_MODES
+    # Persist a fresh-install selection so a later restart does not require legacy data.
+    manifest.write_text(json.dumps({'version':'1.3.19','keep':[]}))
+
 def make_engine(mode):
+    if mode in V319_MODES:return make_new(mode,cfg)
     if split_tf(mode)[0] in TREND_MODES:return TrendPaper(mode,cfg)
     return (DepthPaper if split_direction(mode)[0].endswith('_depth') else Paper)(mode,cfg)
 # Do not silently abandon retired open positions. Stop/close in V1.3.17 first.
 for old_mode,payload in DB.execute('SELECT mode,payload FROM state'):
-    if old_mode not in MODES:
+    if old_mode not in ACTIVE_MODES:
         old=json.loads(payload)
         if old.get('position') or old.get('pending'):
-            raise RuntimeError(f'Retired mode {old_mode} has an open/pending order; close it in V1.3.17 before upgrade')
-engines={m:make_engine(m) for m in MODES}
+            raise RuntimeError(f'Retired mode {old_mode} has an open/pending order; close it in the previous version before upgrade')
+engines={m:make_engine(m) for m in ACTIVE_MODES}
 frames={tf:CandleFrame(tf) for tf in TIMEFRAMES}
 for m,e in engines.items():
     row=DB.execute('SELECT payload FROM state WHERE mode=?',(m,)).fetchone()
     if row:
         e.restore_state(json.loads(row[0]))
+def uses_depth(e):return isinstance(e,DepthPaper) and (not isinstance(e,MixedPaper) or e.depth_execution())
+def set_regime(e,snapshot):
+    if isinstance(e,MixedPaper):e.set_regimes(snapshot)
+    e.current_regime=snapshot[e.regime_key]['regime'] if isinstance(e,TrendPaper) else snapshot[MULTI_TF]['regime']
+def account_state(e,bid=None,ask=None):
+    d=e.state(bid,ask);d['display_name']=label(e.mode);return d
 log=logging.getLogger('uvicorn.error')
 
 depth_market={'connected':False,'bid':None,'ask':None,'quote_ms':0,'error':'Connecting','nonce':None,'bid_levels':0,'ask_levels':0}
@@ -59,7 +85,8 @@ market={'connected':False,'symbol':'BTC','bid':None,'ask':None,'quote_ms':0,'las
 HOST='https://mainnet.zklighter.elliot.ai'; WS='wss://mainnet.zklighter.elliot.ai/stream?readonly=true'
 def nowms(): return time.time_ns()//1000000
 DB.executescript('''CREATE TABLE IF NOT EXISTS execution_events(id INTEGER PRIMARY KEY,mode TEXT NOT NULL,ts INTEGER NOT NULL,payload TEXT NOT NULL); CREATE INDEX IF NOT EXISTS execution_mode_id ON execution_events(mode,id);''')
-regimes=MarketRegime(reversed(DB.execute('SELECT * FROM candles ORDER BY ts DESC LIMIT 1600').fetchall()), slopes=tuple(float(os.environ.get(f'LIGHTERBOT_MA{n}_SLOPE_PCT',default)) for n,default in ((20,'.030'),(50,'.020'),(100,'.010'))), max_spread=float(os.environ.get('LIGHTERBOT_MA_SIDEWAYS_SPREAD_PCT','.10')))
+minute_history=deque(reversed(DB.execute('SELECT * FROM candles ORDER BY ts DESC LIMIT 3915').fetchall()),maxlen=LIMIT)
+regimes=MarketRegime(list(minute_history)[-1600:], slopes=tuple(float(os.environ.get(f'LIGHTERBOT_MA{n}_SLOPE_PCT',default)) for n,default in ((20,'.030'),(50,'.020'),(100,'.010'))), max_spread=float(os.environ.get('LIGHTERBOT_MA_SIDEWAYS_SPREAD_PCT','.10')))
 # Existing writer contract is unchanged. Add query indexes without deleting history.
 with DB:
     DB.execute('CREATE INDEX IF NOT EXISTS trades_mode_id ON trades(mode,id)')
@@ -67,15 +94,16 @@ with DB:
     DB.execute('CREATE INDEX IF NOT EXISTS rejected_ts ON rejected_trades(ts)')
 DB.close()  # startup connection only; runtime writes belong to sqlite-writer
 writer=StorageWriter(DB_PATH)
+warmup_status={"state":"waiting","backfilled":0,"error":None}
 loop_lags=deque(maxlen=1200)
 trade_compute=deque(maxlen=1200)
 depth_compute=deque(maxlen=1200)
 ticker_compute=deque(maxlen=1200)
-fill_timing={m:deque(maxlen=200) for m in MODES}
+fill_timing={m:deque(maxlen=100) for m in ACTIVE_MODES}
 storage_fault=None
 
 def state_op(e,trade=None,rejection=None,execution=None):
-    return ('state',e.mode,e.state(),trade,rejection,execution,nowms())
+    return ('state',e.mode,account_state(e),trade,rejection,execution,nowms())
 
 def submit(ops,ack=False):
     global storage_fault
@@ -97,7 +125,7 @@ def enrich_execution(e,event,now,bid,ask,qt):
     if p:
         side=side_of(p); x['side']=side
         x['action']='buy' if (side=='long')==(kind=='entry') else 'sell'
-        x['entry_ms']=p['entry_ms'];x['signal_id']=p.get('signal_id');x['entry_style']=p.get('entry_style');x['timeframe']=e.timeframe
+        x['entry_ms']=p['entry_ms'];x['signal_id']=p.get('signal_id');x['entry_style']=p.get('entry_style');x['timeframe']=p.get('timeframe',e.timeframe);x['leg']=p.get('leg')
         if kind=='entry':
             p['entry_regime']=snapshot; x['entry_regime']=snapshot
             x.setdefault('spread_pct',100*(ask-bid)/((ask+bid)/2)); x.setdefault('quote_age_ms',now-qt)
@@ -209,8 +237,8 @@ async def feed():
                         regime_snapshot=regimes.snapshot(now)
                         current_regime=regime_snapshot[MULTI_TF]['regime']
                         for e in engines.values():
-                            if isinstance(e,DepthPaper): continue
-                            e.current_regime=regime_snapshot[e.regime_key]['regime'] if isinstance(e,TrendPaper) else current_regime
+                            if uses_depth(e): continue
+                            set_regime(e,regime_snapshot)
                             due=e.pending['due'] if e.pending else None
                             started=time.perf_counter() if due is not None else None
                             prior_risk = (e.peak, e.risk_halt,e.pending)
@@ -235,18 +263,20 @@ async def feed():
                             if abs(now-ts)>10000: continue
                             market['last']=p
                             batch_started=time.perf_counter()
-                            for frame in frames.values(): frame.tick(ts,p)
+                            for frame in frames.values():
+                                if frame.bucket is None:frame.seed(minute_history,ts)
+                                frame.tick(ts,p)
                             closed=frames[1].closed;ops=[]
                             if closed:
-                                regimes.append(closed);ops.append(('candle',*closed))
+                                regimes.append(closed);minute_history.append(closed);ops.append(('candle',*closed))
                             regime_snapshot=regimes.snapshot(now)
                             current_regime=regime_snapshot[MULTI_TF]['regime']
                             for e in engines.values():
-                                e.current_regime=regime_snapshot[e.regime_key]['regime'] if isinstance(e,TrendPaper) else current_regime
-                                if frames[e.timeframe].gapped:e.gap();ops.append(state_op(e))
+                                set_regime(e,regime_snapshot)
+                                if frames[e.timeframe].gapped or isinstance(e,MixedPaper) and any(f.gapped for f in frames.values()):e.gap();ops.append(state_op(e))
                                 before=(e.position.copy() if e.position else None,e.pending)
                                 previous_watch=e.watch
-                                closed=e.tick(ts,p,now,frames[e.timeframe])
+                                closed=e.tick_all(ts,p,now,frames) if isinstance(e,MixedPaper) else e.tick(ts,p,now,frames[e.timeframe])
                                 if e.signal_event:
                                     event=dict(e.signal_event,signal_ms=now,bar_ms=closed[0] if closed else None,settings=vars(e.cfg).copy(),balance=e.balance,run_started_ms=e.run_started_ms)
                                     ops.append(state_op(e,execution=event))
@@ -285,13 +315,13 @@ async def depth_feed():
                     qt=book.ts
                     if not book.bids or not book.asks or not 0<=now-qt<=cfg.max_quote_age_ms:
                         for e in engines.values():
-                            if isinstance(e,DepthPaper): e.interrupt_excursion()
+                            if uses_depth(e): e.interrupt_excursion()
                         depth_market.update(connected=False,error='Empty or stale book',quote_ms=qt,bid=None,ask=None)
                         continue
                     bid=max(book.bids); ask=min(book.asks)
                     if bid>ask:
                         for e in engines.values():
-                            if isinstance(e,DepthPaper): e.interrupt_excursion()
+                            if uses_depth(e): e.interrupt_excursion()
                         depth_market.update(connected=False,error='Crossed book',quote_ms=qt,bid=None,ask=None)
                         continue
                     depth_market.update(connected=True,error='',bid=bid,ask=ask,quote_ms=qt,nonce=book.nonce,bid_levels=len(book.bids),ask_levels=len(book.asks))
@@ -299,10 +329,10 @@ async def depth_feed():
                     if not market['connected'] or market['market_id']!=mid: continue
                     batch_started=time.perf_counter()
                     eligible=[]
-                    current_regime=regimes.snapshot(now)[MULTI_TF]['regime']
+                    regime_snapshot=regimes.snapshot(now)
                     for e in engines.values():
-                        e.current_regime=current_regime
-                        if not isinstance(e,DepthPaper): continue
+                        if not uses_depth(e): continue
+                        set_regime(e,regime_snapshot)
                         prior_risk = (e.peak, e.risk_halt,e.pending)
                         e.clear_outside_session(now)
                         e.mark(bid,ask,now)
@@ -332,13 +362,71 @@ async def depth_feed():
             depth_market.update(connected=False,error=str(exc),bid=None,ask=None,quote_ms=0,nonce=None,bid_levels=0,ask_levels=0)
             # Drop outstanding entries; keep exits pending. Originals are unaffected.
             for e in engines.values():
-                if isinstance(e,DepthPaper):
+                if uses_depth(e):
                     e.interrupt_excursion()
                     if e.pending and e.pending['kind']=='entry':
                         q=e.pending; e.pending=None; e.rejected+=1
                         persist(e,rejection=dict(mode=e.mode,reason='depth_feed_disconnected',reasons=['depth_feed_disconnected'],rejected_ms=nowms(),signal_id=q.get('signal_id'),signal_ms=q['signal_ms'],pattern=q['pattern'],side='long' if q['side']==1 else 'short',signal_price=q['signal_price'],rejected_count=e.rejected))
                     e.watch=None
             await asyncio.sleep(5)
+
+async def warmup_worker():
+    global regimes
+    if os.environ.get('LIGHTERBOT_BACKFILL','1')!='1':
+        warmup_status['state']='disabled';return
+    while True:
+        try:
+            await asyncio.sleep(10)
+            if not market['connected'] or market['market_id'] is None:continue
+            live=frames[1];minute=live.last_minute
+            if minute is None or minute!=nowms()//60000 or not live.full or not live.bar:continue
+            if all(len(f.bars)>=255 for f in frames.values()):warmup_status['state']='ready';continue
+            warmup_status.update(state='recovering',error=None)
+            rows=await asyncio.to_thread(recover,market['market_id'],list(minute_history),minute)
+            live=frames[1];current=live.last_minute
+            if current is None or current!=nowms()//60000 or not live.full or not live.bar or not market['connected']:continue
+            merged=merge(list(minute_history),rows,current)
+            if not merged or merged[-1][0]!=(current-1)*60000:continue
+            # Build replacements off current-minute OHLC. Restore only complete contiguous history.
+            replacements={}
+            livebar=list(live.bar)
+            for tf,f in frames.items():
+                fresh=CandleFrame(tf)
+                if not fresh.seed(merged,current*60000) or len(fresh.bars)<=len(f.bars):continue
+                if fresh.bar is None:fresh.bar=livebar.copy()
+                else:
+                    fresh.bar[1]=max(fresh.bar[1],livebar[1]);fresh.bar[2]=min(fresh.bar[2],livebar[2]);fresh.bar[3]=livebar[3]
+                fresh.last_minute=current;fresh.closed=None;fresh.cache={};fresh.gapped=False
+                replacements[tf]=fresh
+            if replacements:
+                minute_history.clear();minute_history.extend(merged)
+                regimes=MarketRegime(merged[-1600:],slopes=regimes.slopes,max_spread=regimes.max_spread)
+                frames.update(replacements)
+                snap=regimes.snapshot(nowms());ops=[]
+                for e in engines.values():
+                    # No orders from backfilled bars or artificial regime transitions.
+                    set_regime(e,snap)
+                    affected=e.timeframe in replacements or (1 in replacements and isinstance(e,DepthPaper)) or (isinstance(e,MixedPaper) and any(x.tf in replacements for x in e.specs))
+                    if not affected:continue
+                    e.watch=None
+                    if e.pending and e.pending['kind']=='entry':e.pending=None
+                    if isinstance(e,MixedPaper):
+                        if 1 in replacements:e.prev_short=e.regime_short=='strong_bearish';e.wait_short=False
+                        for x in e.legs:x.watch=None
+                    elif isinstance(e,LongTrendPaper):
+                        e.long_now,e.long_exit=long_flags(e.model,frames[e.timeframe].bars)
+                        e.previous_long=e.long_now;e.previous_short=e.short_signal()
+                    elif isinstance(e,TrendPaper):e.previous_regime=e.current_regime;e.deferred=None
+                    e.bars=frames[e.timeframe].bars
+                    if e.position or e.enabled:ops.append(state_op(e))
+                if ops:submit(ops)
+                warmup_status['backfilled']+=len(rows)
+            warmup_status['state']='ready' if all(len(f.bars)>=255 for f in frames.values()) else 'partial'
+            await asyncio.sleep(50 if not replacements else 10)
+        except asyncio.CancelledError:raise
+        except StorageError:return
+        except Exception as exc:
+            warmup_status.update(state='failed',error=str(exc));log.warning('Candle warmup recovery: %s',exc);await asyncio.sleep(60)
 
 @asynccontextmanager
 async def lifespan(app):
@@ -348,7 +436,7 @@ async def lifespan(app):
              sum(e.risk_halt is not None for e in engines.values()),
              sum(e.position is not None for e in engines.values()))
     log.info('Paper startup active modes: %s', ', '.join(m for m,e in engines.items() if e.enabled) or 'none')
-    tasks=[asyncio.create_task(f()) for f in (feed,depth_feed)] if os.environ.get('LIGHTERBOT_OFFLINE')!='1' else []
+    tasks=[asyncio.create_task(f()) for f in (feed,depth_feed,warmup_worker)] if os.environ.get('LIGHTERBOT_OFFLINE')!='1' else []
     watcher=asyncio.create_task(monitor(tasks))
     try: yield
     finally:
@@ -357,7 +445,7 @@ async def lifespan(app):
         try:
             if not writer.error and not storage_fault:
                 await durable([state_op(e) for e in engines.values()])
-                log.info('Paper shutdown: saved %d accounts; enabled=%d', len(engines), sum(e.enabled for e in engines.values()))
+                log.info('Paper shutdown: saved %d accounts; enabled=%d; open=%d; pending=%d', len(engines), sum(e.enabled for e in engines.values()),sum(bool(e.position) for e in engines.values()),sum(bool(e.pending) for e in engines.values()))
         finally:
             await asyncio.to_thread(writer.close)
 app=FastAPI(title='LighterBot V1 — PAPER ONLY',lifespan=lifespan)
@@ -387,15 +475,15 @@ async def dashboard_stats(period:str='24h'):
         return result
 @app.get('/status')
 async def status():
-    return {'version':'1.3.18-trend-268','usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[e.state(*((depth_market['bid'],depth_market['ask']) if isinstance(e,DepthPaper) else (market['bid'],market['ask']))) for e in engines.values()]}
+    return {'version':'1.3.19-secure-combined','warmup':dict(warmup_status,bars={f'{tf}m':len(f.bars) for tf,f in frames.items()}),'japan_session':{'entry_open':japan_allowed(nowms()),'timezone':'Asia/Tokyo','window':'09:00–15:30 weekdays incl. lunch'},'usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[account_state(e,*((depth_market['bid'],depth_market['ask']) if uses_depth(e) else (market['bid'],market['ask']))) for e in engines.values()]}
 @app.get('/analytics')
 async def trading_analytics(start_ms:int,end_ms:int,bucket:int=60,mode:str='all',direction:str='all',group:str='all',tf:str='1m',breakdown:str='timeline',format:str='json',combine:bool=False):
     if not (0<=start_ms<end_ms<=253402300799000 and end_ms-start_ms<=31*86400000): raise HTTPException(400,'Choose a date range of up to 31 days')
     if bucket not in (15,60) or direction not in ('all','long','short') or group not in GROUPS or tf not in ('1m','3m','5m','15m','1m_ma','3m_ma','5m_ma','15m_ma') or breakdown not in ('timeline','hour_of_day','weekday_hour','regime','session') or format not in ('json','csv'): raise HTTPException(400,'Invalid analytics filter')
-    if mode!='all' and mode not in MODES:
+    if mode!='all' and mode not in ACTIVE_MODES:
         with closing(sqlite3.connect(DB_PATH)) as db:
             if not db.execute('SELECT 1 FROM state WHERE mode=?',(mode,)).fetchone():raise HTTPException(400,'Unknown mode')
-    if mode=='all' and not combine and breakdown=='timeline' and (end_ms-start_ms)//(bucket*60000)*len(MODES)*2>25000: raise HTTPException(400,'Use a shorter period, a specific strategy or hour-of-day/regime grouping')
+    if mode=='all' and not combine and breakdown=='timeline' and (end_ms-start_ms)//(bucket*60000)*len(ACTIVE_MODES)*2>25000: raise HTTPException(400,'Use a shorter period, a specific strategy or hour-of-day/regime grouping')
     if analytics_lock.locked(): raise HTTPException(409,'Analytics query already running')
     async with analytics_lock:
         def read():
@@ -409,7 +497,7 @@ analytics_lock=asyncio.Lock()
 async def pending_diagnostics():
     now=nowms()
     return {'timestamp_ms':now,'market_regime':regimes.snapshot(now),'pending_exits':[
-        dict(mode=e.mode,side=side_of(e.position),action='sell' if e.position['side']==1 else 'buy',reason=e.pending['reason'],wait_ms=now-e.pending['signal_ms'],qty=e.position['qty'],diagnostics=e.pending.get('exit_diag'),feed_connected=(depth_market if isinstance(e,DepthPaper) else market)['connected'],quote_age_ms=now-(depth_market if isinstance(e,DepthPaper) else market)['quote_ms'])
+        dict(mode=e.mode,side=side_of(e.position),action='sell' if e.position['side']==1 else 'buy',reason=e.pending['reason'],wait_ms=now-e.pending['signal_ms'],qty=e.position['qty'],diagnostics=e.pending.get('exit_diag'),feed_connected=(depth_market if uses_depth(e) else market)['connected'],quote_age_ms=now-(depth_market if uses_depth(e) else market)['quote_ms'])
         for e in engines.values() if e.position and e.pending and e.pending['kind']=='exit']}
 
 @app.get('/performance')
@@ -444,7 +532,7 @@ async def set_experiment(mode:str, c:Experiment):
     e=engines[mode]
     if e.enabled or e.position or e.pending:raise HTTPException(409,'Stop and close account first; history is retained')
     if c.atr14_mult not in (None,.5,1,1.5,2) or c.rr not in (None,2,3,4):raise HTTPException(400,'Unsupported research setting')
-    if isinstance(e,TrendPaper):raise HTTPException(400,'Pure trend modes use trend exits and fixed slippage variants; price SL/TP experiments do not apply')
+    if isinstance(e,(TrendPaper,MixedPaper,FilteredDepth)):raise HTTPException(400,'Pure trend modes use trend exits and fixed slippage variants; price SL/TP experiments do not apply')
     if e.ladder_profile and (c.rr is not None or not c.trailing):raise HTTPException(400,'RR/trailing comparison is for non-ladder modes; ladder targets/locks are unchanged')
     if writer.error or storage_fault:raise HTTPException(503,'Storage unavailable')
     e.experiment=c.model_dump();await durable([state_op(e)]);return e.experiment
@@ -499,7 +587,7 @@ async def control_group(group:str,action:str,confirm:bool=False):
             engines[e.mode]=e=make_engine(e.mode);e.run_started_ms=nowms();e.experiment=previous
         changed.append(e)
     if changed: await durable([*ops,*[state_op(e) for e in changed]])
-    return {'group':group,'action':action,'changed':[e.mode for e in changed],'risk_halted_skipped':skipped,'selected':len(selected)}
+    return {'group':group,'action':action,'changed':[e.mode for e in changed],'risk_halted_skipped':skipped,'selected':len(selected),'open_positions':[e.mode for e in selected if e.position],'pending_orders':[e.mode for e in selected if e.pending],'flat':not any(e.position or e.pending for e in selected)}
 
 def read_history(table,mode,limit,before_id):
     if table not in ('trades','rejected_trades','execution_events'): raise ValueError('Unknown history table')

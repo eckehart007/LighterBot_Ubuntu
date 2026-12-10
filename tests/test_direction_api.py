@@ -125,5 +125,5 @@ with patch.object(app,'load_dataset',return_value=(a,d,d,1.)), patch.object(app,
     assert len(result['results'])==24 and sum('aggressive' in x['mode'] for x in result['results'])==6
 '''
         with tempfile.TemporaryDirectory() as d:
-            env=dict(os.environ,LIGHTERBOT_DATA=d,LIGHTERBOT_OFFLINE='1',NUMBA_DISABLE_JIT='1',PYTHONPATH=str(Path(__file__).resolve().parents[1]/'server'))
+            env=dict(os.environ,LIGHTERBOT_DATA=d,LIGHTERBOT_OFFLINE='1',LIGHTERBOT_LEGACY_TEST='1',NUMBA_DISABLE_JIT='1',PYTHONPATH=str(Path(__file__).resolve().parents[1]/'server'))
             subprocess.run([sys.executable,'-c',code],env=env,check=True,timeout=30)

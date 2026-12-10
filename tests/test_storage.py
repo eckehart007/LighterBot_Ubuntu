@@ -86,7 +86,7 @@ with TestClient(app) as c:
     e=engines['always']; e.balance=987.5; persist(e)
 '''
         with tempfile.TemporaryDirectory() as d:
-            env=dict(os.environ,LIGHTERBOT_DATA=d,LIGHTERBOT_OFFLINE='1',PYTHONPATH=str(Path(__file__).resolve().parents[1]/'server'))
+            env=dict(os.environ,LIGHTERBOT_DATA=d,LIGHTERBOT_OFFLINE='1',LIGHTERBOT_LEGACY_TEST='1',PYTHONPATH=str(Path(__file__).resolve().parents[1]/'server'))
             subprocess.run([sys.executable,'-c',code],env=env,check=True,timeout=30)
             subprocess.run([sys.executable,'-c',"from app import engines; assert engines['always'].balance==987.5; assert len(engines)==268; assert engines['always'].enabled; assert not engines['profit'].enabled"],env=env,check=True,timeout=30)
 

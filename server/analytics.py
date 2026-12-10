@@ -135,6 +135,8 @@ def analytics(dbpath, start, end, bucket, mode, direction, group, tf, breakdown=
         if breakdown=='regime': return regime
         if breakdown=='session':
             if entry_allowed(ts):return 'USA'
+            from v319 import japan_allowed
+            if japan_allowed(ts):return 'Japan'
             if 0<=d.hour<5:return 'Night (Tallinn 00-05)'
             eu=datetime.fromtimestamp(ts/1000,ZoneInfo('Europe/London'))
             if eu.weekday()<5 and 8<=eu.hour<16:return 'Europe (London 08-16)'
@@ -164,6 +166,11 @@ def analytics(dbpath, start, end, bucket, mode, direction, group, tf, breakdown=
                 r=get(en,m,s,rg);r['entries']+=1;sample(r,'entry_delay',p.get('entry_delay_ms'))
             if ex is not None and start<=ex<end:
                 r=get(en if breakdown=='session' and en is not None else ex,m,s,rg);v=p['pnl'];r['completed']+=1;r['wins']+=v>0;r['pnl']+=v;r['gross_profit']+=max(0,v);r['gross_loss']+=max(0,-v);sample(r,'exit_delay',p.get('exit_delay_ms'))
+                notional=(p.get('initial_qty') or p.get('qty') or 0)*(p.get('entry') or 0)
+                if notional>0 and math.isfinite(notional):
+                    ret=100*v/notional;n=r.get('ret_n',0)+1;mean=r.get('ret_mean',0.);delta=ret-mean;mean+=delta/n;r.update(ret_n=n,ret_mean=mean,ret_m2=r.get('ret_m2',0.)+delta*(ret-mean))
+                if en is not None and ex>=en:
+                    r['hold_n']=r.get('hold_n',0)+1;r['hold_sum']=r.get('hold_sum',0.)+(ex-en)/60000
                 for stage in ('entry','exit'):
                     values=(p.get(stage+'_regime') or {}).get(tf if tf.endswith('_ma') else MULTI_TF,{})
                     for field in MULTI_FIELDS: sample(r,stage+'_'+field,values.get(field))
@@ -203,12 +210,15 @@ def analytics(dbpath, start, end, bucket, mode, direction, group, tf, breakdown=
     rows=[]
     for r in accum.values():
         r['win_pct']=100*r['wins']/r['completed'] if r['completed'] else None
+        r['trade_volatility_pct']=math.sqrt(max(0.,r.get('ret_m2',0.)/r['ret_n'])) if r.get('ret_n',0)>=2 else None
+        r['avg_hold_min']=r.get('hold_sum',0.)/r['hold_n'] if r.get('hold_n',0) else None
+        for k in ('ret_n','ret_mean','ret_m2','hold_n','hold_sum'):r.pop(k,None)
         r['profit_factor']=r['gross_profit']/r['gross_loss'] if r['gross_loss'] else None
         denom=r['entry_fills']+r['rejected'];r['entry_attempts']=denom;r['entry_reject_pct']=100*r['rejected']/denom if denom else None
         for name in ('entry_delay','exit_delay','exit_spread','exit_slippage','exit_quote_age','stop_overshoot','entry_spread','entry_slippage','entry_quote_age','exit_available_qty','exit_requested_qty','exit_fill_delay')+MULTI_MEANS:
             total=r.pop(name+'_sum'); r[name+'_mean']=total/r[name+'_n'] if r[name+'_n'] else None
         rows.append(r)
-    return dict(rows=sorted(rows,key=lambda r:(r['bucket'],r['mode'],r['side'])),failure_reasons=dict(reasons),legacy_completed_without_exit_diagnostics=old,timezone='Europe/Tallinn',breakdown=breakdown,notes='Combined modes are correlated independent simulations, not a portfolio. Completed P&L selected by exit time and grouped by entry regime; session breakdown uses entry time for completed trades and event time for individual executions. Session priority: NYSE USA window, Tallinn 00:00–05:00, London weekdays 08:00–16:00, other. Entry counts from completed trades only; entry_fills and entry_attempts (fills + rejected, excluding cancelled signals) from audit. Exit attempts per completed position, counted in final exit bucket; partial exit fills are execution events. Audit survives Reset; legacy exit sides may be unknown. Missing values are not zero. MA20/50/100 averages use completed positions, grouped by the selected entry regime and exit-time bucket; raw entry/exit values are in trade JSON. 1m_ma, 3m_ma, 5m_ma and 15m_ma are seven-state classifiers; older trades without a selected model stay unknown.')
+    return dict(rows=sorted(rows,key=lambda r:(r['bucket'],r['mode'],r['side'])),failure_reasons=dict(reasons),legacy_completed_without_exit_diagnostics=old,timezone='Europe/Tallinn',breakdown=breakdown,notes='Combined modes are correlated independent simulations, not a portfolio. Completed P&L selected by exit time and grouped by entry regime; session breakdown uses entry time for completed trades and event time for individual executions. Session priority: NYSE USA window, Japan weekdays 09:00–15:30 JST including lunch, Tallinn 00:00–05:00, London weekdays 08:00–16:00, other. Entry counts from completed trades only; entry_fills and entry_attempts (fills + rejected, excluding cancelled signals) from audit. Exit attempts per completed position, counted in final exit bucket; partial exit fills are execution events. Audit survives Reset; legacy exit sides may be unknown. Missing values are not zero. MA20/50/100 averages use completed positions, grouped by the selected entry regime and exit-time bucket; raw entry/exit values are in trade JSON. 1m_ma, 3m_ma, 5m_ma and 15m_ma are seven-state classifiers; older trades without a selected model stay unknown.')
 
 def to_csv(rows):
     if not rows:return 'bucket,mode,side\n'
