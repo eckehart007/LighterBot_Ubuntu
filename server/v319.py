@@ -171,7 +171,7 @@ class LongTrendPaper(TrendPaper):
     def state(self,bid=None,ask=None):return dict(super().state(bid,ask),display_name=label(self.mode),long_model=self.model,short_model=self.short)
 
 # Only account fields are transferred. Child engines are signal/execution adapters, not accounts.
-_FIELDS=('balance','peak','dd','position','pending','enabled','risk_halt','trades','wins','gp','gl','rejected','run_started_ms','last')
+_FIELDS=('balance','peak','dd','position','pending','enabled','risk_halt','trades','wins','gp','gl','rejected','run_started_ms','last','equity_stats','stats_dirty')
 class MixedPaper(DepthPaper):
     def __init__(self,mode,cfg,preempt=True):
         super().__init__(mode,cfg);specs,slip=MIXED[mode];self.specs=specs;self.variant_slip_pct=slip;self.cfg=replace(cfg,extra_slip_pct=cfg.extra_slip_pct+slip)

@@ -19,6 +19,8 @@ from paper import Paper, TrendPaper, Settings, CLOSE_PATTERN_DEPTH, EXTENDED_MOD
 from depth import DepthPaper, OrderBook, ENTRY_SLIP_PCT, MIN_FILL
 from v319 import NEW_MODES as V319_MODES, make_new, MixedPaper, FilteredDepth, label, japan_allowed
 from warmup import recover, merge, LIMIT
+from v320 import ACTIVE_NEW, SPECS, REMOVED, make as make320, label
+from active_registry import load_active
 from v319 import LongTrendPaper, long_flags
 from strategy import load_csv, aggregate, patterns, extended_patterns, profitable_patterns, backtest, backtest_tr, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION
 
@@ -42,21 +44,13 @@ with DB:
 row=DB.execute('SELECT payload FROM config WHERE id=1').fetchone(); cfg=Settings(**json.loads(row[0])) if row else Settings()
 # A frozen allowlist is mandatory when upgrading a live legacy DB. Fresh installations
 # run all new candidates; explicit legacy test mode is only available offline.
-manifest=ROOT/'active_v319.json'
 if os.environ.get('LIGHTERBOT_OFFLINE')=='1' and os.environ.get('LIGHTERBOT_LEGACY_TEST')=='1':
     ACTIVE_MODES=MODES
-elif manifest.exists():
-    selection=json.loads(manifest.read_text());keep=selection['keep']
-    if selection.get('version')!='1.3.19' or len(keep)!=len(set(keep)) or not set(keep)<=set(MODES):raise RuntimeError('Invalid V1.3.19 manifest')
-    ACTIVE_MODES=tuple(keep)+V319_MODES
-elif DB.execute('SELECT COUNT(*) FROM state').fetchone()[0]:
-    raise RuntimeError('Missing active_v319.json; stop/close all V1.3.18 accounts and run upgrade_v319.py --apply')
 else:
-    ACTIVE_MODES=V319_MODES
-    # Persist a fresh-install selection so a later restart does not require legacy data.
-    manifest.write_text(json.dumps({'version':'1.3.19','keep':[]}))
+    ACTIVE_MODES=load_active(ROOT,DB,MODES,ACTIVE_NEW,REMOVED,V319_MODES)
 
 def make_engine(mode):
+    if mode in SPECS:return make320(mode,cfg)
     if mode in V319_MODES:return make_new(mode,cfg)
     if split_tf(mode)[0] in TREND_MODES:return TrendPaper(mode,cfg)
     return (DepthPaper if split_direction(mode)[0].endswith('_depth') else Paper)(mode,cfg)
@@ -151,10 +145,17 @@ async def monitor(tasks):
     global storage_fault
     loop=asyncio.get_running_loop()
     next_log=loop.time()+60
+    next_stats=loop.time()+10
     while True:
         start=loop.time()
         await asyncio.sleep(.05)
         loop_lags.append(max(0.,(loop.time()-start-.05)*1000))
+        if loop.time()>=next_stats and not writer.error and not storage_fault:
+            dirty=[e for e in engines.values() if e.stats_dirty]
+            if dirty:
+                submit([state_op(e) for e in dirty])
+                for e in dirty:e.stats_dirty=False
+            next_stats=loop.time()+10
         if loop.time()>=next_log:
             log.info('Research memory: %s; writer: %s',memory_status(),writer.stats());next_log=loop.time()+60
         if writer.error or storage_fault:
@@ -241,7 +242,7 @@ async def feed():
                             set_regime(e,regime_snapshot)
                             due=e.pending['due'] if e.pending else None
                             started=time.perf_counter() if due is not None else None
-                            prior_risk = (e.peak, e.risk_halt,e.pending)
+                            prior_risk = (e.risk_halt,e.pending,e.enabled)
                             previous_pending=e.pending
                             event=e.quote(now,bid,ask,bs,az,qt)
                             if event and event.get('rejection') and previous_pending:event['rejection'].setdefault('signal_id',previous_pending.get('signal_id'))
@@ -250,7 +251,7 @@ async def feed():
                                 execution=enrich_execution(e,event,now,bid,ask,qt)
                                 if execution is not None: execution.update(position=e.position,trade=event.get('trade'))
                                 persist(e,event.get('trade'),event.get('rejection'),execution)
-                            elif prior_risk != (e.peak, e.risk_halt,e.pending):
+                            elif prior_risk != (e.risk_halt,e.pending,e.enabled):
                                 persist(e)
                             else: checkpoint_failed_exit(e,now)
                         ticker_compute.append((time.perf_counter()-batch_started)*1000)
@@ -333,10 +334,10 @@ async def depth_feed():
                     for e in engines.values():
                         if not uses_depth(e): continue
                         set_regime(e,regime_snapshot)
-                        prior_risk = (e.peak, e.risk_halt,e.pending)
+                        prior_risk = (e.risk_halt,e.pending,e.enabled)
                         e.clear_outside_session(now)
                         e.mark(bid,ask,now)
-                        if prior_risk != (e.peak, e.risk_halt,e.pending):
+                        if prior_risk != (e.risk_halt,e.pending,e.enabled):
                             persist(e)
                         if e.pending and e.pending['kind']=='entry' and now>e.pending['due']+cfg.max_quote_age_ms:
                             q=e.pending; e.pending=None; e.rejected+=1
@@ -475,7 +476,7 @@ async def dashboard_stats(period:str='24h'):
         return result
 @app.get('/status')
 async def status():
-    return {'version':'1.3.19-secure-combined','warmup':dict(warmup_status,bars={f'{tf}m':len(f.bars) for tf,f in frames.items()}),'japan_session':{'entry_open':japan_allowed(nowms()),'timezone':'Asia/Tokyo','window':'09:00–15:30 weekdays incl. lunch'},'usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[account_state(e,*((depth_market['bid'],depth_market['ask']) if uses_depth(e) else (market['bid'],market['ask']))) for e in engines.values()]}
+    return {'version':'1.3.20-profit-reserve','warmup':dict(warmup_status,bars={f'{tf}m':len(f.bars) for tf,f in frames.items()}),'japan_session':{'entry_open':japan_allowed(nowms()),'timezone':'Asia/Tokyo','window':'09:00–15:30 weekdays incl. lunch'},'usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[account_state(e,*((depth_market['bid'],depth_market['ask']) if uses_depth(e) else (market['bid'],market['ask']))) for e in engines.values()]}
 @app.get('/analytics')
 async def trading_analytics(start_ms:int,end_ms:int,bucket:int=60,mode:str='all',direction:str='all',group:str='all',tf:str='1m',breakdown:str='timeline',format:str='json',combine:bool=False):
     if not (0<=start_ms<end_ms<=253402300799000 and end_ms-start_ms<=31*86400000): raise HTTPException(400,'Choose a date range of up to 31 days')

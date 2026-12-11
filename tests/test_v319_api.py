@@ -19,15 +19,15 @@ import app
 from v319 import PATTERNS,MIXED,LONG_MODELS,NEW_MODES,MixedPaper
 from session import group_matches
 async def test():
-    s=await app.status();assert s['version']=='1.3.19-secure-combined' and s['paper_only']
-    assert len(s['accounts'])==264 and len({a['display_name'] for a in s['accounts']})==264
+    s=await app.status();assert s['version']=='1.3.20-profit-reserve' and s['paper_only']
+    assert len(s['accounts'])==211 and len({a['display_name'] for a in s['accounts']})==211
     assert all(not a['enabled'] for a in s['accounts'])
     r=await app.control_group('japan','start');assert r['selected']==16 and len(r['changed'])==16
     assert all(e.enabled==group_matches(e.mode,'japan') for e in app.engines.values())
-    r=await app.control_group('all','close');assert r['flat'] and len(r['changed'])==264
-    r=await app.control_group('new','start');assert r['selected']==264
+    r=await app.control_group('all','close');assert r['flat'] and len(r['changed'])==211
+    r=await app.control_group('new','start');assert r['selected']==211
     r=await app.control_group('new','stop');assert r['flat'] and all(not e.enabled for e in app.engines.values())
-    r=await app.control_group('new','reset',confirm=True);assert r['selected']==264 and r['flat']
+    r=await app.control_group('new','reset',confirm=True);assert r['selected']==211 and r['flat']
     assert not any(x[0]=='reset' for x in app.writer.ops)
     assert all(not e.enabled for e in app.engines.values())
 asyncio.run(test())

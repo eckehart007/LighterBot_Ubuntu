@@ -92,7 +92,7 @@ class DepthPaper(Paper):
                 return {'event':'entry_skipped','rejection':dict(mode=self.mode,reason='entry_filter_changed',reasons=['entry_filter_changed'],rejected_ms=now,signal_ms=q.get('signal_ms'),pattern=q.get('pattern'),signal_id=q.get('signal_id'),side='long' if s==1 else 'short')}
             levels = asks if s == 1 else bids; best = levels[0][0]
             entry_limit=q.get('max_entry_adverse_price',q.get('stop_distance')) if self.tr_scalping else None
-            wanted, qty, value, available, fills = entry_sweep(levels,s,self.balance,q['stop'],cfg,q.get('stop_distance') if self.tr_scalping or self.experiment['atr14_mult'] is not None else None,q['signal_price'] if self.tr_scalping else None,entry_limit)
+            wanted, qty, value, available, fills = entry_sweep(levels,s,self.entry_capital(),q['stop'],cfg,q.get('stop_distance') if self.tr_scalping or self.experiment['atr14_mult'] is not None else None,q['signal_price'] if self.tr_scalping else None,entry_limit)
             self.pending = None
             reason = None
             if not self.enabled: reason = 'strategy_disabled'

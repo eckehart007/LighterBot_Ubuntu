@@ -52,6 +52,8 @@ class Paper:
         self.run_started_ms=None
         self.risk_halt = None
         self.micro_cost_samples = []
+        self.equity_stats = None
+        self.stats_dirty = False
     @property
     def ladder_profile(self):
         return 1 if self.parent_mode.endswith('_defensive_depth') else 2 if self.parent_mode.endswith('_balanced_depth') else 3 if self.parent_mode.endswith('_aggressive_depth') else 0
@@ -118,6 +120,8 @@ class Paper:
         self.balance=d['balance']; self.position=d['position']; self.trades=d['trades']; self.wins=d['wins']
         self.gp=d['gp']; self.gl=d['gl']; self.dd=d['drawdown_pct']/100; self.peak=d['peak']; self.rejected=d['rejected']
         self.risk_halt=d.get('risk_halt')
+        self.equity_stats=d.get('equity_stats')
+        self.stats_dirty=False
         self.experiment.update(d.get('experiment',{}));self.run_started_ms=d.get('run_started_ms')
         # Old/missing flags fail closed; a drawdown halt always overrides a saved start.
         self.enabled=d.get('enabled') is True and self.risk_halt is None
@@ -386,8 +390,29 @@ class Paper:
         pnl=(p.get('exit_gross',0.)-p.get('exit_fees',0.)-p['entry_fee']
              +s*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100)
         self.observe_pnl(pnl,now)
+    @property
+    def initial_equity(self): return self.cfg.capital
+    def entry_capital(self): return self.balance
+    def observe_equity_stats(self,eq,now,previous_peak=None):
+        if now is None or self.run_started_ms is None: return
+        x=self.equity_stats
+        if x is None:
+            x=self.equity_stats=dict(observed_from_ms=now,baseline=self.initial_equity,min_equity=eq,max_equity=eq,before={str(t):dict(min_equity=eq,hit_ms=None) for t in (.25,.5,1.,2.)})
+            # If the legacy account already reached a threshold, its historic minimum is unknown.
+            for k,r in x['before'].items():
+                r['prior_hit']=previous_peak is not None and previous_peak>=x['baseline']*(1+float(k)/100)
+                if r['prior_hit']:r['min_equity']=None
+            self.stats_dirty=True
+        if eq<x['min_equity'] or eq>x['max_equity']:
+            x['min_equity']=min(eq,x['min_equity']);x['max_equity']=max(eq,x['max_equity']);self.stats_dirty=True
+        for k,r in x['before'].items():
+            if r['hit_ms'] is None and not r.get('prior_hit'):
+                if eq<r['min_equity']:r['min_equity']=eq;self.stats_dirty=True
+                if eq>=x['baseline']*(1+float(k)/100):r['hit_ms']=now;self.stats_dirty=True
     def mark(self,bid,ask,now=None):
-        eq=self.equity(bid,ask); self.peak=max(self.peak,eq); self.dd=max(self.dd,1-eq/self.peak)
+        eq=self.equity(bid,ask); old=(self.peak,self.dd); self.peak=max(self.peak,eq); self.dd=max(self.dd,1-eq/self.peak)
+        self.stats_dirty |= old!=(self.peak,self.dd)
+        self.observe_equity_stats(eq,now,old[0])
         if now is None:
             return
         self.observe_excursion(bid,ask,now)
@@ -405,7 +430,7 @@ class Paper:
         price=(bid if p['side']==1 else ask) or self.last or p['entry']; price*=1-p['side']*self.effective_slip_pct/100
         return self.balance+p['side']*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100
     def state(self,bid=None,ask=None):
-        return {'mode':self.mode,'session':session_of(self.mode),'original_mode':self.original_mode,'timeframe':self.timeframe,'run_started_ms':self.run_started_ms,'experiment':dict(self.experiment),'regime_filter':self.regime_filter,'direction':{0:'both',1:'long',-1:'short'}[self.allowed_side],'risk_halt':self.risk_halt,'max_drawdown_pct':self.cfg.max_drawdown_pct,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars), **({'micro_cost_samples':self.micro_cost_samples.copy(),'micro_mean_cost_pct':self.micro_mean_cost_pct,'micro_sl_multiplier':self.micro_sl_mult} if self.adaptive_micro else {})}
+        return {'initial_equity':self.initial_equity,'min_pct':100*(self.equity_stats['min_equity']/self.initial_equity-1) if self.equity_stats else None,'peak_pct':100*(self.peak/self.initial_equity-1),'equity_stats':self.equity_stats,'mode':self.mode,'session':session_of(self.mode),'original_mode':self.original_mode,'timeframe':self.timeframe,'run_started_ms':self.run_started_ms,'experiment':dict(self.experiment),'regime_filter':self.regime_filter,'direction':{0:'both',1:'long',-1:'short'}[self.allowed_side],'risk_halt':self.risk_halt,'max_drawdown_pct':self.cfg.max_drawdown_pct,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars), **({'micro_cost_samples':self.micro_cost_samples.copy(),'micro_mean_cost_pct':self.micro_mean_cost_pct,'micro_sl_multiplier':self.micro_sl_mult} if self.adaptive_micro else {})}
 
 
 class TrendPaper(Paper):
