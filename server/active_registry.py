@@ -2,12 +2,16 @@
 import json,os
 from pathlib import Path
 
-def load_active(root,db,legacy,new,removed,previous_new):
+def load_active(root,db,legacy,new,removed,previous_new,append=()):
     root=Path(root);target=root/'active_strategies.json';old=root/'active_v319.json'
     allowed=set(legacy)|set(new)
     if target.exists():
         data=json.loads(target.read_text());active=data['active_modes']
         if data.get('schema')!=1 or len(active)!=len(set(active)) or not set(active)<=allowed:raise RuntimeError('Invalid active_strategies.json')
+        additions=[m for m in append if m not in active]
+        if additions:
+            active=list(active)+additions
+            temp=target.with_suffix('.tmp');temp.write_text(json.dumps({'schema':1,'active_modes':active},indent=2));os.replace(temp,target)
         return tuple(active)
     if old.exists():
         d=json.loads(old.read_text());keep=d['keep']

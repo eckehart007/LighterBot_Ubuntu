@@ -1,0 +1,290 @@
+"""V1.3.21 paper-only session switching and closed-candle MACD.
+One account owns the position; adapters never independently trade.
+"""
+from dataclasses import dataclass, replace
+from depth import DepthPaper
+from paper import Paper
+from v319 import FilteredDepth, PatternSpec, _FIELDS
+from session import entry_allowed, NY, HOLIDAYS
+from datetime import datetime
+from capital_plan import CapitalPlan, MODES as CAPITAL_MODES
+from hourly_regime import hourly
+
+ALL=(1,-1,2,-2,3,-3)
+NO_STAR=(1,2,-2,3,-3)
+SELECTED=(3,-3,-1,1,-5,6)
+PREFIX='Profit Depth + MACD Confirmation'
+OUT_NAME=PREFIX+' – Excluding USA – No Shooting Star – 3m'
+@dataclass(frozen=True)
+class Leg:
+    source:str='profit_depth'
+    tf:int=3
+    session:str='outside'
+    side:int=0
+    patterns:tuple=()
+    macd:str='confirmation'
+    signal:str='pattern'
+
+@dataclass(frozen=True)
+class Candidate:
+    name:str
+    legs:tuple
+    rank:int=0
+
+SPECS={}
+def add(key,name,legs,rank=0):
+    SPECS['v321_'+key]=Candidate(name,tuple(legs),rank)
+out=Leg(patterns=NO_STAR)
+add('main01_excluding_usa_3m',PREFIX+' – Excluding USA – 3m',[Leg(patterns=ALL)],1)
+add('main02_usa_shooting_star_only_3m',PREFIX+' – USA Shooting Star Only – 3m',[Leg(patterns=ALL),Leg(session='usa',patterns=(-1,),side=-1)],2)
+add('main03_excluding_usa_no_shooting_star_3m',OUT_NAME,[out],3)
+for i,key,name,source,side,patterns in [
+ (4,'selected','Selected Candlestick Patterns Close – 1m – USA','all_patterns_close_depth',0,SELECTED),
+ (5,'hybrid','Pattern Close Hybrid Depth – 1m – USA','pattern_close_hybrid_depth',0,()),
+ (6,'all_close_long','All Patterns Close Depth – USA Long – 1m','all_patterns_close_depth',1,()),
+ (7,'aggressive_long','All Patterns Close Aggressive Depth – USA Long – 1m','all_patterns_close_aggressive_depth',1,()),
+ (8,'profit_long','Profit Depth – USA Long – 1m','profit_depth',1,())]:
+    add(f'main{i:02d}_{key}_1m',OUT_NAME+' & '+name,[out,Leg(source,1,'usa',side,patterns,'none')],i)
+add('main09_macd_long_5m',OUT_NAME+' & '+PREFIX+' – USA Long – 5m',[out,Leg(tf=5,session='usa',side=1)],9)
+# Stable new IDs; original nine MAIN and research IDs are unchanged.
+FILTERS={}
+for rank,a,c,e in [(10,1.,None,None),(11,1.,60,None),(12,1.,None,.20),(13,1.,None,.30),(14,1.,60,.20),(15,1.,60,.30),(16,.90,60,.20)]:
+    key=f'main{rank:02d}_hourly_regime_3m'
+    suffix=f' – ATR14 1h ≥ {a:.2f}%' + (f' / CHOP14 ≤ {c}' if c is not None else '') + (f' / ER14 ≥ {e:.2f}' if e is not None else '')
+    add(key,OUT_NAME+suffix,[out],rank)
+    FILTERS['v321_'+key]=(a,c,e)
+for tf,kind in [(3,'confirmation'),(3,'zero'),(3,'exit'),(3,'combined'),(5,'exit')]:
+    title={'confirmation':'Confirmation','zero':'Zero Filter','exit':'Exit','combined':'Combined'}[kind]
+    add(f'profit_depth_macd_{kind}_{tf}m',f'Profit Depth + MACD {title} – {tf}m',[Leg(tf=tf,session='continuous',macd=kind)])
+# Separate research accounts; the EMA protective stop is explicit and not a MAIN change.
+add('ema9_20_macd_exit_15m','EMA9/20 + MACD Exit – 15m',[Leg(tf=15,session='continuous',side=-1,macd='exit',signal='ema_cross')])
+add('ema9_20_pullback_macd_5m','EMA9/20 Pullback + MACD – 5m',[Leg(tf=5,session='continuous',side=-1,macd='exit',signal='ema_pullback')])
+MAIN_MODES=tuple(m for m,s in SPECS.items() if s.rank)
+NEW_MODES=tuple(SPECS)
+
+def metadata(mode):
+    s=SPECS[mode];return s.legs[0].tf,('continuous' if len(s.legs)>1 or s.legs[0].session=='continuous' else 'excluding_usa'),({-1:'short',0:'both',1:'long'}[s.legs[0].side] if len(s.legs)==1 else 'both')
+
+def label(mode):return SPECS[mode].name
+
+def macd_hist_pair(bars):
+    """Standard EMA 12/26/9, seeded by SMA, >=35 fully closed bars."""
+    if len(bars)<35:return None
+    c=[float(b[3]) for b in bars]
+    def ema(values,n):
+        a=sum(values[:n])/n;out=[a];k=2/(n+1)
+        for v in values[n:]:a+=k*(v-a);out.append(a)
+        return out
+    fast=ema(c,12)[14:];slow=ema(c,26)
+    line=[a-b for a,b in zip(fast,slow)];sig=ema(line,9)
+    hist=[a-b for a,b in zip(line[8:],sig)]
+    return hist[-2],hist[-1]
+
+def allowed(session,now):
+    return session=='continuous' or (datetime.fromtimestamp(now/1000,NY).year in HOLIDAYS and (entry_allowed(now) if session=='usa' else not entry_allowed(now)))
+
+class SessionLeg(FilteredDepth):
+    def __init__(self,mode,cfg,leg):
+        self.leg_spec=leg
+        super().__init__(mode,cfg,PatternSpec(leg.source,leg.tf,side=leg.side,patterns=leg.patterns))
+        if leg.patterns and leg.source=='profit_depth':self.pattern_filter={x:'breakout' for x in leg.patterns}
+        self.hist=None;self._hist_bars=None
+    @property
+    def initial_equity(self):return getattr(self,'_account_initial',self.cfg.capital)
+    def entry_capital(self):return min(self.balance,getattr(self,'_allocated',self.balance))
+    def session_allows(self,now):return allowed(self.leg_spec.session,now)
+    def refresh(self,frame):
+        if self.leg_spec.macd!='none' and self._hist_bars is not frame.bars:
+            self._hist_bars=frame.bars
+            key=('v321_macd',)
+            if key not in frame.cache:frame.cache[key]=macd_hist_pair(frame.bars)
+            self.hist=frame.cache[key]
+    def permits_entry(self,side,code=None):
+        if not super().permits_entry(side,code):return False
+        kind=self.leg_spec.macd
+        if kind in ('confirmation','zero','combined'):
+            if self.hist is None:return False
+            prev,h=self.hist
+            return side*(h if kind=='zero' else h-prev)>0
+        return True
+    def close_bar(self,bar,allow_entry=True,frame=None):
+        super().close_bar(bar,allow_entry,frame)
+        if self.watch and not self.permits_entry(self.watch['side'],self.watch.get('pattern_code')):
+            self.watch=None
+            if self.signal_event:
+                self.signal_event['reason']='macd_warmup' if self.hist is None else 'macd_filter'
+                self.signal_event.pop('candidate',None)
+    def tick(self,ts,price,now,frame=None):
+        if frame is not None:self.refresh(frame)
+        if frame is not None and frame.closed and self.position and self.hist is not None and self.leg_spec.macd in ('exit','combined'):
+            prev,h=self.hist
+            if self.position['side']*(h-prev)<0:self.promote_exit('macd_exit',now,price)
+        return super().tick(ts,price,now,frame)
+
+def ema_pair(bars,n):
+    if len(bars)<n+1:return None
+    c=[b[3] for b in bars];a=sum(c[:n])/n;k=2/(n+1);prev=a
+    for v in c[n:]:prev=a;a+=k*(v-a)
+    return prev,a
+
+class EMALeg(SessionLeg):
+    """Short-only closed-candle EMA research. Signal-candle high + buffer SL;
+    no fixed TP, MACD reversal exit. Pullback = high touches EMA20, close below it.
+    These precise stop/pullback definitions are explicit research assumptions.
+    """
+    def permits_entry(self,side,code=None):
+        return side==-1 and self.hist is not None and (self.leg_spec.signal=='ema_cross' or self.hist[1]<self.hist[0])
+    def levels(self,fill,q):return q['stop'],fill # depth validates a positive placeholder, removed immediately after fill
+    def quote_depth(self,*args,**kwargs):
+        result=super().quote_depth(*args,**kwargs)
+        if result and result.get('event')=='entry':self.position['target']=None
+        return result
+    def tick(self,ts,price,now,frame=None):
+        self.signal_event=None;self.last=price
+        if frame is None:return None
+        self.refresh(frame);self.bars=frame.bars;self.minute=frame.bucket;self.bar=frame.bar
+        if self.position:
+            if price>=self.position['stop']:self.promote_exit('stop',now,price)
+            elif frame.closed and self.hist is not None and self.hist[1]>self.hist[0]:self.promote_exit('macd_exit',now,price)
+            return frame.closed
+        if not (frame.closed and self.enabled and not self.pending and not self.risk_halt and self.hist is not None):return frame.closed
+        a=ema_pair(self.bars,9);b=ema_pair(self.bars,20)
+        if a is None or b is None:return frame.closed
+        bar=self.bars[-1]
+        if self.leg_spec.signal=='ema_cross':signal=a[0]>=b[0] and a[1]<b[1]
+        else:signal=a[1]<b[1] and bar[1]>=b[1] and bar[3]<b[1] and self.hist[1]<self.hist[0]
+        if signal:
+            name='EMA9/20 cross' if self.leg_spec.signal=='ema_cross' else 'EMA20 pullback'
+            sid=f'{self.mode}:{frame.closed[0]}'
+            self.pending=dict(kind='entry',side=-1,stop=bar[1]*(1+self.cfg.buffer_pct/100),pattern=name,signal_id=sid,signal_price=bar[3],signal_ms=now,due=now+self.cfg.latency_ms,entry_style='close')
+            self.signal_event=dict(event='signal',reason='candidate',pattern=name,side='short',entry_style='close',timeframe=self.timeframe,signal_id=sid,candidate=dict(self.pending))
+        return frame.closed
+
+class SessionPaper(DepthPaper):
+    def __init__(self,mode,cfg):
+        # The original Profit Depth RR and account-level bot stop are fixed for these candidates.
+        super().__init__('profit_depth_3m',replace(cfg,rr=7.,max_drawdown_pct=10.))
+        self.mode=mode;self.spec=SPECS[mode];self.specs=self.spec.legs
+        self.timeframe=self.specs[0].tf
+        if len(self.specs)==1:self.allowed_side=self.specs[0].side
+        self.legs=[(EMALeg if x.signal!='pattern' else SessionLeg)(mode,self.cfg,x) for x in self.specs]
+        self.watch_leg=None
+        self.capital_plan=CapitalPlan.fresh('weekly',cfg.capital) if mode in FILTERS else None
+        if self.capital_plan:self.balance=self.peak=self.capital_plan.initial_total
+        self.session_stats={k:dict(trades=0,wins=0,pnl=0.,gp=0.,gl=0.) for k in ('usa','outside')}
+    def active_leg(self):return (self.position or self.pending or {}).get('leg')
+    def entry_leg(self,now):
+        if self.mode in FILTERS and not hourly.allows(FILTERS[self.mode],now):return None
+        return next((i for i,x in enumerate(self.specs) if allowed(x.session,now)),None)
+    @property
+    def initial_equity(self):
+        p=getattr(self,'capital_plan',None)
+        return p.initial_total if p else self.cfg.capital
+    def entry_capital(self):
+        return self.capital_plan.available(self.balance) if self.capital_plan else self.balance
+    def configure_capital(self,mode):
+        if not self.spec.rank or mode not in CAPITAL_MODES:raise ValueError('Only MAIN weekly/rolling7')
+        if self.enabled or self.position or self.pending:raise ValueError('Stop and close account first')
+        if self.capital_plan:self.capital_plan.switch(mode)
+        else:
+            # Opt-in existing legacy account without inventing a deposit or changing return baseline.
+            self.capital_plan=CapitalPlan(mode,max(0.,self.balance/1.1),self.cfg.capital,self.balance)
+        self.stats_dirty=True
+    def reset_capital_from(self,previous):
+        if previous.capital_plan:
+            self.capital_plan=CapitalPlan.fresh(previous.capital_plan.mode,self.cfg.capital)
+            self.balance=self.peak=self.capital_plan.initial_total
+    def advance_capital(self,now):
+        if self.capital_plan and (self.enabled or self.run_started_ms is not None or self.capital_plan.day is not None):
+            changed=self.capital_plan.advance(now,self.balance,self.enabled and self.risk_halt is None and not self.position and not self.pending)
+            self.stats_dirty |= changed
+            return changed
+        return False
+    def mark(self,bid,ask,now=None):
+        # Risk halt wins over any allocation increase. No cash is added to the ledger.
+        super().mark(bid,ask,now)
+        if now is not None:self.advance_capital(now)
+    def session_allows(self,now):return self.entry_leg(now) is not None
+    def clear_outside_session(self,now):
+        i=self.entry_leg(now)
+        if self.watch_leg!=i:self.watch=None;self.watch_leg=None
+        if self.pending and self.pending['kind']=='entry' and self.pending.get('leg')!=i:self.pending=None
+        return i is not None
+    def stop(self):
+        super().stop();self.watch_leg=None
+    def gap(self):
+        super().gap();self.watch_leg=None
+        for x in self.legs:x.hist=None;x._hist_bars=None;x.watch=None
+    def invalidate_signals(self):
+        self.watch=None;self.watch_leg=None
+        if self.pending and self.pending['kind']=='entry':self.pending=None
+        for x in self.legs:x.hist=None;x._hist_bars=None;x.watch=None
+    def restore_state(self,d):
+        super().restore_state(d)
+        cp=d.get('capital_plan')
+        self.capital_plan=CapitalPlan.restore(cp,self.balance) if cp is not None else None
+        if self.mode in FILTERS and self.capital_plan is None:raise ValueError('Missing managed MAIN capital state')
+        self.session_stats=d.get('session_stats',self.session_stats)
+        if self.position and (type(self.position.get('leg')) is not int or not 0<=self.position['leg']<len(self.legs)):
+            raise ValueError('Missing/invalid originating leg in restored MAIN position')
+        if self.position and self.pending:self.pending['leg']=self.position['leg']
+    def promote_exit(self,reason,now,price):
+        super().promote_exit(reason,now,price)
+        if self.position and self.pending:self.pending['leg']=self.position['leg']
+    def _pull(self,i):
+        x=self.legs[i]
+        for k in _FIELDS:setattr(x,k,getattr(self,k))
+        x.current_regime=self.current_regime
+        x._allocated=self.entry_capital();x._account_initial=self.initial_equity
+        x.watch=self.watch if self.watch_leg==i else None
+        return x
+    def _push(self,x,i,event=None):
+        for k in _FIELDS:setattr(self,k,getattr(x,k))
+        self.watch=x.watch;self.watch_leg=i if self.watch else None
+        for obj in (self.position,self.pending):
+            if obj is not None:obj['leg']=i
+        if event:
+            for k in ('trade','execution','rejection'):
+                if event.get(k):event[k]['leg']=i
+            if event.get('trade'):
+                t=event['trade'];session='usa' if entry_allowed(t['entry_ms']) else 'outside';t['entry_session']=session
+                p=t['pnl'];s=self.session_stats[session];s['trades']+=1;s['wins']+=int(p>0);s['pnl']+=p;s['gp']+=max(p,0);s['gl']+=max(-p,0)
+        return event
+    def tick_all(self,ts,price,now,frames):
+        self.advance_capital(now)
+        self.signal_event=None;self.last=price;self.bars=frames[self.timeframe].bars
+        self.clear_outside_session(now)
+        # Warm each indicator continuously, including outside its trading session.
+        for x in self.legs:x.refresh(frames[x.timeframe])
+        i=self.active_leg()
+        if i is None:i=self.entry_leg(now)
+        if i is None:return frames[self.timeframe].closed
+        x=self._pull(i);closed=x.tick(ts,price,now,frames[x.timeframe]);self._push(x,i)
+        self.signal_event=x.signal_event
+        if self.signal_event:self.signal_event['leg']=i
+        return closed
+    def quote_depth(self,now,bids,asks,qt,nonce):
+        self.advance_capital(now)
+        self.clear_outside_session(now)
+        i=self.active_leg()
+        if i is None:return None
+        # Recheck both the signal clock and the actual fill quote at an hour boundary.
+        if self.pending and self.pending['kind']=='entry' and self.mode in FILTERS and not hourly.allows(FILTERS[self.mode],qt):
+            self.pending=None;return None
+        x=self._pull(i);result=self._push(x,i,x.quote_depth(now,bids,asks,qt,nonce))
+        if self.capital_plan:self.stats_dirty |= self.capital_plan.settle(self.balance)
+        return result
+    def state(self,bid=None,ask=None):
+        d=super().state(bid,ask)
+        d.update(display_name=self.spec.name,main_candidate=bool(self.spec.rank),main_rank=self.spec.rank,
+                 active_leg=self.active_leg(),component_timeframes=sorted({x.tf for x in self.specs}),session_stats=self.session_stats,
+                 leg_specs=[vars(x).copy() for x in self.specs])
+        if self.mode in FILTERS:
+            a,c,e=FILTERS[self.mode];d['hourly_filters']=dict(atr14_min_pct=a,chop14_max=c,er14_min=e)
+        d['capital_plan']=self.capital_plan.state() if self.capital_plan else None
+        d['compound_mode']=self.capital_plan.mode if self.capital_plan else 'legacy'
+        if self.capital_plan:
+            p=self.capital_plan;k=self.entry_capital();d.update(trading_capital=k,allocated_capital=p.allocation,profit_reserve=self.balance-k,total_equity=d['equity'],rolling7_return_pct=p.average,reserve_pct=100*(self.balance-k)/k if k>0 else None)
+        return d
+
+def make(mode,cfg):return SessionPaper(mode,cfg)

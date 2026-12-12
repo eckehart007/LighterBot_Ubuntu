@@ -28,6 +28,9 @@ def minute_allowed(minute):
     return w is not None and w[0]<=ms<w[1]
 def entry_allowed(ms): return minute_allowed(ms//60000)
 def session_of(mode):
+    if mode.startswith('v321_'):
+        from v321 import metadata
+        return metadata(mode)[1]
     if mode.startswith(('v319_','v320_')):
         from v320 import metadata
         return metadata(mode)[1]
@@ -36,7 +39,15 @@ def session_of(mode):
 def strip_session(mode): return mode.removesuffix(USA_SUFFIX)
 def group_matches(mode,group):
     if group=='all': return True
-    if group=='new':return mode.startswith(('v319_','v320_'))
+    if group=='main':
+        from v321 import MAIN_MODES
+        return mode in MAIN_MODES
+    if group=='new':return mode.startswith(('v319_','v320_','v321_'))
+    if mode.startswith('v321_'):
+        from v321 import SPECS, metadata
+        tf,session,direction=metadata(mode)
+        if group in ('1m','3m','5m','15m'):return any(group==f'{x.tf}m' for x in SPECS[mode].legs)
+        return group in (session,direction,f'{session}_{direction}')
     if mode.startswith(('v319_','v320_')):
         from v320 import metadata
         tf,session,direction=metadata(mode)
@@ -58,7 +69,7 @@ def group_matches(mode,group):
         session,group=group.split('_',1)
         if session_of(mode)!=session:return False
     return direction==group
-GROUPS=('all','new','japan','japan_both','japan_long','japan_short','restored','1m','3m','5m','15m','both','long','short','continuous','usa','continuous_both','continuous_long','continuous_short','usa_both','usa_long','usa_short')
+GROUPS=('all','new','main','excluding_usa','japan','japan_both','japan_long','japan_short','restored','1m','3m','5m','15m','both','long','short','continuous','usa','continuous_both','continuous_long','continuous_short','usa_both','usa_long','usa_short')
 def session_status(ms):
     d=datetime.fromtimestamp(ms/1000,NY).date(); w=window(d)
     return dict(entry_open=entry_allowed(ms),timezone='America/New_York',calendar_supported=d.year in HOLIDAYS,entry_start_ms=w[0] if w else None,entry_end_ms=w[1] if w else None)

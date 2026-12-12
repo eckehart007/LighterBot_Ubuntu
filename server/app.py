@@ -21,6 +21,8 @@ from v319 import NEW_MODES as V319_MODES, make_new, MixedPaper, FilteredDepth, l
 from warmup import recover, merge, LIMIT
 from v320 import ACTIVE_NEW, SPECS, REMOVED, make as make320, label
 from active_registry import load_active
+from hourly_regime import hourly, fetch as fetch_hourly
+from v321 import NEW_MODES as V321_MODES, MAIN_MODES, SessionPaper, make as make321, label as label321
 from v319 import LongTrendPaper, long_flags
 from strategy import load_csv, aggregate, patterns, extended_patterns, profitable_patterns, backtest, backtest_tr, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION
 
@@ -47,9 +49,10 @@ row=DB.execute('SELECT payload FROM config WHERE id=1').fetchone(); cfg=Settings
 if os.environ.get('LIGHTERBOT_OFFLINE')=='1' and os.environ.get('LIGHTERBOT_LEGACY_TEST')=='1':
     ACTIVE_MODES=MODES
 else:
-    ACTIVE_MODES=load_active(ROOT,DB,MODES,ACTIVE_NEW,REMOVED,V319_MODES)
+    ACTIVE_MODES=load_active(ROOT,DB,MODES,(*ACTIVE_NEW,*V321_MODES),REMOVED,V319_MODES,append=V321_MODES)
 
 def make_engine(mode):
+    if mode in V321_MODES:return make321(mode,cfg)
     if mode in SPECS:return make320(mode,cfg)
     if mode in V319_MODES:return make_new(mode,cfg)
     if split_tf(mode)[0] in TREND_MODES:return TrendPaper(mode,cfg)
@@ -71,7 +74,7 @@ def set_regime(e,snapshot):
     if isinstance(e,MixedPaper):e.set_regimes(snapshot)
     e.current_regime=snapshot[e.regime_key]['regime'] if isinstance(e,TrendPaper) else snapshot[MULTI_TF]['regime']
 def account_state(e,bid=None,ask=None):
-    d=e.state(bid,ask);d['display_name']=label(e.mode);return d
+    d=e.state(bid,ask);d['display_name']=label321(e.mode) if e.mode in V321_MODES else label(e.mode);return d
 log=logging.getLogger('uvicorn.error')
 
 depth_market={'connected':False,'bid':None,'ask':None,'quote_ms':0,'error':'Connecting','nonce':None,'bid_levels':0,'ask_levels':0}
@@ -274,10 +277,11 @@ async def feed():
                             current_regime=regime_snapshot[MULTI_TF]['regime']
                             for e in engines.values():
                                 set_regime(e,regime_snapshot)
-                                if frames[e.timeframe].gapped or isinstance(e,MixedPaper) and any(f.gapped for f in frames.values()):e.gap();ops.append(state_op(e))
+                                if frames[e.timeframe].gapped or isinstance(e,(MixedPaper,SessionPaper)) and any(f.gapped for f in frames.values()):e.gap();ops.append(state_op(e))
+                                if isinstance(e,SessionPaper) and e.advance_capital(now):ops.append(state_op(e))
                                 before=(e.position.copy() if e.position else None,e.pending)
                                 previous_watch=e.watch
-                                closed=e.tick_all(ts,p,now,frames) if isinstance(e,MixedPaper) else e.tick(ts,p,now,frames[e.timeframe])
+                                closed=e.tick_all(ts,p,now,frames) if isinstance(e,(MixedPaper,SessionPaper)) else e.tick(ts,p,now,frames[e.timeframe])
                                 if e.signal_event:
                                     event=dict(e.signal_event,signal_ms=now,bar_ms=closed[0] if closed else None,settings=vars(e.cfg).copy(),balance=e.balance,run_started_ms=e.run_started_ms)
                                     ops.append(state_op(e,execution=event))
@@ -285,7 +289,7 @@ async def feed():
                                     if not (e.pending and e.pending.get('kind')=='entry' and e.pending.get('signal_id')==previous_watch.get('signal_id')):
                                         ops.append(state_op(e,execution=dict(event='signal_outcome',reason='watch_expired' if closed else 'entry_filter_changed',signal_id=previous_watch.get('signal_id'),pattern=previous_watch['pattern'],side=previous_watch['side'],timeframe=e.timeframe)))
                                 if e.pending and e.pending.get('kind')=='entry' and before[1] is not e.pending:
-                                    ops.append(state_op(e,execution=dict(event='signal_outcome',reason='entry_triggered',signal_id=e.pending.get('signal_id'),pattern=e.pending['pattern'],side=e.pending['side'],timeframe=e.timeframe,trigger_price=e.pending['signal_price'],signal_ms=e.pending['signal_ms'])))
+                                    ops.append(state_op(e,execution=dict(event='signal_outcome',reason='entry_triggered',signal_id=e.pending.get('signal_id'),pattern=e.pending['pattern'],side=e.pending['side'],timeframe=e.legs[e.pending['leg']].timeframe if isinstance(e,SessionPaper) else e.timeframe,trigger_price=e.pending['signal_price'],signal_ms=e.pending['signal_ms'])))
                                 if e.pending and e.pending['kind']=='entry' and now>e.pending['due']+cfg.max_quote_age_ms:
                                     q=e.pending; e.pending=None; e.rejected+=1
                                     ops.append(state_op(e,rejection=dict(mode=e.mode,reason='quote_timeout',reasons=['quote_timeout'],rejected_ms=now,signal_id=q.get('signal_id'),signal_ms=q['signal_ms'],pattern=q['pattern'],side='long' if q['side']==1 else 'short',signal_price=q['signal_price'],rejected_count=e.rejected,regime=regimes.snapshot(now))))
@@ -335,9 +339,10 @@ async def depth_feed():
                         if not uses_depth(e): continue
                         set_regime(e,regime_snapshot)
                         prior_risk = (e.risk_halt,e.pending,e.enabled)
+                        prior_day=e.capital_plan.day if isinstance(e,SessionPaper) and e.capital_plan else None
                         e.clear_outside_session(now)
                         e.mark(bid,ask,now)
-                        if prior_risk != (e.risk_halt,e.pending,e.enabled):
+                        if prior_risk != (e.risk_halt,e.pending,e.enabled) or (isinstance(e,SessionPaper) and e.capital_plan and prior_day!=e.capital_plan.day):
                             persist(e)
                         if e.pending and e.pending['kind']=='entry' and now>e.pending['due']+cfg.max_quote_age_ms:
                             q=e.pending; e.pending=None; e.rejected+=1
@@ -370,6 +375,19 @@ async def depth_feed():
                         persist(e,rejection=dict(mode=e.mode,reason='depth_feed_disconnected',reasons=['depth_feed_disconnected'],rejected_ms=nowms(),signal_id=q.get('signal_id'),signal_ms=q['signal_ms'],pattern=q['pattern'],side='long' if q['side']==1 else 'short',signal_price=q['signal_price'],rejected_count=e.rejected))
                     e.watch=None
             await asyncio.sleep(5)
+
+async def hourly_worker():
+    # Separate read-only exchange candles; never fabricate bars or use open hourly candles.
+    while True:
+        try:
+            now=nowms();mid=market['market_id']
+            if mid is not None and not hourly.snapshot(now)['ready']:
+                current=await asyncio.to_thread(fetch_hourly,mid,now)
+                if current['end_ms']==nowms()//3600000*3600000:hourly.current=current;hourly.error=None
+        except asyncio.CancelledError:raise
+        except Exception as exc:
+            hourly.error=str(exc);log.warning('Hourly regime warmup: %s',exc)
+        await asyncio.sleep(10 if hourly.snapshot(nowms())['ready'] else 20)
 
 async def warmup_worker():
     global regimes
@@ -407,13 +425,14 @@ async def warmup_worker():
                 for e in engines.values():
                     # No orders from backfilled bars or artificial regime transitions.
                     set_regime(e,snap)
-                    affected=e.timeframe in replacements or (1 in replacements and isinstance(e,DepthPaper)) or (isinstance(e,MixedPaper) and any(x.tf in replacements for x in e.specs))
+                    affected=e.timeframe in replacements or (1 in replacements and isinstance(e,DepthPaper)) or (isinstance(e,(MixedPaper,SessionPaper)) and any(x.tf in replacements for x in e.specs))
                     if not affected:continue
                     e.watch=None
                     if e.pending and e.pending['kind']=='entry':e.pending=None
                     if isinstance(e,MixedPaper):
                         if 1 in replacements:e.prev_short=e.regime_short=='strong_bearish';e.wait_short=False
                         for x in e.legs:x.watch=None
+                    elif isinstance(e,SessionPaper):e.invalidate_signals()
                     elif isinstance(e,LongTrendPaper):
                         e.long_now,e.long_exit=long_flags(e.model,frames[e.timeframe].bars)
                         e.previous_long=e.long_now;e.previous_short=e.short_signal()
@@ -437,7 +456,7 @@ async def lifespan(app):
              sum(e.risk_halt is not None for e in engines.values()),
              sum(e.position is not None for e in engines.values()))
     log.info('Paper startup active modes: %s', ', '.join(m for m,e in engines.items() if e.enabled) or 'none')
-    tasks=[asyncio.create_task(f()) for f in (feed,depth_feed,warmup_worker)] if os.environ.get('LIGHTERBOT_OFFLINE')!='1' else []
+    tasks=[asyncio.create_task(f()) for f in (feed,depth_feed,warmup_worker,hourly_worker)] if os.environ.get('LIGHTERBOT_OFFLINE')!='1' else []
     watcher=asyncio.create_task(monitor(tasks))
     try: yield
     finally:
@@ -476,7 +495,7 @@ async def dashboard_stats(period:str='24h'):
         return result
 @app.get('/status')
 async def status():
-    return {'version':'1.3.20-profit-reserve','warmup':dict(warmup_status,bars={f'{tf}m':len(f.bars) for tf,f in frames.items()}),'japan_session':{'entry_open':japan_allowed(nowms()),'timezone':'Asia/Tokyo','window':'09:00–15:30 weekdays incl. lunch'},'usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[account_state(e,*((depth_market['bid'],depth_market['ask']) if uses_depth(e) else (market['bid'],market['ask']))) for e in engines.values()]}
+    return {'version':'1.3.22-main-regime-compound','hourly_regime':hourly.snapshot(nowms()),'warmup':dict(warmup_status,bars={f'{tf}m':len(f.bars) for tf,f in frames.items()}),'japan_session':{'entry_open':japan_allowed(nowms()),'timezone':'Asia/Tokyo','window':'09:00–15:30 weekdays incl. lunch'},'usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[account_state(e,*((depth_market['bid'],depth_market['ask']) if uses_depth(e) else (market['bid'],market['ask']))) for e in engines.values()]}
 @app.get('/analytics')
 async def trading_analytics(start_ms:int,end_ms:int,bucket:int=60,mode:str='all',direction:str='all',group:str='all',tf:str='1m',breakdown:str='timeline',format:str='json',combine:bool=False):
     if not (0<=start_ms<end_ms<=253402300799000 and end_ms-start_ms<=31*86400000): raise HTTPException(400,'Choose a date range of up to 31 days')
@@ -514,7 +533,9 @@ async def change(c:Config):
     if any(e.enabled or e.position or e.pending or e.trades for e in engines.values()): raise HTTPException(409,'Stop and reset all accounts before changing settings.')
     if writer.error or storage_fault: raise HTTPException(503,'Storage unavailable')
     cfg=Settings(**c.model_dump())
-    for m in engines: engines[m]=make_engine(m)
+    for m in engines:
+        previous=engines[m];engines[m]=make_engine(m)
+        if isinstance(engines[m],SessionPaper):engines[m].reset_capital_from(previous)
     result=vars(cfg).copy()
     await durable([('config',result),*[state_op(e) for e in engines.values()]])
     return result
@@ -533,10 +554,24 @@ async def set_experiment(mode:str, c:Experiment):
     e=engines[mode]
     if e.enabled or e.position or e.pending:raise HTTPException(409,'Stop and close account first; history is retained')
     if c.atr14_mult not in (None,.5,1,1.5,2) or c.rr not in (None,2,3,4):raise HTTPException(400,'Unsupported research setting')
-    if isinstance(e,(TrendPaper,MixedPaper,FilteredDepth)):raise HTTPException(400,'Pure trend modes use trend exits and fixed slippage variants; price SL/TP experiments do not apply')
+    if isinstance(e,(TrendPaper,MixedPaper,FilteredDepth,SessionPaper)):raise HTTPException(400,'Pure trend modes use trend exits and fixed slippage variants; price SL/TP experiments do not apply')
     if e.ladder_profile and (c.rr is not None or not c.trailing):raise HTTPException(400,'RR/trailing comparison is for non-ladder modes; ladder targets/locks are unchanged')
     if writer.error or storage_fault:raise HTTPException(503,'Storage unavailable')
     e.experiment=c.model_dump();await durable([state_op(e)]);return e.experiment
+
+class CompoundChoice(BaseModel):
+    rolling7:bool=False
+@app.post('/capital/compound/{target}')
+async def compound_choice(target:str,c:CompoundChoice):
+    if writer.error or storage_fault:raise HTTPException(503,'Storage unavailable')
+    selected=[e for e in engines.values() if isinstance(e,SessionPaper) and e.spec.rank and (target=='main' or e.mode==target)]
+    if not selected:raise HTTPException(404,'Unknown MAIN account')
+    blocked=[e.mode for e in selected if e.enabled or e.position or e.pending]
+    if blocked:raise HTTPException(409,{'message':'Stop and close selected MAIN accounts first; no changes made','blocked':blocked})
+    mode='rolling7' if c.rolling7 else 'weekly'
+    for e in selected:e.configure_capital(mode)
+    await durable([state_op(e) for e in selected])
+    return {'compound_mode':mode,'changed':[e.mode for e in selected]}
 
 @app.post('/paper/{mode}/{action}')
 async def control(mode:str,action:str):
@@ -556,8 +591,9 @@ async def control(mode:str,action:str):
     elif action=='reset':
         if e.enabled or e.position or e.pending: raise HTTPException(409,'Stop and close position before reset')
         # Reset account statistics, NOT historical trade rows. New run is date-tagged.
-        previous=e.experiment.copy()
-        engines[mode]=e=make_engine(mode);e.run_started_ms=nowms();e.experiment=previous
+        previous=e
+        engines[mode]=e=make_engine(mode);e.run_started_ms=nowms();e.experiment=previous.experiment.copy()
+        if isinstance(e,SessionPaper):e.reset_capital_from(previous)
     else: raise HTTPException(404,'Unknown action')
     result=deepcopy(e.state())
     await durable([*ops,state_op(e)])
@@ -584,8 +620,9 @@ async def control_group(group:str,action:str,confirm:bool=False):
             e.stop()
             if e.position: e.promote_exit('manual',nowms(),market['last'] or e.position['entry'])
         else:
-            previous=e.experiment.copy()
-            engines[e.mode]=e=make_engine(e.mode);e.run_started_ms=nowms();e.experiment=previous
+            previous=e
+            engines[e.mode]=e=make_engine(e.mode);e.run_started_ms=nowms();e.experiment=previous.experiment.copy()
+            if isinstance(e,SessionPaper):e.reset_capital_from(previous)
         changed.append(e)
     if changed: await durable([*ops,*[state_op(e) for e in changed]])
     return {'group':group,'action':action,'changed':[e.mode for e in changed],'risk_halted_skipped':skipped,'selected':len(selected),'open_positions':[e.mode for e in selected if e.position],'pending_orders':[e.mode for e in selected if e.pending],'flat':not any(e.position or e.pending for e in selected)}

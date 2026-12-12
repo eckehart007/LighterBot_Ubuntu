@@ -19,15 +19,29 @@ import app
 from v319 import PATTERNS,MIXED,LONG_MODELS,NEW_MODES,MixedPaper
 from session import group_matches
 async def test():
-    s=await app.status();assert s['version']=='1.3.20-profit-reserve' and s['paper_only']
-    assert len(s['accounts'])==211 and len({a['display_name'] for a in s['accounts']})==211
+    s=await app.status();assert s['version']=='1.3.22-main-regime-compound' and s['paper_only']
+    assert len(s['accounts'])==234 and len({a['display_name'] for a in s['accounts']})==234
     assert all(not a['enabled'] for a in s['accounts'])
+    main=[a for a in s['accounts'] if a.get('main_candidate')];assert len(main)==16 and [a['main_rank'] for a in main]==list(range(1,17))
+    r=await app.control_group('main','start');assert r['selected']==16 and len(r['changed'])==16
+    r=await app.control_group('main','stop');assert r['selected']==16 and len(r['changed'])==16
+    assert all(a['balance']==1100 and a['trading_capital']==1000 and a['compound_mode']=='weekly' for a in main[9:])
+    choice=await app.compound_choice('main',app.CompoundChoice(rolling7=True));assert len(choice['changed'])==16
+    assert all(app.engines[m].capital_plan.mode=='rolling7' for m in choice['changed'])
+    assert app.engines[choice['changed'][0]].balance==1000 # old account: no synthetic deposit
+    r=await app.control_group('main','reset',confirm=True);assert r['selected']==16
+    assert all(app.engines[m].balance==1100 and app.engines[m].capital_plan.mode=='rolling7' for m in choice['changed'])
+    await app.control_group('main','start')
+    try:await app.compound_choice('main',app.CompoundChoice(rolling7=False));raise AssertionError('Expected conflict')
+    except app.HTTPException as exc:assert exc.status_code==409
+    assert all(app.engines[m].capital_plan.mode=='rolling7' for m in choice['changed'])
+    await app.control_group('main','stop')
     r=await app.control_group('japan','start');assert r['selected']==16 and len(r['changed'])==16
     assert all(e.enabled==group_matches(e.mode,'japan') for e in app.engines.values())
-    r=await app.control_group('all','close');assert r['flat'] and len(r['changed'])==211
-    r=await app.control_group('new','start');assert r['selected']==211
+    r=await app.control_group('all','close');assert r['flat'] and len(r['changed'])==234
+    r=await app.control_group('new','start');assert r['selected']==234
     r=await app.control_group('new','stop');assert r['flat'] and all(not e.enabled for e in app.engines.values())
-    r=await app.control_group('new','reset',confirm=True);assert r['selected']==211 and r['flat']
+    r=await app.control_group('new','reset',confirm=True);assert r['selected']==234 and r['flat']
     assert not any(x[0]=='reset' for x in app.writer.ops)
     assert all(not e.enabled for e in app.engines.values())
 asyncio.run(test())
