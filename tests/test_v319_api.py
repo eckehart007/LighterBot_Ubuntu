@@ -19,19 +19,19 @@ import app
 from v319 import PATTERNS,MIXED,LONG_MODELS,NEW_MODES,MixedPaper
 from session import group_matches
 async def test():
-    s=await app.status();assert s['version']=='1.3.26-trading-costs' and s['paper_only']
-    assert len(s['accounts'])==240 and len({a['display_name'] for a in s['accounts']})==240
+    s=await app.status();assert s['version']=='1.3.27-main33-sma-atr-cap' and s['paper_only']
+    assert len(s['accounts'])==251 and len({a['display_name'] for a in s['accounts']})==251
     assert all(not a['enabled'] for a in s['accounts'])
     assert all(a['trading_costs']['funding_pnl_usdc'] is None and a['trading_costs']['net_pnl_usdc'] is None for a in s['accounts'])
-    main=[a for a in s['accounts'] if a.get('main_candidate')];assert len(main)==22 and [a['main_rank'] for a in main]==list(range(1,23))
+    main=[a for a in s['accounts'] if a.get('main_candidate')];assert len(main)==33 and [a['main_rank'] for a in main]==list(range(1,34))
     assert all(a['total_return_pct']==0 and a['avg_daily_return_pct'] is None for a in main)
-    r=await app.control_group('main','start');assert r['selected']==22 and len(r['changed'])==22
-    r=await app.control_group('main','stop');assert r['selected']==22 and len(r['changed'])==22
+    r=await app.control_group('main','start');assert r['selected']==33 and len(r['changed'])==33
+    r=await app.control_group('main','stop');assert r['selected']==33 and len(r['changed'])==33
     assert all(a['balance']==1100 and a['trading_capital']==1000 and a['compound_mode']=='weekly' for a in main[9:])
-    choice=await app.compound_choice('main',app.CompoundChoice(rolling7=True));assert len(choice['changed'])==22
+    choice=await app.compound_choice('main',app.CompoundChoice(rolling7=True));assert len(choice['changed'])==33
     assert all(app.engines[m].capital_plan.mode=='rolling7' for m in choice['changed'])
     assert app.engines[choice['changed'][0]].balance==1000 # old account: no synthetic deposit
-    r=await app.control_group('main','reset',confirm=True);assert r['selected']==22
+    r=await app.control_group('main','reset',confirm=True);assert r['selected']==33
     assert all(app.engines[m].balance==1100 and app.engines[m].capital_plan.mode=='rolling7' for m in choice['changed'])
     await app.control_group('main','start')
     try:await app.compound_choice('main',app.CompoundChoice(rolling7=False));raise AssertionError('Expected conflict')
@@ -40,10 +40,10 @@ async def test():
     await app.control_group('main','stop')
     r=await app.control_group('japan','start');assert r['selected']==16 and len(r['changed'])==16
     assert all(e.enabled==group_matches(e.mode,'japan') for e in app.engines.values())
-    r=await app.control_group('all','close');assert r['flat'] and len(r['changed'])==240
-    r=await app.control_group('new','start');assert r['selected']==240
+    r=await app.control_group('all','close');assert r['flat'] and len(r['changed'])==251
+    r=await app.control_group('new','start');assert r['selected']==251
     r=await app.control_group('new','stop');assert r['flat'] and all(not e.enabled for e in app.engines.values())
-    r=await app.control_group('new','reset',confirm=True);assert r['selected']==240 and r['flat']
+    r=await app.control_group('new','reset',confirm=True);assert r['selected']==251 and r['flat']
     assert not any(x[0]=='reset' for x in app.writer.ops)
     assert all(not e.enabled for e in app.engines.values())
     # Exercise live enrichment and durable payload with real depth-engine fills.

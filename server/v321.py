@@ -4,9 +4,10 @@ One account owns the position; adapters never independently trade.
 from dataclasses import dataclass, replace
 from depth import DepthPaper
 from paper import Paper
-from v319 import FilteredDepth, PatternSpec, _FIELDS
+from v319 import FilteredDepth, PatternSpec, _FIELDS, long_flags
 from session import entry_allowed, NY, HOLIDAYS
 from datetime import datetime
+from zoneinfo import ZoneInfo
 import math
 from statistics import fmean, pstdev
 from capital_plan import CapitalPlan, MODES as CAPITAL_MODES
@@ -79,6 +80,24 @@ for rank,parent_rank,rr in ((19,17,.5),(20,17,.25),(21,18,.5),(22,18,.25)):
         SPECS[parent].legs+(Leg(tf=2,side=1,patterns=NO_STAR,rr=rr),),rank)
     LOW_VOL_COMBOS['v321_'+key]=rr
     USA_COMBOS['v321_'+key]=USA_COMBOS[parent]
+# V327: independent SMA accounts and capped copies. Existing IDs and legs stay unchanged.
+SMA_COMBOS={}
+ATR_CAPS={}
+TALLINN=ZoneInfo('Europe/Tallinn')
+for rank,cap,weekdays in ((23,1.6,True),(24,2.,True),(25,1.6,False),(26,2.,False)):
+    key=f'main{rank:02d}_sma_v31_5m'
+    add(key,f'SMA V3.1 5m L+S – ATR 1–{cap:g}% – {"Weekdays" if weekdays else "24/7"}',
+        [Leg(tf=5,session='outside',macd='none',signal='sma_v31',rr=2.),Leg(tf=5,session='usa',macd='none',signal='sma_v31',rr=2.)],rank)
+    SMA_COMBOS['v321_'+key]=(cap,weekdays)
+for rank,parent_rank in enumerate(range(16,23),27):
+    parent=next(m for m,s in SPECS.items() if s.rank==parent_rank)
+    key=f'main{rank:02d}_main{parent_rank}_atr_max2'
+    add(key,f'MAIN {parent_rank} + ATR max 2% – '+SPECS[parent].name,SPECS[parent].legs,rank)
+    mode='v321_'+key;ATR_CAPS[mode]=2.
+    if parent in FILTERS:FILTERS[mode]=FILTERS[parent]
+    if parent in USA_COMBOS:USA_COMBOS[mode]=USA_COMBOS[parent]
+    if parent in LOW_VOL_COMBOS:LOW_VOL_COMBOS[mode]=LOW_VOL_COMBOS[parent]
+
 MAIN_MODES=tuple(m for m,s in SPECS.items() if s.rank)
 NEW_MODES=tuple(SPECS)
 
@@ -239,12 +258,62 @@ class BollingerLeg(SessionLeg):
         self.signal_event=dict(event='signal',reason='watch_created',pattern='BB20_2',side='long' if side==1 else 'short',entry_style='close',timeframe=self.timeframe,signal_id=self.watch['signal_id'],candidate=dict(self.watch))
 
 
+def sma_flags(bars):
+    """Early V3.1 long and symmetric short, using only completed bars."""
+    if len(bars)<205:return None,None
+    long,_=long_flags('early_v3_1',bars)
+    c=[b[3] for b in bars]
+    ma=lambda n,lag=0:sum(c[len(c)-n-lag:len(c)-lag])/n
+    short=ma(20)<ma(50) and c[-1]<ma(200) and ma(200)<ma(200,5)
+    return long,short
+
+class SMALeg(SessionLeg):
+    """No candle pattern or SMA exit. SL = filled price +/- full signal range.
+    Outside USA: arm TP at 2R, exit on 0.25R retracement. USA: fixed 2R.
+    Exit decisions use executable best bid/ask; origin leg survives boundaries.
+    """
+    fixed_entry_distance=True
+    def __init__(self,mode,cfg,leg):
+        super().__init__(mode,cfg,leg)
+        self.experiment['trailing']=False
+        self.sma_bars=None;self.flags=(None,None);self.edges=(False,False)
+    def refresh(self,frame):
+        if self.sma_bars is frame.bars:return
+        self.sma_bars=frame.bars
+        key=('v327_sma_flags',)
+        if key not in frame.cache:
+            curr=sma_flags(frame.bars);prev=sma_flags(frame.bars[:-1])
+            frame.cache[key]=(curr,tuple(a is False and b is True for a,b in zip(prev,curr)))
+        self.flags,self.edges=frame.cache[key]
+    def permits_entry(self,side,code=None):return self.flags[0 if side==1 else 1] is True
+    def levels(self,fill,q):
+        s=q['side'];d=q['stop_distance'];return fill-s*d,fill+s*2*d
+    def tick(self,ts,price,now,frame=None):
+        self.signal_event=None;self.last=price
+        if frame is None:return None
+        self.refresh(frame);self.bars=frame.bars;self.minute=frame.bucket;self.bar=frame.bar
+        if not (frame.closed and self.enabled and not self.position and not self.pending and not self.risk_halt and self.session_allows(now) and self.session_allows(ts)):return frame.closed
+        long,short=self.edges
+        if long==short:return frame.closed
+        side=1 if long else -1;bar=frame.bars[-1];dist=float(bar[1]-bar[2])
+        if not math.isfinite(dist) or not 0<dist<price/2:return frame.closed
+        name='SMA V3.1 Long' if side==1 else 'SMA V3.1 Short';sid=f'{self.mode}:{frame.closed[0]}'
+        self.pending=dict(kind='entry',side=side,stop=price-side*dist,stop_distance=dist,pattern=name,signal_id=sid,signal_price=price,signal_ms=now,due=now+self.cfg.latency_ms,entry_style='trend')
+        self.signal_event=dict(event='signal',reason='candidate',pattern=name,side='long' if side==1 else 'short',entry_style='trend',timeframe=5,signal_id=sid,candidate=dict(self.pending))
+        return frame.closed
+    def quote_depth(self,*args,**kwargs):
+        q=self.pending
+        event=super().quote_depth(*args,**kwargs)
+        if event and event.get('event')=='entry':
+            self.position.update(stop_distance=q['stop_distance'],initial_stop=self.position['stop'],trailing_tp=self.leg_spec.session=='outside',trail_peak=None)
+        return event
+
 def make_leg(mode,cfg,leg):
-    cls={'pattern':SessionLeg,'ema_pattern':EMAPatternLeg,'bollinger':BollingerLeg}.get(leg.signal,EMALeg)
+    cls={'pattern':SessionLeg,'ema_pattern':EMAPatternLeg,'bollinger':BollingerLeg,'sma_v31':SMALeg}.get(leg.signal,EMALeg)
     return cls(mode,cfg,leg)
 
 
-def managed(mode):return mode in FILTERS or mode in USA_COMBOS
+def managed(mode):return mode in FILTERS or mode in USA_COMBOS or mode in SMA_COMBOS
 
 class SessionPaper(DepthPaper):
     def __init__(self,mode,cfg):
@@ -260,6 +329,15 @@ class SessionPaper(DepthPaper):
         self.session_stats={k:dict(trades=0,wins=0,pnl=0.,gp=0.,gl=0.) for k in ('usa','outside')}
     def active_leg(self):return (self.position or self.pending or {}).get('leg')
     def entry_leg(self,now):
+        if self.mode in SMA_COMBOS:
+            cap,weekdays=SMA_COMBOS[self.mode];s=hourly.snapshot(now)
+            if weekdays and datetime.fromtimestamp(now/1000,TALLINN).weekday()>=5:return None
+            if not s['ready'] or not 1<=s['atr14_pct']<cap:return None
+            return 1 if allowed('usa',now) else 0 if allowed('outside',now) else None
+        cap=ATR_CAPS.get(self.mode)
+        if cap is not None:
+            s=hourly.snapshot(now)
+            if not s['ready'] or s['atr14_pct']>=cap:return None
         if self.mode in USA_COMBOS:
             if allowed('outside',now):
                 if hourly.allows((.9,60,.2),now):return 0
@@ -303,7 +381,20 @@ class SessionPaper(DepthPaper):
     def mark(self,bid,ask,now=None):
         # Risk halt wins over any allocation increase. No cash is added to the ledger.
         super().mark(bid,ask,now)
-        if now is not None:self.advance_capital(now)
+        if now is not None:
+            self.advance_capital(now)
+            if self.mode in SMA_COMBOS and self.position and not self.pending:
+                p=self.position;side=p['side'];price=bid if side==1 else ask
+                if price is None or not math.isfinite(price) or price<=0:return
+                if side*(price-p['stop'])<=0:self.promote_exit('stop',now,price)
+                elif not p.get('trailing_tp'):
+                    if side*(price-p['target'])>=0:self.promote_exit('target',now,price)
+                else:
+                    peak=p.get('trail_peak')
+                    if peak is None:
+                        if side*(price-p['target'])>=0:p['trail_peak']=price;self.stats_dirty=True
+                    elif side*(price-peak)>0:p['trail_peak']=price;self.stats_dirty=True
+                    elif side*(peak-price)>=.25*p['stop_distance']:self.promote_exit('trailing_tp',now,price)
     def session_allows(self,now):return self.entry_leg(now) is not None
     def clear_outside_session(self,now):
         i=self.entry_leg(now)
@@ -317,12 +408,14 @@ class SessionPaper(DepthPaper):
         for x in self.legs:
             x.hist=None;x._hist_bars=None;x.watch=None
             if isinstance(x,EMAPatternLeg):x.ema_bars=None;x.ema_side=0
+            if isinstance(x,SMALeg):x.sma_bars=None;x.flags=(None,None);x.edges=(False,False)
     def invalidate_signals(self):
         self.watch=None;self.watch_leg=None
         if self.pending and self.pending['kind']=='entry':self.pending=None
         for x in self.legs:
             x.hist=None;x._hist_bars=None;x.watch=None
             if isinstance(x,EMAPatternLeg):x.ema_bars=None;x.ema_side=0
+            if isinstance(x,SMALeg):x.sma_bars=None;x.flags=(None,None);x.edges=(False,False)
     def restore_state(self,d):
         super().restore_state(d)
         cp=d.get('capital_plan')
@@ -385,9 +478,14 @@ class SessionPaper(DepthPaper):
                  leg_specs=[vars(x).copy() for x in self.specs])
         if managed(self.mode):
             a,c,e=FILTERS.get(self.mode,(.9,60,.2));d['hourly_filters']=dict(atr14_min_pct=a,chop14_max=c,er14_min=e)
+        if self.mode in ATR_CAPS:d['hourly_filters']['atr14_max_exclusive_pct']=ATR_CAPS[self.mode]
+        if self.mode in SMA_COMBOS:
+            cap,weekdays=SMA_COMBOS[self.mode];d['hourly_filters']=dict(atr14_min_pct=1.,atr14_max_exclusive_pct=cap,chop14_max=None,er14_min=None)
+            d['sma_filters']=dict(weekdays_only=weekdays,weekday_timezone='Europe/Tallinn',sma_periods=[20,50,200],slope_lag=5,rr=2.,trailing_tp_retrace_r=.25,stop_basis='signal_high_low',usa_exit='fixed',outside_exit='trailing_tp')
         if self.mode in USA_COMBOS:
             d['usa_filters']=dict(trend=dict(atr14_min_pct=.9,chop14_max=60,er14_min=.2,ema_fast=9,ema_slow=20,rr=2.,side='short'),
                 reversal=dict(atr14_min_pct=.9,atr14_max_pct=1.4,chop14_min=50,er14_max_exclusive=.2,period=20,stddev=2.,rr=USA_COMBOS[self.mode],side='both',candle_source='closed live trade OHLC'))
+        if self.mode in ATR_CAPS and self.mode in USA_COMBOS:d['usa_filters']['trend']['atr14_max_exclusive_pct']=ATR_CAPS[self.mode]
         if self.mode in LOW_VOL_COMBOS:
             d['low_vol_filters']=dict(atr14_min_pct=.6,atr14_max_exclusive_pct=.9,chop14_max=50,er14_min=.2,rr=LOW_VOL_COMBOS[self.mode],side='long',timeframe=2,session='outside',macd='confirmation',patterns=NO_STAR)
         d['capital_plan']=self.capital_plan.state() if self.capital_plan else None

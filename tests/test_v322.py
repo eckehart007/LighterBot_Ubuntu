@@ -68,9 +68,9 @@ class FilterTest(unittest.TestCase):
         self.assertAlmostEqual(r['chop14'],100*math.log10(28/15)/math.log10(14))
         self.assertRaises(ValueError,values,dict(code=200,r='1h',c=c[:-1]),now)
     def test_ranks_and_thresholds(self):
-        self.assertEqual(list(FILTERS.values()),[(1.,None,None),(1.,60,None),(1.,None,.2),(1.,None,.3),(1.,60,.2),(1.,60,.3),(.9,60,.2)])
+        self.assertEqual(list(FILTERS.values())[:7],[(1.,None,None),(1.,60,None),(1.,None,.2),(1.,None,.3),(1.,60,.2),(1.,60,.3),(.9,60,.2)])
         hourly.current=dict(end_ms=tm(0),atr14_pct=.95,chop14=59.,er14=.21)
-        self.assertEqual([make(m,Settings()).entry_leg(tm(0)) for m in FILTERS],[None]*6+[0])
+        self.assertEqual([make(m,Settings()).entry_leg(tm(0)) for m in list(FILTERS)[:7]],[None]*6+[0])
         self.assertIsNone(make(MAIN_MODES[15],Settings()).entry_leg(tm(0)+HOUR))
     def test_entry_size_and_exit_after_regime_closes(self):
         hourly.current=dict(end_ms=tm(0),atr14_pct=1.,chop14=55.,er14=.25)

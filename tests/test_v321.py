@@ -22,12 +22,12 @@ def queue(e,i,now,side=1,price=100):
 def fill(e,t,price=100,nonce=1,size=100):return e.quote_depth(t,[(price,size)],[(price,size)],t,nonce)
 class V321Test(unittest.TestCase):
     def test_inventory(self):
-        self.assertEqual(len(MAIN_MODES),22);self.assertEqual(len(NEW_MODES),29)
+        self.assertEqual(len(MAIN_MODES),33);self.assertEqual(len(NEW_MODES),40)
         for i,m in enumerate(MAIN_MODES,1):
             e=make(m,Settings());self.assertEqual(e.state()['main_rank'],i);self.assertFalse(e.enabled);self.assertTrue(group_matches(m,'main'))
         self.assertEqual(SPECS[MAIN_MODES[0]].legs[0].patterns,ALL)
         self.assertEqual(SPECS[MAIN_MODES[1]].legs[1].patterns,(-1,))
-        for m in MAIN_MODES[2:]:self.assertEqual(SPECS[m].legs[0].patterns,NO_STAR)
+        for m in MAIN_MODES[2:22]:self.assertEqual(SPECS[m].legs[0].patterns,NO_STAR)
         self.assertEqual(SPECS[MAIN_MODES[3]].legs[1].patterns,SELECTED)
         self.assertEqual(make(MAIN_MODES[6],Settings()).legs[1].ladder_profile,3)
         self.assertEqual(SPECS[MAIN_MODES[8]].legs[1].tf,5)

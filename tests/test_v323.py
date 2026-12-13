@@ -21,7 +21,7 @@ def history(side=1):
 class MainUSATest(unittest.TestCase):
     def tearDown(self):hourly.current=None;hourly.error='test'
     def test_inventory(self):
-        self.assertEqual(list(USA_COMBOS.values()),[.5,.25,.5,.5,.25,.25]);self.assertEqual(len(MAIN_MODES),22)
+        self.assertEqual(list(USA_COMBOS.values())[:6],[.5,.25,.5,.5,.25,.25]);self.assertEqual(len(MAIN_MODES),33)
         for m in (A,B):
             p=make(m,Settings());self.assertEqual(p.specs[0],SPECS[MAIN_MODES[15]].legs[0]);self.assertEqual(p.specs[0].patterns,NO_STAR)
             self.assertEqual(p.balance,1100);self.assertEqual(p.entry_capital(),1000);self.assertFalse(p.enabled);self.assertEqual(p.cfg.max_drawdown_pct,10.)

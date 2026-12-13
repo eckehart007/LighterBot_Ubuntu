@@ -10,7 +10,7 @@ class MultiRegimeTest(unittest.TestCase):
     def tearDown(self):hourly.current=None;hourly.error='test'
     def test_inventory_and_leg_parameters(self):
         self.assertEqual(TIMEFRAMES,(1,3,5,15));self.assertEqual(CANDLE_TIMEFRAMES,(1,2,3,5,15));self.assertEqual(split_tf('profit_depth_2m'),('profit_depth',2))
-        for mode,parent,rr in zip(MAIN_MODES[18:],(17,17,18,18),(.5,.25,.5,.25)):
+        for mode,parent,rr in zip(MAIN_MODES[18:22],(17,17,18,18),(.5,.25,.5,.25)):
             p=make(mode,Settings());self.assertEqual(p.specs[:3],SPECS[MAIN_MODES[parent-1]].legs)
             x=p.legs[3];self.assertEqual((x.timeframe,x.base_mode,x.allowed_side,x.experiment['rr']),(2,'profit_depth',1,rr));self.assertEqual(x.leg_spec.patterns,NO_STAR)
             self.assertEqual(p.balance,1100);self.assertEqual(p.entry_capital(),1000);self.assertFalse(p.enabled);self.assertEqual(p.state()['low_vol_filters']['rr'],rr)
