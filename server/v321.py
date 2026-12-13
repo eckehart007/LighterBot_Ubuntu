@@ -7,6 +7,8 @@ from paper import Paper
 from v319 import FilteredDepth, PatternSpec, _FIELDS
 from session import entry_allowed, NY, HOLIDAYS
 from datetime import datetime
+import math
+from statistics import fmean, pstdev
 from capital_plan import CapitalPlan, MODES as CAPITAL_MODES
 from hourly_regime import hourly
 
@@ -24,6 +26,7 @@ class Leg:
     patterns:tuple=()
     macd:str='confirmation'
     signal:str='pattern'
+    rr:float|None=None
 
 @dataclass(frozen=True)
 class Candidate:
@@ -59,6 +62,23 @@ for tf,kind in [(3,'confirmation'),(3,'zero'),(3,'exit'),(3,'combined'),(5,'exit
 # Separate research accounts; the EMA protective stop is explicit and not a MAIN change.
 add('ema9_20_macd_exit_15m','EMA9/20 + MACD Exit – 15m',[Leg(tf=15,session='continuous',side=-1,macd='exit',signal='ema_cross')])
 add('ema9_20_pullback_macd_5m','EMA9/20 Pullback + MACD – 5m',[Leg(tf=5,session='continuous',side=-1,macd='exit',signal='ema_pullback')])
+# Keep all existing v321 IDs stable. New accounts own all three legs.
+USA_COMBOS={}
+for rank,rr in ((17,.5),(18,.25)):
+    key=f'main{rank:02d}_main16_usa_3m'
+    add(key,f'MAIN 16 + USA {"A" if rank==17 else "B"} – EMA Short 3m / Bollinger 5m TP {rr:g}×SL',
+        [out,Leg(tf=3,session='usa',side=-1,macd='none',signal='ema_pattern',rr=2.),
+         Leg(tf=5,session='usa',macd='none',signal='bollinger',rr=rr)],rank)
+    USA_COMBOS['v321_'+key]=rr
+# MAIN19–22 use identical original USA legs; add one mutually exclusive outside leg.
+LOW_VOL_COMBOS={}
+for rank,parent_rank,rr in ((19,17,.5),(20,17,.25),(21,18,.5),(22,18,.25)):
+    parent=f'v321_main{parent_rank:02d}_main16_usa_3m'
+    key=f'main{rank:02d}_main{parent_rank}_low_vol_2m'
+    add(key,f'MAIN {parent_rank} + Low Volatility Long 2m (TP {rr:g}×SL)',
+        SPECS[parent].legs+(Leg(tf=2,side=1,patterns=NO_STAR,rr=rr),),rank)
+    LOW_VOL_COMBOS['v321_'+key]=rr
+    USA_COMBOS['v321_'+key]=USA_COMBOS[parent]
 MAIN_MODES=tuple(m for m,s in SPECS.items() if s.rank)
 NEW_MODES=tuple(SPECS)
 
@@ -89,6 +109,7 @@ class SessionLeg(FilteredDepth):
         super().__init__(mode,cfg,PatternSpec(leg.source,leg.tf,side=leg.side,patterns=leg.patterns))
         if leg.patterns and leg.source=='profit_depth':self.pattern_filter={x:'breakout' for x in leg.patterns}
         self.hist=None;self._hist_bars=None
+        if leg.rr is not None:self.experiment['rr']=leg.rr
     @property
     def initial_equity(self):return getattr(self,'_account_initial',self.cfg.capital)
     def entry_capital(self):return min(self.balance,getattr(self,'_allocated',self.balance))
@@ -160,6 +181,71 @@ class EMALeg(SessionLeg):
             self.signal_event=dict(event='signal',reason='candidate',pattern=name,side='short',entry_style='close',timeframe=self.timeframe,signal_id=sid,candidate=dict(self.pending))
         return frame.closed
 
+class EMAPatternLeg(SessionLeg):
+    """Profit Depth pattern entries, EMA9<EMA20 on the closed 3m history."""
+    def __init__(self,mode,cfg,leg):
+        super().__init__(mode,cfg,leg)
+        self.ema_side=0;self.ema_bars=None
+        self.experiment['rr']=leg.rr
+    def refresh(self,frame):
+        super().refresh(frame)
+        if self.ema_bars is not frame.bars:
+            self.ema_bars=frame.bars
+            key=('v323_ema9_20',)
+            if key not in frame.cache:
+                a=ema_pair(frame.bars,9);b=ema_pair(frame.bars,20)
+                frame.cache[key]=0 if a is None or b is None else (1 if a[1]>b[1] else -1 if a[1]<b[1] else 0)
+            self.ema_side=frame.cache[key]
+    def permits_entry(self,side,code=None):
+        return super().permits_entry(side,code) and self.ema_side==side==-1
+    def close_bar(self,bar,allow_entry=True,frame=None):
+        super().close_bar(bar,allow_entry,frame)
+        if self.watch and not self.permits_entry(self.watch['side'],self.watch.get('pattern_code')):
+            self.watch=None
+            if self.signal_event:
+                self.signal_event['reason']='ema_filter_or_warmup';self.signal_event.pop('candidate',None)
+
+
+def bollinger_reversal(bars):
+    """Prior 20 closes (exclude signal bar), population stddev, 2 sigma.
+    Signal candle touches outside band and closes strictly inside with matching body.
+    Uses the bot's closed 5m trade candles (not a future or open candle).
+    """
+    if len(bars)<21:return None
+    history=bars[-21:-1];o,h,l,c=map(float,bars[-1]);closes=[float(b[3]) for b in history]
+    if not all(math.isfinite(v) and v>0 for v in [o,h,l,c,*closes]) or not l<=min(o,c)<=max(o,c)<=h:return None
+    mid=fmean(closes);sd=pstdev(closes);lo=mid-2*sd;hi=mid+2*sd
+    if sd<=0 or not lo<c<hi:return None
+    long=l<=lo and c>o;short=h>=hi and c<o
+    if long==short:return None
+    return (1 if long else -1,l,h)
+
+class BollingerLeg(SessionLeg):
+    def __init__(self,mode,cfg,leg):
+        super().__init__(mode,cfg,leg);self.experiment['rr']=leg.rr
+    def close_bar(self,bar,allow_entry=True,frame=None):
+        # Preserve original Profit Depth exit/trailing path; never use its pattern entries here.
+        super().close_bar(bar,False,frame);self.watch=None;self.signal_event=None
+        if not (allow_entry and self.enabled and not self.position and not self.pending and not self.risk_halt and frame is not None and frame.closed):return
+        key=('v323_bb20_2',)
+        if key not in frame.cache:frame.cache[key]=bollinger_reversal(frame.bars)
+        signal=frame.cache[key]
+        if not signal:return
+        side,lo,hi=signal
+        if not self.allows_side(side):return
+        end=frame.closed[0]+self.timeframe*60000
+        stop=min(lo,bar[2])*(1-self.cfg.buffer_pct/100) if side==1 else max(hi,bar[1])*(1+self.cfg.buffer_pct/100)
+        self.watch=dict(side=side,stop=stop,pattern='BB20_2',entry_style='close',signal_id=f'{self.mode}:{end}')
+        self.signal_event=dict(event='signal',reason='watch_created',pattern='BB20_2',side='long' if side==1 else 'short',entry_style='close',timeframe=self.timeframe,signal_id=self.watch['signal_id'],candidate=dict(self.watch))
+
+
+def make_leg(mode,cfg,leg):
+    cls={'pattern':SessionLeg,'ema_pattern':EMAPatternLeg,'bollinger':BollingerLeg}.get(leg.signal,EMALeg)
+    return cls(mode,cfg,leg)
+
+
+def managed(mode):return mode in FILTERS or mode in USA_COMBOS
+
 class SessionPaper(DepthPaper):
     def __init__(self,mode,cfg):
         # The original Profit Depth RR and account-level bot stop are fixed for these candidates.
@@ -167,13 +253,27 @@ class SessionPaper(DepthPaper):
         self.mode=mode;self.spec=SPECS[mode];self.specs=self.spec.legs
         self.timeframe=self.specs[0].tf
         if len(self.specs)==1:self.allowed_side=self.specs[0].side
-        self.legs=[(EMALeg if x.signal!='pattern' else SessionLeg)(mode,self.cfg,x) for x in self.specs]
+        self.legs=[make_leg(mode,self.cfg,x) for x in self.specs]
         self.watch_leg=None
-        self.capital_plan=CapitalPlan.fresh('weekly',cfg.capital) if mode in FILTERS else None
+        self.capital_plan=CapitalPlan.fresh('weekly',cfg.capital) if managed(mode) else None
         if self.capital_plan:self.balance=self.peak=self.capital_plan.initial_total
         self.session_stats={k:dict(trades=0,wins=0,pnl=0.,gp=0.,gl=0.) for k in ('usa','outside')}
     def active_leg(self):return (self.position or self.pending or {}).get('leg')
     def entry_leg(self,now):
+        if self.mode in USA_COMBOS:
+            if allowed('outside',now):
+                if hourly.allows((.9,60,.2),now):return 0
+                if self.mode in LOW_VOL_COMBOS:
+                    s=hourly.snapshot(now)
+                    if s['ready'] and s['chop14'] is not None and .6<=s['atr14_pct']<.9 and s['chop14']<=50 and s['er14']>=.2:return 3
+                return None
+            if not allowed('usa',now):return None
+            s=hourly.snapshot(now)
+            if not s['ready'] or s['chop14'] is None:return None
+            a,c,e=s['atr14_pct'],s['chop14'],s['er14']
+            if a>=.9 and c<=60 and e>=.2:return 1
+            if .9<=a<=1.4 and c>=50 and e<.2:return 2
+            return None
         if self.mode in FILTERS and not hourly.allows(FILTERS[self.mode],now):return None
         return next((i for i,x in enumerate(self.specs) if allowed(x.session,now)),None)
     @property
@@ -214,16 +314,20 @@ class SessionPaper(DepthPaper):
         super().stop();self.watch_leg=None
     def gap(self):
         super().gap();self.watch_leg=None
-        for x in self.legs:x.hist=None;x._hist_bars=None;x.watch=None
+        for x in self.legs:
+            x.hist=None;x._hist_bars=None;x.watch=None
+            if isinstance(x,EMAPatternLeg):x.ema_bars=None;x.ema_side=0
     def invalidate_signals(self):
         self.watch=None;self.watch_leg=None
         if self.pending and self.pending['kind']=='entry':self.pending=None
-        for x in self.legs:x.hist=None;x._hist_bars=None;x.watch=None
+        for x in self.legs:
+            x.hist=None;x._hist_bars=None;x.watch=None
+            if isinstance(x,EMAPatternLeg):x.ema_bars=None;x.ema_side=0
     def restore_state(self,d):
         super().restore_state(d)
         cp=d.get('capital_plan')
         self.capital_plan=CapitalPlan.restore(cp,self.balance) if cp is not None else None
-        if self.mode in FILTERS and self.capital_plan is None:raise ValueError('Missing managed MAIN capital state')
+        if managed(self.mode) and self.capital_plan is None:raise ValueError('Missing managed MAIN capital state')
         self.session_stats=d.get('session_stats',self.session_stats)
         if self.position and (type(self.position.get('leg')) is not int or not 0<=self.position['leg']<len(self.legs)):
             raise ValueError('Missing/invalid originating leg in restored MAIN position')
@@ -269,7 +373,7 @@ class SessionPaper(DepthPaper):
         i=self.active_leg()
         if i is None:return None
         # Recheck both the signal clock and the actual fill quote at an hour boundary.
-        if self.pending and self.pending['kind']=='entry' and self.mode in FILTERS and not hourly.allows(FILTERS[self.mode],qt):
+        if self.pending and self.pending['kind']=='entry' and managed(self.mode) and self.entry_leg(qt)!=i:
             self.pending=None;return None
         x=self._pull(i);result=self._push(x,i,x.quote_depth(now,bids,asks,qt,nonce))
         if self.capital_plan:self.stats_dirty |= self.capital_plan.settle(self.balance)
@@ -279,8 +383,13 @@ class SessionPaper(DepthPaper):
         d.update(display_name=self.spec.name,main_candidate=bool(self.spec.rank),main_rank=self.spec.rank,
                  active_leg=self.active_leg(),component_timeframes=sorted({x.tf for x in self.specs}),session_stats=self.session_stats,
                  leg_specs=[vars(x).copy() for x in self.specs])
-        if self.mode in FILTERS:
-            a,c,e=FILTERS[self.mode];d['hourly_filters']=dict(atr14_min_pct=a,chop14_max=c,er14_min=e)
+        if managed(self.mode):
+            a,c,e=FILTERS.get(self.mode,(.9,60,.2));d['hourly_filters']=dict(atr14_min_pct=a,chop14_max=c,er14_min=e)
+        if self.mode in USA_COMBOS:
+            d['usa_filters']=dict(trend=dict(atr14_min_pct=.9,chop14_max=60,er14_min=.2,ema_fast=9,ema_slow=20,rr=2.,side='short'),
+                reversal=dict(atr14_min_pct=.9,atr14_max_pct=1.4,chop14_min=50,er14_max_exclusive=.2,period=20,stddev=2.,rr=USA_COMBOS[self.mode],side='both',candle_source='closed live trade OHLC'))
+        if self.mode in LOW_VOL_COMBOS:
+            d['low_vol_filters']=dict(atr14_min_pct=.6,atr14_max_exclusive_pct=.9,chop14_max=50,er14_min=.2,rr=LOW_VOL_COMBOS[self.mode],side='long',timeframe=2,session='outside',macd='confirmation',patterns=NO_STAR)
         d['capital_plan']=self.capital_plan.state() if self.capital_plan else None
         d['compound_mode']=self.capital_plan.mode if self.capital_plan else 'legacy'
         if self.capital_plan:

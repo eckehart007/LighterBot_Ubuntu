@@ -2,7 +2,8 @@
 from collections import deque
 import numpy as np
 from strategy import pattern_at, extended_pattern_at, atr5_at, true_range
-TIMEFRAMES=(1,3,5,15)
+TIMEFRAMES=(1,3,5,15)  # legacy registry; do not generate new legacy accounts
+CANDLE_TIMEFRAMES=(1,2,3,5,15)
 # Selected legacy winners; preserve their original 1m IDs and execution profiles.
 RESTORED_MODES=(
     "profit_depth_long_only", "profit_long_only",
@@ -37,7 +38,7 @@ TREND_MODES={
 }
 ADAPTIVE={'sideways':(1,-14),'bullish':(1,7,-3),'strong_bullish':(11,), 'strong_bearish':(11,), 'transition':(2,1),'unknown':(-9,), 'bearish':()}
 def split_tf(mode):
-    for tf in TIMEFRAMES[1:]:
+    for tf in CANDLE_TIMEFRAMES[1:]:
         suffix=f'_{tf}m'
         if mode.endswith(suffix): return mode[:-len(suffix)],tf
     return mode,1

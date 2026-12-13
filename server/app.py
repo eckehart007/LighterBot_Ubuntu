@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse, Response
 from session import GROUPS, group_matches, session_status, session_of, backtest_mask
 from analytics import MarketRegime, analytics, to_csv, side_of, MULTI_TF
 from storage import StorageWriter, StorageError
-from research import NEW_MODES, TREND_MODES, TIMEFRAMES, CandleFrame, split_tf
+from research import NEW_MODES, TREND_MODES, CANDLE_TIMEFRAMES, CandleFrame, split_tf
 from session import entry_allowed
 from zoneinfo import ZoneInfo
 from pathlib import Path
@@ -22,6 +22,8 @@ from warmup import recover, merge, LIMIT
 from v320 import ACTIVE_NEW, SPECS, REMOVED, make as make320, label
 from active_registry import load_active
 from hourly_regime import hourly, fetch as fetch_hourly
+from ui_metrics import main_metrics
+from trading_costs import new_ledger, observe as observe_costs, summary as cost_summary
 from v321 import NEW_MODES as V321_MODES, MAIN_MODES, SessionPaper, make as make321, label as label321
 from v319 import LongTrendPaper, long_flags
 from strategy import load_csv, aggregate, patterns, extended_patterns, profitable_patterns, backtest, backtest_tr, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION
@@ -64,17 +66,22 @@ for old_mode,payload in DB.execute('SELECT mode,payload FROM state'):
         if old.get('position') or old.get('pending'):
             raise RuntimeError(f'Retired mode {old_mode} has an open/pending order; close it in the previous version before upgrade')
 engines={m:make_engine(m) for m in ACTIVE_MODES}
-frames={tf:CandleFrame(tf) for tf in TIMEFRAMES}
+frames={tf:CandleFrame(tf) for tf in CANDLE_TIMEFRAMES}
 for m,e in engines.items():
     row=DB.execute('SELECT payload FROM state WHERE mode=?',(m,)).fetchone()
     if row:
-        e.restore_state(json.loads(row[0]))
+        saved=json.loads(row[0]);e.restore_state(saved)
+        if saved.get('cost_ledger',{}).get('schema')==1:e.cost_ledger=saved['cost_ledger']
 def uses_depth(e):return isinstance(e,DepthPaper) and (not isinstance(e,MixedPaper) or e.depth_execution())
 def set_regime(e,snapshot):
     if isinstance(e,MixedPaper):e.set_regimes(snapshot)
     e.current_regime=snapshot[e.regime_key]['regime'] if isinstance(e,TrendPaper) else snapshot[MULTI_TF]['regime']
 def account_state(e,bid=None,ask=None):
-    d=e.state(bid,ask);d['display_name']=label321(e.mode) if e.mode in V321_MODES else label(e.mode);return d
+    d=e.state(bid,ask);d['display_name']=label321(e.mode) if e.mode in V321_MODES else label(e.mode)
+    if not hasattr(e,'cost_ledger'):e.cost_ledger=new_ledger(nowms())
+    d['cost_ledger']=deepcopy(e.cost_ledger)
+    d['trading_costs']=cost_summary(e.cost_ledger,e.trades,e.position is not None)
+    return d
 log=logging.getLogger('uvicorn.error')
 
 depth_market={'connected':False,'bid':None,'ask':None,'quote_ms':0,'error':'Connecting','nonce':None,'bid_levels':0,'ask_levels':0}
@@ -114,7 +121,7 @@ def persist(e,trade=None,rejection=None,execution=None):
     if rejection is not None: rejection.setdefault('regime',regimes.snapshot(nowms()))
     submit([state_op(e,trade,rejection,execution)])
 
-def enrich_execution(e,event,now,bid,ask,qt):
+def enrich_execution(e,event,now,bid,ask,qt,previous_pending=None):
     if not event or event.get('rejection'): return None
     kind=event['event']; p=e.position if kind=='entry' else event.get('trade') or e.position
     snapshot=regimes.snapshot(now)
@@ -132,6 +139,8 @@ def enrich_execution(e,event,now,bid,ask,qt):
             x['exit_regime']=snapshot
             x['entry_regime']=p.get('entry_regime')
             if kind=='exit': p['exit_regime']=snapshot
+        if not hasattr(e,'cost_ledger'):e.cost_ledger=new_ledger(now)
+        observe_costs(e.cost_ledger,kind,p,event.get('trade'),x,bid,ask,previous_pending,e.cfg.fee_pct)
     return x
 
 def checkpoint_failed_exit(e,now):
@@ -251,7 +260,7 @@ async def feed():
                             if event and event.get('rejection') and previous_pending:event['rejection'].setdefault('signal_id',previous_pending.get('signal_id'))
                             if event:
                                 record_timing(e,now,qt,due,started)
-                                execution=enrich_execution(e,event,now,bid,ask,qt)
+                                execution=enrich_execution(e,event,now,bid,ask,qt,previous_pending)
                                 if execution is not None: execution.update(position=e.position,trade=event.get('trade'))
                                 persist(e,event.get('trade'),event.get('rejection'),execution)
                             elif prior_risk != (e.risk_halt,e.pending,e.enabled):
@@ -358,7 +367,7 @@ async def depth_feed():
                             if event and event.get('rejection') and previous_pending:event['rejection'].setdefault('signal_id',previous_pending.get('signal_id'))
                             if event:
                                 record_timing(e,now,qt,due,started)
-                                execution=enrich_execution(e,event,now,bid,ask,qt)
+                                execution=enrich_execution(e,event,now,bid,ask,qt,previous_pending)
                                 persist(e,event.get('trade'),event.get('rejection'),execution)
                             else: checkpoint_failed_exit(e,now)
                     depth_compute.append((time.perf_counter()-batch_started)*1000)
@@ -495,7 +504,12 @@ async def dashboard_stats(period:str='24h'):
         return result
 @app.get('/status')
 async def status():
-    return {'version':'1.3.22-main-regime-compound','hourly_regime':hourly.snapshot(nowms()),'warmup':dict(warmup_status,bars={f'{tf}m':len(f.bars) for tf,f in frames.items()}),'japan_session':{'entry_open':japan_allowed(nowms()),'timezone':'Asia/Tokyo','window':'09:00–15:30 weekdays incl. lunch'},'usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':[account_state(e,*((depth_market['bid'],depth_market['ask']) if uses_depth(e) else (market['bid'],market['ask']))) for e in engines.values()]}
+    asof=nowms()
+    accounts=[account_state(e,*((depth_market['bid'],depth_market['ask']) if uses_depth(e) else (market['bid'],market['ask']))) for e in engines.values()]
+    for a in accounts:
+        a.pop('cost_ledger',None)
+        if a.get('main_candidate'):a.update(main_metrics(a,asof))
+    return {'version':'1.3.26-trading-costs','asof_ms':asof,'hourly_regime':hourly.snapshot(asof),'warmup':dict(warmup_status,bars={f'{tf}m':len(f.bars) for tf,f in frames.items()}),'japan_session':{'entry_open':japan_allowed(nowms()),'timezone':'Asia/Tokyo','window':'09:00–15:30 weekdays incl. lunch'},'usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':accounts}
 @app.get('/analytics')
 async def trading_analytics(start_ms:int,end_ms:int,bucket:int=60,mode:str='all',direction:str='all',group:str='all',tf:str='1m',breakdown:str='timeline',format:str='json',combine:bool=False):
     if not (0<=start_ms<end_ms<=253402300799000 and end_ms-start_ms<=31*86400000): raise HTTPException(400,'Choose a date range of up to 31 days')

@@ -26,7 +26,7 @@ def values(payload,now):
 def fetch(mid,now):
     end=now//HOUR*HOUR
     args=dict(market_id=mid,resolution='1h',start_timestamp=(end-20*HOUR)//1000,end_timestamp=(end-1)//1000,count_back=20,set_timestamp_to_end='false',merge_mark_price='false')
-    req=urllib.request.Request(HOST+'/api/v1/candles?'+urlencode(args),headers={'User-Agent':'LighterBot-paper/1.3.22'})
+    req=urllib.request.Request(HOST+'/api/v1/candles?'+urlencode(args),headers={'User-Agent':'LighterBot-paper/1.3.23'})
     with urllib.request.urlopen(req,timeout=8) as r:data=json.loads(r.read(1024*1024))
     return values(data,now)
 
