@@ -10,15 +10,15 @@ from test_v323 import snapshot,frames
 class Main33(unittest.TestCase):
     def tearDown(self):hourly.current=None
     def test_inventory(self):
-        self.assertEqual(len(MAIN_MODES),33)
-        for rank,mode in enumerate(MAIN_MODES[26:],27):
+        self.assertEqual(len(MAIN_MODES),40)
+        for rank,mode in enumerate(MAIN_MODES[26:33],27):
             parent=MAIN_MODES[rank-12];self.assertEqual(SPECS[mode].legs,SPECS[parent].legs);self.assertEqual(ATR_CAPS[mode],2.)
             p=make(mode,Settings());self.assertEqual(p.state()['hourly_filters']['atr14_max_exclusive_pct'],2.)
             self.assertFalse(p.enabled);self.assertEqual(p.balance,1100)
         for mode,(cap,weekdays) in SMA_COMBOS.items():
             p=make(mode,Settings());self.assertEqual(p.state()['hourly_filters']['atr14_max_exclusive_pct'],cap);self.assertEqual(p.state()['sma_filters']['weekdays_only'],weekdays);self.assertEqual(p.balance,1100);self.assertFalse(p.enabled)
     def test_atr_cap(self):
-        for mode in MAIN_MODES[26:]:
+        for mode in MAIN_MODES[26:33]:
             p=make(mode,Settings());snapshot(BEFORE,1.9999,55,.3);self.assertEqual(p.entry_leg(BEFORE),0)
             snapshot(BEFORE,2.,55,.3);self.assertIsNone(p.entry_leg(BEFORE))
             snapshot(OPEN,1.99,55,.3);self.assertEqual(p.entry_leg(OPEN),1 if mode in USA_COMBOS else None)

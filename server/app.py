@@ -28,7 +28,17 @@ from v321 import NEW_MODES as V321_MODES, MAIN_MODES, SessionPaper, make as make
 from v319 import LongTrendPaper, long_flags
 from strategy import load_csv, aggregate, patterns, extended_patterns, profitable_patterns, backtest, backtest_tr, TR_TARGET_FRACTION, MICRO_TARGET_FRACTION
 
-ROOT=Path(os.environ.get('LIGHTERBOT_DATA',Path(__file__).resolve().parents[1]/'data')).resolve(); ROOT.mkdir(parents=True,exist_ok=True)
+import study334 as study
+if not study.ACTIVE and os.getenv('LIGHTERBOT_OFFLINE')!='1':
+    raise RuntimeError('Use INSTALL.sh to launch the isolated paper334 instance')
+from v321 import ALWAYS_328
+SELECTED=set(study.SPEC['controls'])|set(study.TESTS)|set(ALWAYS_328)
+ROOT=Path(os.environ.get('LIGHTERBOT_DATA',Path(__file__).resolve().parents[1]/'data')).resolve()
+if study.ACTIVE:ROOT=ROOT/'paper334'
+ROOT.mkdir(parents=True,exist_ok=True)
+if study.ACTIVE and not (ROOT/'active_strategies.json').exists():
+    if (ROOT/'lighterbot.sqlite3').exists():raise RuntimeError('Missing paper334 manifest')
+    (ROOT/'active_strategies.json').write_text(json.dumps(dict(schema=1,active_modes=study.SPEC['old'])))
 DATASET_ROOT = (Path(__file__).resolve().parents[1] / 'data').resolve()
 DB_PATH=ROOT/'lighterbot.sqlite3'
 DB=sqlite3.connect(DB_PATH); DB.execute('PRAGMA journal_mode=WAL')
@@ -74,11 +84,19 @@ for m,e in engines.items():
         if saved.get('cost_ledger',{}).get('schema')==1:e.cost_ledger=saved['cost_ledger']
 def uses_depth(e):return isinstance(e,DepthPaper) and (not isinstance(e,MixedPaper) or e.depth_execution())
 def set_regime(e,snapshot):
+    if hasattr(e,"slope_scale"):
+        e.current_regime=study.scaled_regime(e,frames[15].bars)
+        return
     if isinstance(e,MixedPaper):e.set_regimes(snapshot)
     e.current_regime=snapshot[e.regime_key]['regime'] if isinstance(e,TrendPaper) else snapshot[MULTI_TF]['regime']
 def account_state(e,bid=None,ask=None):
     d=e.state(bid,ask);d['display_name']=label321(e.mode) if e.mode in V321_MODES else label(e.mode)
     if not hasattr(e,'cost_ledger'):e.cost_ledger=new_ledger(nowms())
+    if study.ACTIVE:
+        t=study.TESTS.get(e.mode,{})
+        d.update(study_group='PF paus' if e.mode in study.SPEC['paused'] else t.get('kind','Always' if e.mode in ALWAYS_328 else 'Kontroll' if e.mode in SELECTED else 'Arhiiv'),recommended=e.mode in SELECTED,study_ref=t.get('ref'),study_guard=t.get('guard'))
+        if 0<(d.get('main_rank') or 0)<=33:d['display_name']=f"MAIN {d['main_rank']} · "+d['display_name']
+        if t.get('guard'):d['exit_model']='2 ATR14 '+t['guard']
     d['cost_ledger']=deepcopy(e.cost_ledger)
     d['trading_costs']=cost_summary(e.cost_ledger,e.trades,e.position is not None)
     return d
@@ -90,6 +108,7 @@ HOST='https://mainnet.zklighter.elliot.ai'; WS='wss://mainnet.zklighter.elliot.a
 def nowms(): return time.time_ns()//1000000
 DB.executescript('''CREATE TABLE IF NOT EXISTS execution_events(id INTEGER PRIMARY KEY,mode TEXT NOT NULL,ts INTEGER NOT NULL,payload TEXT NOT NULL); CREATE INDEX IF NOT EXISTS execution_mode_id ON execution_events(mode,id);''')
 minute_history=deque(reversed(DB.execute('SELECT * FROM candles ORDER BY ts DESC LIMIT 3915').fetchall()),maxlen=LIMIT)
+if study.ACTIVE:study.update_minutes(minute_history)
 regimes=MarketRegime(list(minute_history)[-1600:], slopes=tuple(float(os.environ.get(f'LIGHTERBOT_MA{n}_SLOPE_PCT',default)) for n,default in ((20,'.030'),(50,'.020'),(100,'.010'))), max_spread=float(os.environ.get('LIGHTERBOT_MA_SIDEWAYS_SPREAD_PCT','.10')))
 # Existing writer contract is unchanged. Add query indexes without deleting history.
 with DB:
@@ -282,6 +301,7 @@ async def feed():
                             closed=frames[1].closed;ops=[]
                             if closed:
                                 regimes.append(closed);minute_history.append(closed);ops.append(('candle',*closed))
+                                if study.ACTIVE:study.update_minutes(minute_history)
                             regime_snapshot=regimes.snapshot(now)
                             current_regime=regime_snapshot[MULTI_TF]['regime']
                             for e in engines.values():
@@ -385,6 +405,14 @@ async def depth_feed():
                     e.watch=None
             await asyncio.sleep(5)
 
+async def adaptive_worker():
+    while True:
+        try:
+            mid=market['market_id']
+            if mid is not None and not study.ready(nowms())['adaptive']:
+                study.adaptive=await asyncio.to_thread(study.fetch_adaptive,mid,nowms())
+        except Exception as exc:log.warning('Adaptive ATR history: %s',exc)
+        await asyncio.sleep(30)
 async def hourly_worker():
     # Separate read-only exchange candles; never fabricate bars or use open hourly candles.
     while True:
@@ -428,6 +456,7 @@ async def warmup_worker():
                 replacements[tf]=fresh
             if replacements:
                 minute_history.clear();minute_history.extend(merged)
+                if study.ACTIVE:study.update_minutes(minute_history)
                 regimes=MarketRegime(merged[-1600:],slopes=regimes.slopes,max_spread=regimes.max_spread)
                 frames.update(replacements)
                 snap=regimes.snapshot(nowms());ops=[]
@@ -465,7 +494,7 @@ async def lifespan(app):
              sum(e.risk_halt is not None for e in engines.values()),
              sum(e.position is not None for e in engines.values()))
     log.info('Paper startup active modes: %s', ', '.join(m for m,e in engines.items() if e.enabled) or 'none')
-    tasks=[asyncio.create_task(f()) for f in (feed,depth_feed,warmup_worker,hourly_worker)] if os.environ.get('LIGHTERBOT_OFFLINE')!='1' else []
+    tasks=[asyncio.create_task(f()) for f in (feed,depth_feed,warmup_worker,hourly_worker,*([adaptive_worker] if study.ACTIVE else []))] if os.environ.get('LIGHTERBOT_OFFLINE')!='1' else []
     watcher=asyncio.create_task(monitor(tasks))
     try: yield
     finally:
@@ -487,6 +516,14 @@ _dashboard_cache={}
 @app.get('/dashboard/', include_in_schema=False)
 async def dashboard():
     return FileResponse(Path(__file__).with_name('dashboard.html'), media_type='text/html', headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"})
+@app.get('/study334/parameters')
+async def parameters334():
+    if not study.ACTIVE:raise HTTPException(404)
+    return study.TESTS
+@app.get('/dashboard/study')
+async def study_page():
+    if not study.ACTIVE:raise HTTPException(404)
+    return FileResponse(Path(__file__).with_name('study.html'),media_type='text/html',headers={'Cache-Control':'no-store'})
 @app.get('/dashboard/system')
 async def dashboard_system():
     return {'memory':memory_status()}
@@ -509,7 +546,7 @@ async def status():
     for a in accounts:
         a.pop('cost_ledger',None)
         if a.get('main_candidate'):a.update(main_metrics(a,asof))
-    return {'version':'1.3.27-main33-sma-atr-cap','asof_ms':asof,'hourly_regime':hourly.snapshot(asof),'warmup':dict(warmup_status,bars={f'{tf}m':len(f.bars) for tf,f in frames.items()}),'japan_session':{'entry_open':japan_allowed(nowms()),'timezone':'Asia/Tokyo','window':'09:00–15:30 weekdays incl. lunch'},'usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':accounts}
+    return {'study_control_group':'study' if study.ACTIVE else None,'recommended_count':len(SELECTED) if study.ACTIVE else None,'version':'1.3.34-study' if study.ACTIVE else '1.3.28-main50b-always','study_ready':study.ready(asof) if study.ACTIVE else {},'asof_ms':asof,'hourly_regime':hourly.snapshot(asof),'warmup':dict(warmup_status,bars={f'{tf}m':len(f.bars) for tf,f in frames.items()}),'japan_session':{'entry_open':japan_allowed(nowms()),'timezone':'Asia/Tokyo','window':'09:00–15:30 weekdays incl. lunch'},'usa_session':session_status(nowms()),'market_regime':regimes.snapshot(nowms()),'paper_only':True,'market':dict(market,stale=nowms()-market['quote_ms']>cfg.max_quote_age_ms),'depth_market':dict(depth_market,stale=nowms()-depth_market['quote_ms']>cfg.max_quote_age_ms,max_entry_slippage_pct=ENTRY_SLIP_PCT,minimum_fill_fraction=MIN_FILL),'accounts':accounts}
 @app.get('/analytics')
 async def trading_analytics(start_ms:int,end_ms:int,bucket:int=60,mode:str='all',direction:str='all',group:str='all',tf:str='1m',breakdown:str='timeline',format:str='json',combine:bool=False):
     if not (0<=start_ms<end_ms<=253402300799000 and end_ms-start_ms<=31*86400000): raise HTTPException(400,'Choose a date range of up to 31 days')
@@ -614,10 +651,17 @@ async def control(mode:str,action:str):
     return result
 @app.post('/paper/group/{group}/{action}')
 async def control_group(group:str,action:str,confirm:bool=False):
-    if group not in GROUPS or action not in ('start','stop','close','reset'):
+    # Legacy clients send group=all. Starting a study must only enable its planned cohort.
+    batch=study.ACTIVE and group in ('study334','study') and action in ('start','stop')
+    planned_start=study.ACTIVE and action=='start' and (batch or group in GROUPS)
+    if planned_start:
+        now=nowms()
+        if not all(m['connected'] and now-m['quote_ms']<=cfg.max_quote_age_ms for m in (market,depth_market)) or not hourly.snapshot(now)['ready'] or min(len(f.bars) for f in frames.values())<206 or not all(study.ready(now)[str(tf)] for tf in (30,45,60)):
+            raise HTTPException(409,'Waiting for current feeds and closed candles')
+    if not batch and (group not in GROUPS or action not in ('start','stop','close','reset')):
         raise HTTPException(404,'Unknown group or action')
     if writer.error or storage_fault: raise HTTPException(503,'Storage unavailable')
-    selected=[e for e in engines.values() if group_matches(e.mode,group)]
+    selected=[e for e in engines.values() if (e.mode in SELECTED if batch else group_matches(e.mode,group) and (not planned_start or e.mode in SELECTED))]
     changed=[]; skipped=[]; ops=[]
     if action=='reset':
         if not confirm: raise HTTPException(400,'Reset starts a new account run and keeps trade history; pass confirm=true explicitly')
@@ -826,3 +870,8 @@ async def test(req:BacktestRequest):
     async with lock:
         try: return await asyncio.to_thread(run_test,req,cfg)
         except ValueError as exc: raise HTTPException(400,str(exc))
+
+@app.get('/study334/patterns/{mode}')
+async def patterns334(mode:str):
+    if not study.ACTIVE or mode not in engines:raise HTTPException(404)
+    return await asyncio.to_thread(study.pattern_report,DB_PATH,mode,engines[mode].run_started_ms)

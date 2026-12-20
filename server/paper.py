@@ -93,6 +93,7 @@ class Paper:
 
     @property
     def target_fraction(self):
+        if hasattr(self,"opt_target"):return self.opt_target
         return MICRO_TARGET_FRACTION if self.base_mode == ALL_CLOSE_MICRO_DEPTH else TR_TARGET_FRACTION
 
     @property
@@ -113,7 +114,7 @@ class Paper:
 
     @property
     def stop_basis(self):
-        return 'atr14' if self.experiment['atr14_mult'] is not None else 'max_tr_atr5' if self.tr_hybrid else 'atr5'
+        return 'atr'+str(self.experiment.get('atr_period',14)) if self.experiment['atr14_mult'] is not None else 'max_tr_atr5' if self.tr_hybrid else 'atr5'
 
     def restore_state(self, d):
         """Restore the last durable paper snapshot; never replay an old entry signal."""
@@ -157,6 +158,14 @@ class Paper:
             detector = extended_pattern_at if self.base_mode in EXTENDED_MODES else pattern_at
             names = EXTENDED_NAMES if self.base_mode in EXTENDED_MODES else PATTERN_NAMES
             code,lo,hi=frame.detector(self.base_mode in EXTENDED_MODES) if frame is not None else detector(np.asarray(self.bars,dtype=float),len(self.bars)-1)
+            # MAIN 50B shares the exact six-pattern baseline with MAIN 49.
+            # Only consult the extended winner if no original signal exists.
+            extra=getattr(self,'original_first_codes',())
+            if not code and extra:
+                alt,low,high=frame.detector(True) if frame is not None else extended_pattern_at(np.asarray(self.bars,dtype=float),len(self.bars)-1)
+                if alt in extra:
+                    code,lo,hi=alt,low,high
+                    names=EXTENDED_NAMES
             if code:
                 s=1 if code>0 else -1
                 style="close" if self.base_mode in CLOSE_MODES else "breakout"
@@ -192,11 +201,15 @@ class Paper:
                         if self.adaptive_micro: self.watch.update(sl_multiplier=self.micro_sl_mult,sl_cost_mean_pct=self.micro_mean_cost_pct,sl_cost_samples=len(self.micro_cost_samples))
 
                 if self.watch and self.experiment['atr14_mult'] is not None:
-                    a=frame.atr(14) if frame is not None else atr14(self.bars)
+                    from research import wilder
+                    n=self.experiment.get('atr_period')
+                    a=wilder(self.bars[-100:],n) if n else (frame.atr(14) if frame is not None else atr14(self.bars))
                     if a is None or a<=0:
                         self.watch=None;self.signal_event['reason']='atr14_warmup'
                     else:
                         self.watch.update(stop_distance=a*self.experiment['atr14_mult'],signal_atr14=a)
+                if self.watch and 'stop_distance' in self.watch and self.experiment['atr14_mult'] is None:
+                    self.watch['stop_distance']*=getattr(self,'stop_scale',1.)
                 if frame is not None and frame.closed:
                     signal_id=f'{self.mode}:{frame.closed[0]}'
                     self.signal_event['signal_id']=signal_id
@@ -216,7 +229,9 @@ class Paper:
             target_fraction=self.target_fraction if self.tr_scalping else dist*self.cfg.rr/fill
             if self.experiment['rr'] is not None: target_fraction=dist*self.experiment['rr']/fill
             return tr_levels(fill,side,dist,target_fraction)
-        stop=q['stop']; rr=self.experiment['rr'] or self.cfg.rr
+        stop=q['stop']
+        if hasattr(self,'stop_scale'):stop=fill+(stop-fill)*self.stop_scale
+        rr=self.experiment['rr'] or self.cfg.rr
         return stop,fill+side*rr*side*(fill-stop)
 
     def _local_candle(self, ts, price, allowed):
@@ -448,6 +463,12 @@ class TrendPaper(Paper):
     @property
     def effective_slip_pct(self): return self.cfg.extra_slip_pct+self.variant_slip_pct
 
+    def mark(self,bid,ask,now=None):
+        super().mark(bid,ask,now)
+        if getattr(self,'guard',None) and now is not None and self.position and bid and ask:
+            from study334 import protect
+            protect(self,now,bid if self.position['side']==1 else ask)
+
     @property
     def regime_key(self): return f'{self.timeframe}m_ma'
 
@@ -529,8 +550,11 @@ class TrendPaper(Paper):
                 self.deferred=None
             return event
         s=q['side']
+        guard=getattr(self,'guard',None)
+        dist=2*(atr14(self.bars[-15:] if hasattr(self,"slope_scale") else self.bars[-100:]) or 0.) if guard else 0
         reason=None
-        if not self.enabled or self.risk_halt:reason='strategy_disabled'
+        if guard and dist<=0:reason='atr_warmup'
+        elif not self.enabled or self.risk_halt:reason='strategy_disabled'
         elif self.signal_side(self.current_regime)!=s or not self.allows_side(s):reason='entry_filter_changed'
         elif now>q['due']+self.cfg.max_quote_age_ms:reason='quote_timeout'
         elif now<q['due'] or quote_ms<q['due']:return None
@@ -546,6 +570,7 @@ class TrendPaper(Paper):
             return dict(event='entry_skipped',rejection=dict(mode=self.mode,reason=reason,reasons=[reason],rejected_ms=now,signal_ms=q['signal_ms'],signal_id=q['signal_id'],pattern=q['pattern'],side='long' if s==1 else 'short',timeframe=self.timeframe,trend_signal_regime=q['signal_regime'],extra_slippage_pct=self.effective_slip_pct))
         f=qty*fill*fee;self.balance-=f
         self.position=dict(side=s,entry=fill,qty=qty,stop=None,target=None,entry_fee=f,entry_ms=now,pattern=q['pattern'],entry_signal=q['signal_price'],entry_delay_ms=now-q['signal_ms'],entry_style='trend',timeframe=self.timeframe,run_started_ms=self.run_started_ms,signal_id=q['signal_id'],trend_signal_regime=q['signal_regime'],trend_entry_regime=self.current_regime,trend_model=self.regime_key,extra_slippage_pct=self.effective_slip_pct)
+        if guard:self.position.update(stop=fill-s*dist,initial_stop=fill-s*dist,guard_distance=dist)
         self.init_excursion(now);self.mark(bid,ask,now)
         return dict(event='entry')
 

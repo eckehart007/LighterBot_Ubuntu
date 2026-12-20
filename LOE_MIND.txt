@@ -1,0 +1,145 @@
+LIGHTERBOT 1.3.34   |   BTC   |   AINULT PAPER   |   20.12.2026
+
+Paigaldus Ubuntu serverisse
+
+Eeldus on sama server, peatatud lighterbot.service, olemasolev /opt/LighterBot_Ubuntu/.venv
+ja vana andmebaas /var/lib/private/lighterbot/lighterbot.sqlite3. Säilita eelmise testi varukoopia.
+Kopeeri LighterBot_Paper_1_3_34.zip WinSCP-ga /root alla. Käivita root-kasutajana ühe korra
+
+cd /root && python3 -m zipfile -e LighterBot_Paper_1_3_34.zip . && bash LighterBot_Paper_1_3_34/INSTALL.sh
+
+Installer kontrollib paketti ja katsetab ajutises kaustas kontode tööd. Ta lisab olemasolevale teenusele
+90-paper334.conf faili ja käivitab teenuse. Vana kood jääb alles. Uus kood asub
+/opt/LighterBot_Ubuntu/paper334/server ja andmed /var/lib/lighterbot334/paper334/lighterbot.sqlite3
+(DynamicUser puhul juurkasutajale /var/lib/private/lighterbot334/paper334/lighterbot.sqlite3).
+Service jääb seotuks aadressiga 127.0.0.1 ja pordiga 8001. Ära ava porti avalikku võrku.
+Algse teenuse muud seaded ja automaatkäivituse olek säilivad. Git pull ei uuenda eraldi paper334 kausta.
+
+START.sh ootab kuni ligikaudu 7,5 minutit, kuni mõlemad hinnavood, tunninäitajad, ATR ja
+vähemalt 206 suletud küünalt igal ajaraamil on valmis. Eduka käivituse tunnus on
+PAPER 1.3.34 | enabled 276 / 276
+Kui soojendus kestab kauem, vaata kõigepealt logi ja korda ainult START.sh käsku.
+journalctl -u lighterbot.service -n 40 --no-pager
+bash /root/LighterBot_Paper_1_3_34/START.sh
+Kordamine ei lähtesta kontosid. See lülitab uuesti sisse käsitsi peatatud valitud kontod.
+Riskipiirile jõudnud kontod jäävad seisma. Tavalisel teenuse taaskäivitusel taastuvad salvestatud olekud.
+20 päeva ajalugu ootavad vaid neli adaptiivset varianti. Puuduva sisendi korral neile uusi sisenemisi ei tehta.
+
+Vaade ja tulemused
+
+Ava sama SSH-tunneli kaudu /dashboard/study. Kui tunnelit pole, käivita oma arvuti PowerShellis
+ssh -N -L 8001:127.0.0.1:8001 root@SERVERI_IP
+Asenda SERVERI_IP serveri aadressiga. Ava brauseris http://127.0.0.1:8001/dashboard/study
+Tavavaade ja kulud on /dashboard all.
+Windowsi C# klient on paketi windows/ kaustas. Ava see oma arvutis, mitte Ubuntu serveris.
+.NET 8 SDK olemasolul käivita windows\START.bat või BUILD.bat, mille järel käivita
+windows\bin\Release\net8.0-windows\LighterBot.exe. Aadressiks jäta http://127.0.0.1:8001.
+Klient avab Paper Study vaate, näitab valitud kontosid, WR/PF/DD-d, kulusid, signaalinihet ja võrdlusi.
+Klient uuendab vaadet iga 5 sekundi järel. Start plan käivitab ainult uuringuks valitud kontod.
+Server kaitseb arhiivikontosid ka vana kliendi grupistardi puhul. Üksikkonto käsitsi start jääb lubatuks.
+C# lähtekood ja serveri API leping on üle vaadatud, kuid Windowsi kompileerimist ei ole siin keskkonnas tehtud.
+Kui klient ei käivitu, kasuta veebivaadet. Serveri käivitamine ei sõltu C# kliendist.
+Serveri RAM-i ja kettaruumi jälgi käskudega free -h ja df -h /var/lib. Jälgi logis writer queue_depth ja healthy.
+Kui paper tuleb peatada, kasuta systemctl stop lighterbot.service. Avatud paberpositsioonid säilivad.
+Tagasiminek vana koodi juurde peatab teenuse ja eemaldab ainult selle paketi systemd lisaseade.
+bash /root/LighterBot_Paper_1_3_34/ROLLBACK.sh
+Teenust automaatselt tagasi ei käivitata. Vanas andmebaasis oli 27 avatud paberpositsiooni.
+Enne vana teenuse taaskäivitamist arvesta vahepealse turuandmete lüngaga.
+
+Katse sisu
+
+481 saadaolevast kontost käivitatakse 276. Ülejäänud 205 on uues andmebaasis välja lülitatud.
+Vanad saldod, positsioonid ja ajalugu jäävad algsesse andmebaasi. Kõik uued kontod alustavad nulltehinguga.
+103 vana võrdlusstrateegiat sisaldavad MAIN 1–33, Extended Shorti, Early Bothi, Ribbon V4.1,
+Profit Depthi ja kombosid. Lisanduvad 7 MAIN 49 ja 50B varianti versioonist 1.3.28 ning 166 uut varianti.
+Nimekiri on failis KONTOD.csv. Uute variantide täpsed seaded on server/study334.json failis ja /study334/parameters all.
+
+41 OPT katset vastavad 20.12 V4 registri katse-ID-dele. Stress14 märgib 14 varianti, mis läbisid
+ajaloolise 0,018% testi. Nende SIM-andmed kirjeldavad 2026. aasta 1. jaanuari kuni 9. septembrit
+0,012% kuluga. Paperi tootlus arvutatakse uutest hindadest. Algversioonid ja üksnes ATR-i muudatused on eraldi.
+MAIN 27 / 352169 kasutab 0,20%, MACD 6/18/3 ja ER 0,10. MAIN 29 / 211789 kasutab 0,40%,
+Non-USA osas 1m ilma MACD-ta, 1,5-kordset stopikaugust ja ER 0,10.
+23 ATR-võrdlust hõlmavad MAIN 16, 24, 27 ja 29. Adaptiivne variant võrdleb viimast suletud tunni
+TR-i protsenti eelneva 480 tunni mediaaniga. 30m ja 45m põhinevad järjestikustel suletud minutitel.
+MAIN 8A–D ja 27A, MAIN 34–48 ning 43C USA / 45E Non-USA ja eraldi variandid on omaette.
+MAIN 49 on kuue põhimustriga Always Depth. MAIN 50B kasutab 6 + 11 mustrit 1/2/3/5/15m.
+Algsetel mustritel on eelis. 50B jätab lisamustritest välja -5, 6, -9, 18.
+Uued trendikaitsed kasutavad 1m peal 2 × ATR14 kaugust täitmise ajal. Trail liigutab stoppi soodsas suunas.
+Algse trendi väljumine jääb toimima. Trendikontod kasutavad parimat hinda ja kogust, Depth kasutab orderiraamatut.
+Kõigi strateegiate automaatne mustrite ümbervalimine ja ML ei ole sisse lülitatud. Muster valitakse edasiseks
+testiks eraldi treeningperioodi põhjal. Reaalaja tulemuste järgi töötava konto reegleid jooksvalt ei muudeta.
+
+Arvestus
+
+MAIN 1–33 ja nendega seotud OPT, ATR ning 8A–D ja 27A alustavad 1000 USDC ja 100 USDC reserviga
+ning kasutavad rolling7. Teised alustavad 1000 USDC-ga. Vaata tootlust protsentides.
+10% langus tipust käivitab konto peatamise. Täitmishinna tõttu võib tegelik langus olla suurem.
+Viivitus on 300 ms pluss voo ja töötluse viivitus. Sügavuse piir 0,005% ja minimaalne täitmine 50%.
+Kulu sisaldub hinnas. Mõne trendivariandi nimeline lisanihe säilib. TP miinimumi filtriga uued katsed
+kasutavad võrdlusväärtust 0,0064% korrutatuna katse kordajaga. Seda summat ei lahutata teist korda.
+Lisatasu on vaikimisi 0. Funding puudub. Andmelünkade ajaks tehinguid ei leiutata.
+Paberpositsioonid on virtuaalsed ning kontod kasutavad sama turgu üksteisest sõltumatult.
+Ajaloolise simulaatori ja paperi täitmine ning ATR-i soojendus võivad erineda. Võrdle sama ajavahemikku.
+5m ja 15m filtrid sisaldavad ka kombosid, milles vastav ajaraam on üks osa.
+Mustrite tabelis on ainult antud jooksu suletud tehingud. Kui kahjumeid ei ole, jääb PF määramata.
+Ühe mustri eemaldamise mõju tuleb eraldi uuesti simuleerida, sest avatud positsioon võib järgmise signaali blokeerida.
+
+Kontrollimine paketi kaustas
+/opt/LighterBot_Ubuntu/.venv/bin/python check334.py
+PYTHONPATH=server:tests /opt/LighterBot_Ubuntu/.venv/bin/python -m unittest discover -s tests
+
+PF-valik 13.–20.12.2026
+Paus tähendab väljajätmist rühma study334 ühisstardist. Käsitsi saab neid kontosid käivitada.
+Salvestatud tulemused ja optimeerija valikud säilivad. Grupistart on piiratud soovitatud kontodega. Üksikkonto saab endiselt käsitsi valida.
+PF alla 0,80 vähemalt 30 suletud tehinguga, kummalgi perioodil vähemalt 10 ja mõlemas netokahjum.
+PF alla 0,20 vähemalt 15 suletud tehinguga, kummalgi perioodil vähemalt 5 ja mõlemas netokahjum.
+Piir on 18.12.2026 kell 00.00 Tallinnas. Üle piiri ulatuvad tehingud lähevad ainult üldtulemusse.
+PF_valik.csv näitab 306 suletud tehingutega kontot. Uusi ja optimeeritud variante hinnatakse eraldi.
+Profit Depth 15m ilma Shooting Starita ja Always Depth 15m ilma Hammerita on kaks lisakatset.
+Mõlemal filtril on vaid 9 varasemat näidet. Võrdle algsega samal ajal, tulusus võib ka langeda.
+See on värske paigaldus peatatud algse teenuse peale. Kui paper329.conf, paper330.conf, paper331.conf, paper332.conf või paper333.conf lisaseade juba töötab,
+peata esmalt eelmine test ja kasuta selle enda ROLLBACK.sh skripti. Vana andmebaasi ei muudeta.
+
+V12.1 TOP 3 – uus nupp vaates /dashboard/study
+Kõik kolm on eraldi 15m kontod. Võrdluseks kuvatakse algse 15m konto tulemus.
+#772 ja #775 avavad ainult short-positsioone. SMA20/50/100 viie küünla languse
+miinimumid on vastavalt 0,015/0,010/0,005% ja 0,0225/0,015/0,0075%.
+Hind peab sulguma alla SMA20. Fikseeritud stop on 2 × viimase 14 TR-i lihtkeskmine täitmishinnast.
+#792 avab mõlemat suunda. SMA100 viie küünla muutuse lävi on 0,020% vastavas suunas.
+Eraldi hinnastoppi ei ole. Kõigil kehtib trendi lõpu väljumine ja konto DD kaitse.
+Uus positsioon avatakse signaali tekkimisel. Juba käivat trendi stardil ei osteta ega müüda.
+Paper kasutab reaalaja hinnapakkumisi ja koguse kontrolli. V12.1 simulatsioon kasutas
+järgmise tehingutega sekundi avahinda ning arvestuslikku kulu. Tulemused võivad erineda.
+
+Profit Depth · 5 paari (PD12)
+Vaates /dashboard/study vali nupp „Profit Depth · 5 paari” ja seejärel soovi korral ajaraam.
+Igal ajaraamil on kaks uut eraldi 1000 USDC kontot. „Full” on 2026 kontrollperioodi
+suurima tootlusega põhifiltri läbinud muudetud seadistus vastaval ajaraamil.
+„Paar” kasutab samu seadeid ja muudab üksnes sisenemist. Paaril puudub oma Full-tulemus.
+3m ja 15m puhul oli parim üldtulemus algvariandil. Kõik viis algvarianti on samuti töös.
+Δ pp näitab vahet sama ajaraami algvariandiga. Üldnupp „Profit Depth” näitab ka muid kombinatsioone.
+PROFIT_DEPTH.csv sisaldab mõlema variandi aluseks olnud Full-katse ID-d ja parameetreid.
+1m, 2m ja 5m lubavad mõlemat suunda. 3m ja 15m lubavad ainult lühikesi positsioone.
+Kõik paarid töötavad ööpäev läbi, kuue algmustriga ja kasumis küünla sulgumisel liikuva stopiga.
+Close ootab mustriküünla sulgumist. Breakout ootab lisaks selle piiri saavutamist.
+Mõlemal rakendub pärast signaali 300 ms viivitus ning tegeliku orderiraamatu mahu kontroll.
+Minimaalne TP põhineb paperi 0,0064% kuluhinnangul. Seda kulu ei lahutata teist korda.
+Paperi 10% DD piir, täitmine ja kulud võivad anda CUDA 20% DD piiriga simulatsioonist erineva tulemuse.
+Võrdle paari samal ajavahemikul. Kontrolli netotootlust, DD-d, PF-i, tehingute arvu, tagasilükkamisi,
+signaalinihet ja kulusid. Reale vajutades näed mustrite tulemusi ja osalisi täitmisi.
+
+MAIN 50B valik – kasutaja 15 valitud Full katset
+Vali /dashboard/study vaates nupp „50B · valitud 15”. Kontode numbrid on samad, mis MAIN50B_33.html aruandes.
+1m: #1, #2, #6, #7, #11. 2m: #12, #13, #17, #18, #22. 3m: #23, #24, #28, #29, #33.
+Igal katsel on sõltumatu 1000 USDC algkapital, 1× notionaali ülempiir, 10% DD kaitse,
+300 ms seadistatud viivitus, tegelik orderiraamat, osalised täitmised ja 24/7 mõlemad suunad.
+Sisenemine on Breakout. Kuus algmustrit on eelisjärjekorras, lisaks 11 algses Full-katses valitud
+mustrit. SL liigub iga täieliku küünla sulgumisel soodsas suunas ka siis, kui tehing on kahjumis.
+Täpsed RR, risk, puhver ja minimaalne TP kordaja on MAIN50B_VALIK.csv failis.
+Algvariandid #1, #12 ja #23 kasutavad eraldi TP-kulufiltriga kontosid. Varasemad kolm MAIN 50B
+kontot on samal ajal võrdluseks, kuna neil puudus minimaalne TP-kulufilter.
+Minimaalne TP kasutab senise paperi 0,0064% kuluhinnangut. Tegelik täitmiskulu ja signaalinihe
+arvutatakse reaalaja sündmustest ning 0,015% simuleeritud kulu ei lahutata teist korda.
+MAIN50B_VALIK.csv sisaldab varasema Bitstampi simulatsiooni 2026 kontrollperioodi
+(01.01–09.09) tootlust ning 0,015% juures DD peatuse infot. Need ei ole paperi prognoosid.
+Kõik 5 valitud 2m varianti jõudsid selles 0,015% kuluga 10% DD piiri testis peatuseni.

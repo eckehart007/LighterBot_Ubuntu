@@ -1,0 +1,307 @@
+﻿Konto;Tehinguid;PF;N 13–17;USDC 13–17;N 18–20;USDC 18–20;Otsus;Piir
+v319_ribbon_v4_1_long_slip0_15m;1;0.0;1;-1.051;0;0.0;Jätkab;
+v319_ribbon_v4_1_long_slip001_15m;1;0.0;1;-1.251;0;0.0;Jätkab;
+v319_ribbon_v4_1_long_slip0025_15m;1;0.0;1;-1.55;0;0.0;Jätkab;
+v319_ribbon_v4_1_with_early_short_slip0_15m;4;0.0;3;-14.199;1;-21.018;Jätkab;
+v319_ribbon_v4_1_with_early_short_slip001_15m;4;0.0;3;-14.796;1;-21.206;Jätkab;
+v319_ribbon_v4_1_with_early_short_slip0025_15m;4;0.0;3;-15.691;1;-21.489;Jätkab;
+v319_early_v3_0_with_early_short_slip0025_15m;6;0.011220469476595087;5;-20.484;1;-21.384;Juba arhiivis;
+v319_ribbon_v4_1_with_early_short_slip0025_5m;16;0.01139703738473481;9;-26.503;7;-28.569;Paus;PF < 0,20
+v319_early_v3_1_with_early_short_slip0025_15m;5;0.01284402125094254;4;-15.213;1;-21.499;Juba arhiivis;
+v319_early_v3_4_with_early_short_slip0025_15m;5;0.01284402125094254;4;-15.213;1;-21.499;Juba arhiivis;
+v319_early_v3_0_with_early_short_slip001_15m;6;0.018829103934087876;5;-19.005;1;-21.116;Juba arhiivis;
+v319_ribbon_v4_1_with_early_short_slip001_5m;16;0.02121291492041698;9;-23.858;7;-26.64;Paus;PF < 0,20
+v319_early_v3_1_with_early_short_slip001_15m;5;0.021484501501077304;4;-14.022;1;-21.223;Juba arhiivis;
+v319_early_v3_4_with_early_short_slip001_15m;5;0.021484501501077304;4;-14.022;1;-21.223;Juba arhiivis;
+v319_early_v3_0_with_early_short_slip0_15m;6;0.024220800750072373;5;-18.019;1;-20.936;Juba arhiivis;
+v319_early_v3_1_with_early_short_slip0_15m;5;0.027574130216069144;4;-13.228;1;-21.038;Juba arhiivis;
+v319_early_v3_4_with_early_short_slip0_15m;5;0.027574130216069144;4;-13.228;1;-21.038;Juba arhiivis;
+v319_ribbon_v4_1_with_early_short_slip0_5m;16;0.030481538797048166;9;-22.091;7;-25.346;Paus;PF < 0,20
+v319_early_v3_0_long_slip0025_15m;3;0.06990064663283363;3;-6.413;0;0.0;Juba arhiivis;
+v319_ribbon_v4_1_long_slip0025_5m;6;0.0813629563539861;4;-4.315;2;-3.016;Jätkab;
+v319_early_v3_0_long_slip001_15m;3;0.12392185572061888;3;-5.518;0;0.0;Juba arhiivis;
+v319_early_v3_0_with_early_short_slip0025_5m;20;0.14000197187555463;10;-38.164;10;-24.682;Juba arhiivis;PF < 0,20
+v319_ribbon_v4_1_long_slip001_5m;6;0.14616860431183876;4;-3.12;2;-2.423;Jätkab;
+v319_early_v3_4_with_early_short_slip0025_5m;18;0.14908458849194564;9;-31.162;9;-27.657;Juba arhiivis;PF < 0,20
+v319_early_v3_1_with_early_short_slip0025_5m;18;0.15417475349261459;9;-31.071;9;-25.471;Juba arhiivis;PF < 0,20
+v319_early_v3_0_with_early_short_slip001_5m;20;0.16149830396484038;10;-35.261;10;-21.917;Juba arhiivis;PF < 0,20
+v319_early_v3_0_long_slip0_15m;3;0.16604638837543073;3;-4.921;0;0.0;Juba arhiivis;
+profitable_patterns_breakout_depth_15m;22;0.16997682036213477;13;-12.793;9;-5.575;Juba arhiivis;PF < 0,20
+v319_early_v3_4_with_early_short_slip001_5m;18;0.17116143682111065;9;-28.529;9;-25.166;Juba arhiivis;PF < 0,20
+v319_early_v3_1_with_early_short_slip001_5m;18;0.17744478997399238;9;-28.438;9;-22.968;Juba arhiivis;PF < 0,20
+v319_early_v3_0_with_early_short_slip0_5m;20;0.17884063663990804;10;-33.322;10;-20.06;Juba arhiivis;PF < 0,20
+v319_early_v3_4_with_early_short_slip0_5m;18;0.1888486014443443;9;-26.771;9;-23.494;Juba arhiivis;PF < 0,20
+v319_early_v3_1_with_early_short_slip0_5m;18;0.1961343960985424;9;-26.68;9;-21.288;Juba arhiivis;PF < 0,20
+v319_ribbon_v4_1_long_slip0_5m;6;0.20898300321051602;4;-2.322;2;-2.027;Jätkab;
+v321_ema9_20_macd_exit_15m;8;0.2210984611109707;5;-15.738;3;-0.453;Juba arhiivis;
+v319_usa_profitable_v2_3m;21;0.24959322749953536;18;-6.975;3;-1.148;Juba arhiivis;
+v319_usa_selected_patterns_5m;8;0.27565367441415695;6;-6.245;2;1.088;Juba arhiivis;
+v319_early_v3_1_long_slip0025_15m;2;0.3125029188186713;2;-1.066;0;0.0;Juba arhiivis;
+v319_early_v3_4_long_slip0025_15m;2;0.3125029188186713;2;-1.066;0;0.0;Juba arhiivis;
+v319_usa_selected_patterns_15m;5;0.3510710967977099;5;-3.624;0;0.0;Juba arhiivis;
+v319_early_v3_0_long_slip0025_5m;10;0.4067569945475568;5;-16.242;5;0.744;Juba arhiivis;
+profitable_patterns_close_depth_15m;58;0.43754330001119507;33;-16.383;25;-11.05;Juba arhiivis;PF < 0,80
+v319_early_v3_0_long_slip0025;75;0.4414778338130066;51;-64.822;24;-17.047;Juba arhiivis;PF < 0,80
+v319_early_v3_1_long_slip0025;62;0.4437704548179594;41;-68.676;21;-13.58;Juba arhiivis;PF < 0,80
+v319_early_v3_4_long_slip0025;61;0.46601757910494057;40;-62.637;21;-13.418;Juba arhiivis;PF < 0,80
+v319_early_v3_0_long_slip001_5m;10;0.4725799716480062;5;-14.765;5;2.226;Juba arhiivis;
+v319_japan_bullish_short_3m;27;0.47347706390667155;22;-4.393;5;-2.38;Juba arhiivis;
+all_patterns_close_depth_long_only_usa_session_3m;96;0.4785535473316022;76;-29.319;20;0.521;Juba arhiivis;
+v319_early_v3_4_long_slip0025_5m;8;0.48716448309363747;4;-9.08;4;-2.187;Juba arhiivis;
+v319_early_v3_1_long_slip001;62;0.5184776178300955;41;-57.15;21;-7.877;Juba arhiivis;PF < 0,80
+v319_early_v3_0_long_slip0_5m;10;0.5243319027684876;5;-13.78;5;3.217;Juba arhiivis;
+v319_early_v3_0_long_slip001;75;0.5323640605840226;51;-50.404;24;-10.573;Juba arhiivis;PF < 0,80
+v319_early_v3_1_long_slip0025_5m;8;0.5467032165638218;4;-8.987;4;0.112;Juba arhiivis;
+v319_early_v3_4_long_slip001;61;0.5503364231605209;40;-51.321;21;-7.671;Juba arhiivis;PF < 0,80
+v319_early_v3_4_long_slip001_5m;8;0.5599515751714291;4;-7.89;4;-1.001;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip0025_15m;8;0.5664988974656249;7;4.536;1;-27.973;Juba arhiivis;
+v319_early_v3_1_long_slip0;62;0.5786766056624183;41;-49.387;21;-3.974;Juba arhiivis;PF < 0,80
+v319_japan_always_5m;47;0.5788764385744329;40;-20.86;7;1.329;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip001_15m;8;0.5971249145961541;7;6.641;1;-27.721;Juba arhiivis;
+v319_ribbon_v4_1_long_slip0025;50;0.6002714571437856;32;-35.847;18;-2.238;Paus;PF < 0,80
+v319_early_v3_0_long_slip0;75;0.6100826346245711;51;-40.669;24;-6.117;Juba arhiivis;PF < 0,80
+v321_main25_sma_v31_5m;13;0.610901900613157;7;-9.632;6;-7.748;Jätkab;
+v321_main26_sma_v31_5m;13;0.610901900613157;7;-9.632;6;-7.748;Jätkab;
+v319_early_v3_4_long_slip0_5m;8;0.616095926765572;4;-7.096;4;-0.208;Juba arhiivis;
+v319_early_v3_4_long_slip0;61;0.6166807747316934;40;-43.71;21;-3.74;Juba arhiivis;PF < 0,80
+v319_early_v3_0_with_extended_short_slip0_15m;8;0.6187386081534675;7;8.047;1;-27.553;Juba arhiivis;
+v319_ribbon_v4_1_with_extended_short_slip0025_15m;6;0.6189157318349272;5;9.452;1;-28.11;Jätkab;
+profitable_patterns_close_depth_5m;151;0.6217649394185216;90;-26.857;61;-6.411;Juba arhiivis;PF < 0,80
+v319_early_v3_1_long_slip001_15m;2;0.6271426903610534;2;-0.466;0;0.0;Juba arhiivis;
+v319_early_v3_4_long_slip001_15m;2;0.6271426903610534;2;-0.466;0;0.0;Juba arhiivis;
+v319_early_v3_1_with_extended_short_slip0025_15m;7;0.6287461220730118;6;9.942;1;-28.123;Juba arhiivis;
+v319_early_v3_4_with_extended_short_slip0025_15m;7;0.6287461220730118;6;9.942;1;-28.123;Juba arhiivis;
+v319_early_v3_1_long_slip001_5m;8;0.6353632460599274;4;-7.797;4;1.303;Juba arhiivis;
+v319_ribbon_v4_1_with_extended_short_slip001_15m;6;0.6445509998405644;5;10.961;1;-27.84;Jätkab;
+v321_main23_sma_v31_5m;11;0.6605693854247549;7;-9.632;4;-4.39;Jätkab;
+v321_main24_sma_v31_5m;11;0.6605693854247549;7;-9.632;4;-4.39;Jätkab;
+v319_early_v3_1_with_extended_short_slip001_15m;7;0.6609685360957986;6;11.755;1;-27.862;Juba arhiivis;
+v319_early_v3_4_with_extended_short_slip001_15m;7;0.6609685360957986;6;11.755;1;-27.862;Juba arhiivis;
+v319_ribbon_v4_1_with_extended_short_slip0_15m;6;0.6625622094978141;5;11.967;1;-27.66;Jätkab;
+v321_main13_hourly_regime_3m;67;0.6652886916499829;40;-24.487;27;4.311;Jätkab;
+v321_main15_hourly_regime_3m;67;0.6652886916499829;40;-24.487;27;4.311;Jätkab;
+all_patterns_close_micro_balanced_depth_5m;680;0.6663011385648174;415;-28.235;265;-19.379;Juba arhiivis;PF < 0,80
+v319_usa_hybrid;335;0.6763911196583325;267;-28.657;68;-9.886;Juba arhiivis;PF < 0,80
+all_patterns_close_aggressive_bullish_depth;422;0.6795152628586076;261;-17.597;161;-14.162;Juba arhiivis;PF < 0,80
+v319_sideways_pattern_close_hybrid;96;0.6833517776067711;56;-2.513;40;-3.959;Juba arhiivis;PF < 0,80
+v319_early_v3_1_with_extended_short_slip0_15m;7;0.683609570435901;6;12.965;1;-27.687;Juba arhiivis;
+v319_early_v3_4_with_extended_short_slip0_15m;7;0.683609570435901;6;12.965;1;-27.687;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip0025_5m;22;0.6866919251985922;12;-8.531;10;-19.052;Juba arhiivis;
+v319_extended_short_profit_depth_1_slip0025;213;0.6883356304751469;173;-67.067;40;-33.24;Paus;PF < 0,80
+v321_ema9_20_pullback_macd_5m;70;0.6977833212467065;50;-40.849;20;16.131;Juba arhiivis;
+v319_early_v3_1_long_slip0_5m;8;0.7051079425425211;4;-7.003;4;2.1;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip0025_3m;43;0.7207523881122049;29;13.709;14;-55.529;Juba arhiivis;
+all_patterns_close_micro_aggressive_depth_5m;677;0.7209404147087674;415;-32.684;262;-17.617;Juba arhiivis;PF < 0,80
+v319_early_v3_4_with_extended_short_slip0025_5m;20;0.7211389021105015;11;-1.313;9;-22.092;Juba arhiivis;
+v319_ribbon_v4_1_with_extended_short_slip0025_5m;18;0.721848616452292;11;3.489;7;-23.006;Jätkab;
+v319_ribbon_v4_1_long_slip001;50;0.723104445542484;32;-26.546;18;2.999;Jätkab;
+v319_profit_depth_strong_bullish_secure_0_3m;25;0.7324764067656215;16;-11.186;9;2.615;Juba arhiivis;
+v319_profit_depth_strong_bullish_unknown_secure_0_3m;25;0.7324764067656215;16;-11.186;9;2.615;Juba arhiivis;
+v319_strong_bearish_close_micro_aggressive_3m;138;0.7324777259424357;99;-5.855;39;-5.19;Juba arhiivis;PF < 0,80
+all_patterns_close_defensive_depth_5m;680;0.7366763522588843;415;-18.628;265;-22.12;Juba arhiivis;PF < 0,80
+all_patterns_breakout_defensive_depth_15m;117;0.7379259219498818;67;-4.842;50;-4.724;Juba arhiivis;PF < 0,80
+v319_early_v3_1_with_extended_short_slip0025_5m;20;0.7420441505701955;11;-1.219;9;-19.823;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip001_5m;22;0.7464517724561485;12;-4.96;10;-16.177;Juba arhiivis;
+v319_extended_short_profit_depth_3_slip0025;275;0.7484402711101737;167;-64.374;108;-33.465;Paus;PF < 0,80
+v319_japan_selected_patterns;195;0.7526394181931705;158;-14.211;37;0.511;Juba arhiivis;
+v319_japan_selected_patterns_5m;50;0.7565451451561942;38;-7.244;12;0.316;Juba arhiivis;
+pattern_close_hybrid_depth_5m;428;0.7631939577497928;270;-36.341;158;-17.199;Juba arhiivis;PF < 0,80
+all_patterns_close_balanced_depth_5m;680;0.7691273404422954;415;-14.561;265;-22.944;Juba arhiivis;PF < 0,80
+v319_usa_all_close_3m;199;0.7741920695691017;161;-22.693;38;-0.963;Juba arhiivis;PF < 0,80
+v321_profit_depth_macd_exit_5m;218;0.7770920530137877;135;-44.951;83;-2.926;Juba arhiivis;PF < 0,80
+v320_profit_depth_without_hammer_3m;271;0.7804478582845725;172;-47.047;99;-18.879;Juba arhiivis;PF < 0,80
+v319_early_v3_4_with_extended_short_slip001_5m;20;0.780496606680124;11;1.983;9;-19.504;Juba arhiivis;
+v320_profit_depth_engulfing_only_3m;201;0.7841247439072951;124;-20.485;77;-31.773;Juba arhiivis;PF < 0,80
+v319_ribbon_v4_1_with_extended_short_slip001_5m;18;0.7857595155201449;11;6.801;7;-21.003;Jätkab;
+all_patterns_close_aggressive_depth_5m;676;0.7874470015116729;415;-28.264;261;-21.588;Juba arhiivis;PF < 0,80
+v319_early_v3_0_with_extended_short_slip0_5m;22;0.7906272170443451;12;-2.573;10;-14.244;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip001_3m;43;0.7940312834563372;29;22.559;14;-51.924;Juba arhiivis;
+v319_ribbon_v4_1_with_extended_short_slip0025_3m;35;0.7979956660530435;22;19.375;13;-44.955;Jätkab;
+v320_profit_depth_selected_three_3m;251;0.7989353923231202;159;-32.924;92;-23.0;Juba arhiivis;PF < 0,80
+v319_early_v3_4_with_extended_short_slip0025_3m;36;0.802743653534878;24;22.09;12;-47.626;Juba arhiivis;
+v320_profit_depth_secure_selected_three_3m;251;0.803824958527324;159;-32.522;92;-23.71;Juba arhiivis;
+v319_early_v3_1_with_extended_short_slip0025;102;0.80425959897577;68;-25.615;34;-14.333;Juba arhiivis;
+v319_early_v3_1_with_extended_short_slip001_5m;20;0.8044653070266053;11;2.078;9;-17.221;Juba arhiivis;
+v319_early_v3_0_with_early_short_slip0025;139;0.8050026792617244;87;-22.128;52;-20.781;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip0025;115;0.8062638923869695;78;-21.267;37;-17.966;Juba arhiivis;
+all_patterns_close_aggressive_depth_long_only_usa_session;254;0.8148807830915799;202;-6.46;52;-6.796;Juba arhiivis;
+v319_early_v3_1_with_extended_short_slip0025_3m;37;0.8156989358044845;25;24.349;12;-48.46;Juba arhiivis;
+v319_extended_short_profit_depth_1_slip001;288;0.8222415530322055;178;-9.321;110;-52.328;Jätkab;
+v321_profit_depth_macd_exit_3m;353;0.8239014952444178;226;-35.222;127;-16.424;Juba arhiivis;
+v319_early_v3_4_with_extended_short_slip0_5m;20;0.8239983618272717;11;4.186;9;-17.766;Juba arhiivis;
+all_patterns_close_depth_15m;225;0.8244609049324122;134;-9.722;91;-19.485;Juba arhiivis;
+v319_ribbon_v4_1_long_slip0;50;0.8249058103309911;32;-20.296;18;6.562;Jätkab;
+all_patterns_close_depth_5m;631;0.8288614795567707;390;-33.321;241;-22.253;Juba arhiivis;
+v319_early_v3_4_with_extended_short_slip0025;101;0.8315880773238105;67;-19.305;34;-14.164;Juba arhiivis;
+v319_early_v3_0_long_slip0025_3m;21;0.832595702693091;13;2.572;8;-9.223;Juba arhiivis;
+v319_ribbon_v4_1_with_extended_short_slip0_5m;18;0.8331291784920287;11;9.015;7;-19.658;Jätkab;
+v321_main05_hybrid_1m;522;0.8331517984432711;375;-39.538;147;-11.315;Jätkab;
+all_patterns_close_sideways_depth;149;0.8359120183251202;93;-1.523;56;-3.793;Juba arhiivis;
+v321_profit_depth_macd_combined_3m;281;0.8371019196834696;179;-32.467;102;-7.221;Juba arhiivis;
+v319_early_v3_1_with_early_short_slip0025;121;0.8382154258990123;72;-17.037;49;-17.315;Juba arhiivis;
+profitable_patterns_v2_depth_3m;149;0.8419912717293575;97;-13.353;52;3.303;Juba arhiivis;
+profit_transition_long_only;191;0.8488394078272098;120;-5.69;70;-10.216;Juba arhiivis;
+v319_early_v3_1_with_extended_short_slip0_5m;20;0.850308772606001;11;4.281;9;-15.474;Juba arhiivis;
+always_depth_15m;71;0.8530049884151057;43;-24.899;28;8.184;Jätkab;
+all_patterns_close_depth_long_only_usa_session;247;0.853134808787121;196;-6.373;51;-6.088;Juba arhiivis;
+v319_usa_selected_patterns;65;0.8606219549827233;54;-3.84;11;0.592;Juba arhiivis;
+v319_early_v3_4_with_early_short_slip0025;120;0.8655505363632914;71;-10.672;49;-17.164;Juba arhiivis;
+profitable_patterns_v2_depth_15m;23;0.866945744780333;14;0.343;9;-2.472;Juba arhiivis;
+v321_main09_macd_long_5m;200;0.8714335546635592;118;-29.264;82;2.055;Jätkab;
+v321_profit_depth_macd_confirmation_3m;249;0.872844016995647;158;-37.699;91;4.125;Juba arhiivis;
+v319_early_v3_0_with_early_short_slip0025_3m;41;0.8792519343621369;26;35.779;15;-51.953;Juba arhiivis;
+v321_main16_hourly_regime_3m;88;0.8831519446869576;50;-18.584;38;9.175;Jätkab;
+v321_main27_main16_atr_max2;88;0.8831519446869576;50;-18.584;38;9.175;Jätkab;
+all_patterns_close_aggressive_bullish_depth_5m;104;0.8912360375946082;68;0.585;36;-4.44;Juba arhiivis;
+profit_depth_3m;301;0.892012380999042;191;-23.219;110;-11.55;Jätkab;
+profit_3m;250;0.8931142810953064;152;-16.165;98;-13.654;Juba arhiivis;
+v320_profit_depth_short_only_3m;209;0.8945828039140996;142;-35.226;67;11.96;Juba arhiivis;
+v320_profit_depth_secure_original_3m;301;0.8969191981166524;191;-22.39;110;-11.505;Juba arhiivis;
+all_patterns_close_micro_defensive_depth_15m;230;0.9022010980416213;135;0.342;95;-4.775;Juba arhiivis;
+v321_main07_aggressive_long_1m;440;0.9026781243770854;310;-17.73;130;-7.484;Jätkab;
+v319_usa_always;208;0.9043086529141448;163;-24.817;45;12.525;Juba arhiivis;
+tr_hybrid_profit_15m;60;0.9050350189586366;38;-0.739;22;-3.715;Juba arhiivis;
+v319_extended_short_profit_depth_3_slip001;283;0.9095096213971308;173;-9.782;110;-21.492;Jätkab;
+v321_main06_all_close_long_1m;433;0.910155325772568;304;-17.628;129;-6.755;Jätkab;
+v321_main12_hourly_regime_3m;83;0.9133242891099065;49;-15.216;34;8.79;Jätkab;
+v321_main14_hourly_regime_3m;83;0.9133242891099065;49;-15.216;34;8.79;Jätkab;
+v321_main10_hourly_regime_3m;104;0.9157556741162434;63;-4.199;41;-4.579;Jätkab;
+v321_main11_hourly_regime_3m;104;0.9157556741162434;63;-4.199;41;-4.579;Jätkab;
+v321_main22_main18_low_vol_2m;109;0.9163891614447497;59;-15.807;50;7.976;Jätkab;
+v321_main33_main22_atr_max2;109;0.9163891614447497;59;-15.807;50;7.976;Jätkab;
+v321_main02_usa_shooting_star_only_3m;210;0.9185778052029185;126;-17.968;84;0.572;Jätkab;
+tr_hybrid_profit_depth_15m;79;0.9211571756421959;48;-6.703;31;1.969;Juba arhiivis;
+v321_main04_selected_1m;251;0.9269952794660623;162;-15.216;89;-0.254;Jätkab;
+profit_depth_5m;173;0.9278990027408243;119;-45.391;53;29.674;Jätkab;
+v321_main03_excluding_usa_no_shooting_star_3m;186;0.9351267246831443;108;-11.447;78;-0.846;Jätkab;
+v321_main21_main18_low_vol_2m;109;0.9360549290346266;59;-15.807;50;9.818;Jätkab;
+v321_main32_main21_atr_max2;109;0.9360549290346266;59;-15.807;50;9.818;Jätkab;
+v319_early_v3_1_long_slip0_15m;2;0.9367242920630756;2;-0.067;0;0.0;Juba arhiivis;
+v319_early_v3_4_long_slip0_15m;2;0.9367242920630756;2;-0.067;0;0.0;Juba arhiivis;
+v321_main01_excluding_usa_3m;205;0.9377956750789879;122;-13.444;83;0.896;Jätkab;
+v319_extended_short_profit_depth_4_slip0025;85;0.9405087185308847;63;-7.437;22;-1.039;Jätkab;
+v320_profit_depth_bearish_engulfing_short_3m;135;0.9442795696074596;90;-15.422;45;7.151;Juba arhiivis;
+v321_main08_profit_long_1m;289;0.945000117612545;186;-35.958;103;21.076;Jätkab;
+v319_early_v3_1_with_extended_short_slip001;102;0.9450454928275637;68;-5.562;34;-4.584;Juba arhiivis;
+pattern_close_hybrid_depth_15m;131;0.9472342155168508;79;-5.703;52;0.727;Juba arhiivis;
+v321_main20_main17_low_vol_2m;109;0.9480374318071031;59;-15.374;50;10.506;Jätkab;
+v321_main31_main20_atr_max2;109;0.9480374318071031;59;-15.374;50;10.506;Jätkab;
+v319_japan_all_close_short_15m;14;0.9535530582375095;13;1.421;1;-1.964;Juba arhiivis;
+v321_profit_depth_macd_zero_3m;186;0.9535959588467933;133;-15.382;53;6.585;Juba arhiivis;
+v321_main18_main16_usa_3m;103;0.9558896331029927;59;-15.807;44;11.924;Jätkab;
+v321_main29_main18_atr_max2;103;0.9558896331029927;59;-15.807;44;11.924;Jätkab;
+v321_main19_main17_low_vol_2m;109;0.9677070261260459;59;-15.374;50;12.349;Jätkab;
+v321_main30_main19_atr_max2;109;0.9677070261260459;59;-15.374;50;12.349;Jätkab;
+v319_early_v3_0_with_early_short_slip001_3m;41;0.9684490482016105;26;43.867;15;-47.867;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip001;115;0.9691781425501133;78;1.876;37;-7.414;Juba arhiivis;
+v319_extended_short_profit_depth_1_slip0;291;0.9725178842725819;180;17.636;111;-26.307;Jätkab;
+v319_extended_short_profit_depth_8_slip0025;84;0.9753862002827238;60;1.231;24;-4.629;Jätkab;
+v319_usa_profit_long;102;0.9781333751716479;78;-25.165;24;23.321;Juba arhiivis;
+v319_early_v3_4_with_extended_short_slip001;101;0.979184409918438;67;0.577;34;-4.342;Juba arhiivis;
+v319_profit_depth_bullish_secure_0_15m;9;0.9800422333478124;7;-1.654;2;1.266;Juba arhiivis;
+all_patterns_breakout_sideways_depth;81;0.9822669638598401;58;-2.069;23;1.797;Juba arhiivis;
+v319_japan_profit_5m;41;0.9871443155431336;34;0.995;7;-1.592;Juba arhiivis;
+v319_early_v3_0_with_early_short_slip001;139;0.9886769122574919;87;3.701;52;-5.885;Juba arhiivis;
+v321_main17_main16_usa_3m;103;0.98957354262329;59;-15.374;44;14.456;Jätkab;
+v321_main28_main17_atr_max2;103;0.98957354262329;59;-15.374;44;14.456;Jätkab;
+v319_early_v3_0_long_slip001_3m;21;0.9897149224065672;13;6.49;8;-6.862;Juba arhiivis;
+atr5_profit_depth_15m;79;0.9950008357595044;48;-1.219;31;0.953;Juba arhiivis;
+v319_extended_short_profit_depth_5_slip0025;74;0.9965605633752314;55;6.143;19;-6.58;Jätkab;
+v319_ribbon_v4_1_with_early_short_slip0025_3m;33;1.0045507466911712;19;41.568;14;-41.067;Jätkab;
+v319_early_v3_4_with_early_short_slip0025_3m;34;1.0048218358175622;21;44.342;13;-43.797;Juba arhiivis;
+v319_early_v3_1_with_early_short_slip001;121;1.0069210198874274;72;4.391;49;-3.081;Juba arhiivis;
+profit_depth_15m;66;1.0137626056879998;40;-36.771;25;47.298;Jätkab;
+v319_early_v3_1_with_early_short_slip0025_3m;35;1.0175505352130538;22;46.651;13;-44.642;Juba arhiivis;
+v319_japan_selected_patterns_3m;83;1.0198756427398394;70;-2.409;13;3.064;Juba arhiivis;
+all_patterns_close_aggressive_bullish_depth_15m;41;1.0202520434419537;26;-1.096;15;1.359;Juba arhiivis;
+atr5_profit_15m;60;1.02699959630112;38;2.339;22;-1.221;Juba arhiivis;
+v319_early_v3_0_with_early_short_slip0_3m;41;1.0344174596586841;26;49.293;15;-45.096;Juba arhiivis;
+v319_ribbon_v4_1_with_extended_short_slip0025;90;1.0412412292421913;59;8.733;31;-2.472;Jätkab;
+v319_early_v3_4_with_early_short_slip001;120;1.0418302292685897;71;10.592;49;-2.827;Juba arhiivis;
+v319_ribbon_v4_1_long_slip0025_3m;12;1.0424342320237716;6;8.176;6;-7.501;Jätkab;
+all_patterns_close_defensive_depth_15m;230;1.0505029991396302;135;3.952;95;-1.54;Juba arhiivis;
+v319_extended_short_profit_depth_3_slip0;288;1.0567815237784401;177;12.476;111;5.616;Jätkab;
+v319_early_v3_1_with_extended_short_slip0;102;1.0594188846774129;68;8.032;34;2.198;Juba arhiivis;
+v319_ribbon_v4_1_with_early_short_slip0025;108;1.0754298071316;63;17.613;45;-5.532;Jätkab;
+v319_extended_short_profit_depth_9_slip0025;100;1.085883011097341;67;-14.678;33;28.945;Jätkab;
+v319_early_v3_4_with_extended_short_slip0;101;1.0976019992014;67;14.053;34;2.486;Juba arhiivis;
+v319_japan_sideways_short_5m;5;1.0982363435910842;5;0.175;0;0.0;Juba arhiivis;
+v319_ribbon_v4_1_with_early_short_slip001_3m;33;1.0997104191606075;19;47.5;14;-37.046;Jätkab;
+v319_early_v3_4_with_early_short_slip001_3m;34;1.1007995477233885;21;50.92;13;-40.119;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip0;115;1.1064046250336024;78;17.605;37;-0.03;Juba arhiivis;
+v319_japan_bullish_short;42;1.1098503479001987;33;3.091;9;-1.92;Juba arhiivis;
+v319_early_v3_0_long_slip0_3m;21;1.113027185068045;13;9.11;8;-5.276;Juba arhiivis;
+v319_early_v3_1_with_early_short_slip001_3m;35;1.1159013419039;22;53.559;13;-40.976;Juba arhiivis;
+profit_15m;49;1.1281930873382089;31;-14.293;17;36.483;Juba arhiivis;
+all_patterns_close_balanced_depth_15m;230;1.1301170374471552;135;6.182;95;0.614;Juba arhiivis;
+v319_japan_all_close_short_5m;67;1.1357525547546112;55;-0.156;12;5.104;Juba arhiivis;
+v319_japan_sideways_short;9;1.1437124737268198;9;0.302;0;0.0;Juba arhiivis;
+v319_early_v3_0_with_early_short_slip0;139;1.1474288766718774;87;21.294;52;4.623;Juba arhiivis;
+v319_early_v3_1_with_early_short_slip0;121;1.1475957044961416;72;18.932;49;6.875;Juba arhiivis;
+tr_profit_defensive_depth_15m;79;1.1612495610476743;48;-1.18;31;3.951;Juba arhiivis;
+v319_early_v3_0_with_extended_short_slip0_3m;43;1.163163376351728;29;28.501;14;-10.658;Juba arhiivis;
+tr_hybrid_profit_defensive_depth_15m;79;1.166208517958177;48;-1.241;31;4.141;Juba arhiivis;
+tr_profit_balanced_depth_15m;79;1.166754070598711;48;-2.059;31;5.091;Juba arhiivis;
+tr_hybrid_profit_balanced_depth_15m;79;1.166870300914705;48;-2.161;31;5.245;Juba arhiivis;
+v319_ribbon_v4_1_with_extended_short_slip001_3m;33;1.1681797538506793;21;27.589;12;-12.303;Jätkab;
+v319_ribbon_v4_1_with_early_short_slip0_3m;33;1.1693157508705943;19;51.472;14;-34.331;Jätkab;
+v319_early_v3_4_with_early_short_slip0_3m;34;1.1711598347356078;21;55.326;13;-37.632;Juba arhiivis;
+v319_extended_short_profit_depth_4_slip001;87;1.1784939126047917;65;16.222;22;5.656;Jätkab;
+v319_early_v3_4_with_early_short_slip0;120;1.1870852958879667;71;25.018;49;7.196;Juba arhiivis;
+v319_early_v3_1_with_early_short_slip0_3m;35;1.1882662911540725;22;58.188;13;-38.496;Juba arhiivis;
+all_patterns_close_aggressive_depth_15m;229;1.1885566918546022;134;9.03;95;6.751;Juba arhiivis;
+v319_profit_depth_bullish_transition_secure_0_15m;44;1.2071415708428772;24;-21.576;19;46.776;Juba arhiivis;
+v319_extended_short_profit_depth_8_slip001;87;1.2099129093118213;63;22.457;24;2.625;Jätkab;
+atr5_profit_aggressive_depth_15m;79;1.213316849048611;48;1.123;31;5.292;Juba arhiivis;
+atr5_profit_balanced_depth_15m;79;1.2236353561459756;48;-0.688;31;4.582;Juba arhiivis;
+atr5_profit_defensive_depth_15m;79;1.2244079107582504;48;0.234;31;3.443;Juba arhiivis;
+v319_japan_bullish_short_5m;14;1.2289508620005056;14;1.954;0;0.0;Juba arhiivis;
+v319_usa_selected_patterns_3m;19;1.2310137065674553;16;3.291;3;-1.411;Juba arhiivis;
+v319_extended_short_profit_depth_5_slip001;76;1.2408336431842146;57;27.153;19;-0.883;Jätkab;
+v319_ribbon_v4_1_with_extended_short_slip001;90;1.2512258411138515;59;26.716;31;7.052;Jätkab;
+v319_ribbon_v4_1_with_extended_short_slip0_3m;33;1.2515747787624873;21;31.906;12;-9.903;Jätkab;
+v319_early_v3_4_with_extended_short_slip001_3m;36;1.255109755772096;24;29.468;12;-5.34;Juba arhiivis;
+v319_early_v3_1_with_extended_short_slip001_3m;37;1.2702841138024439;25;32.053;12;-6.12;Juba arhiivis;
+v319_profit_depth_transition_secure_0_15m;34;1.2905708657163946;16;-19.472;17;45.57;Juba arhiivis;
+v319_ribbon_v4_1_long_slip001_3m;12;1.297024546509262;6;9.992;6;-5.709;Jätkab;
+tr_hybrid_profit_aggressive_depth_15m;79;1.2993742854339885;48;0.604;31;8.419;Juba arhiivis;
+v319_extended_short_profit_depth_6_slip0025;68;1.3089412225200454;49;28.866;19;-3.129;Jätkab;
+v319_extended_short_profit_depth_9_slip001;102;1.3137266901207867;69;9.525;33;36.361;Jätkab;
+v319_extended_short_profit_depth_8_slip0;89;1.3151257441962931;65;27.823;24;7.595;Jätkab;
+v319_extended_short_profit_depth_4_slip0;87;1.3208244934400424;65;25.757;22;10.255;Jätkab;
+v319_ribbon_v4_1_with_early_short_slip001;108;1.3264374787128133;63;36.993;45;8.381;Jätkab;
+v319_early_v3_4_with_extended_short_slip0_3m;36;1.3472171853493544;24;34.414;12;-2.891;Juba arhiivis;
+v319_early_v3_1_with_extended_short_slip0_3m;37;1.3647925225384416;25;37.22;12;-3.67;Juba arhiivis;
+profit_transition_15m;25;1.404828523628899;12;-14.026;12;41.586;Juba arhiivis;
+trend_early_slip001;128;1.4066293357022135;73;62.784;55;1.932;Jätkab;
+v319_extended_short_profit_depth_7_slip0025;71;1.415871409244164;43;17.127;27;36.478;Jätkab;
+v319_ribbon_v4_1_with_extended_short_slip0;90;1.4254251626192065;59;38.88;31;13.639;Jätkab;
+v319_extended_short_profit_depth_5_slip0;76;1.4286928402269545;57;35.137;19;6.211;Jätkab;
+v319_extended_short_profit_depth_9_slip0;103;1.4663150812700592;70;16.065;33;46.793;Jätkab;
+v319_ribbon_v4_1_long_slip0_3m;12;1.4985055413919768;6;11.205;6;-4.508;Jätkab;
+trend_early_slip0025_short_only;67;1.5067582657935015;37;43.981;30;-5.763;Jätkab;
+v319_extended_short_profit_depth_2_slip0025;95;1.5178771829106932;56;25.518;38;53.863;Jätkab;
+trend_extended;80;1.525778591847906;54;54.252;26;12.91;Jätkab;
+v319_ribbon_v4_1_with_early_short_slip0;108;1.5414286437651161;63;50.114;45;18.061;Jätkab;
+v319_early_v3_4_long_slip0025_3m;14;1.5428440074253085;8;10.86;6;-0.63;Juba arhiivis;
+trend_adaptive_patterns_breakout_depth_5m;28;1.553316365247194;12;3.205;16;2.807;Juba arhiivis;
+v319_extended_short_profit_depth_6_slip001;70;1.5740708668890175;51;37.457;19;5.126;Jätkab;
+v319_early_v3_1_long_slip0025_3m;15;1.581640114445495;9;13.095;6;-1.387;Juba arhiivis;
+v319_japan_sideways_short_3m;4;1.6270826522459774;4;0.797;0;0.0;Juba arhiivis;
+trend_early;128;1.6461351485292326;73;78.39;55;13.907;Jätkab;
+v319_extended_short_profit_depth_7_slip001;71;1.6585999192538587;43;30.302;27;41.883;Jätkab;
+v319_japan_bullish_short_15m;4;1.7274913242125542;4;1.721;0;0.0;Juba arhiivis;
+v319_extended_short_profit_depth_2_slip001;95;1.7956562240621592;56;42.857;38;63.348;Jätkab;
+v319_extended_short_profit_depth_6_slip0;70;1.8427079028345728;51;46.622;19;9.173;Jätkab;
+v319_early_v3_4_long_slip001_3m;14;1.8641630434199599;8;13.289;6;1.193;Juba arhiivis;
+trend_extended_slip0025_short_only;40;1.8752754145992654;27;46.658;13;-0.136;Jätkab;
+v319_extended_short_profit_depth_7_slip0;71;1.8866266260174982;43;39.177;27;48.063;Jätkab;
+v319_early_v3_1_long_slip001_3m;15;1.9009816393422398;9;15.834;6;0.437;Juba arhiivis;
+trend_early_slip001_short_only;67;1.9617255284572521;37;55.603;30;3.664;Jätkab;
+v319_extended_short_profit_depth_2_slip0;95;2.046384563388421;56;54.575;38;72.456;Jätkab;
+v319_early_v3_4_long_slip0_3m;14;2.1128761800723685;8;14.912;6;2.415;Juba arhiivis;
+v319_early_v3_1_long_slip0_3m;15;2.158965317207518;9;17.664;6;1.66;Juba arhiivis;
+trend_extended_slip001_short_only;40;2.3045116706145286;27;55.14;13;3.984;Jätkab;
+trend_early_short_only;67;2.376872398538557;37;63.419;30;10.11;Jätkab;
+v319_japan_selected_patterns_15m;11;2.4929428835141865;11;7.936;0;0.0;Juba arhiivis;
+trend_extended_short_only;40;2.6632570260933637;27;60.829;13;6.776;Jätkab;

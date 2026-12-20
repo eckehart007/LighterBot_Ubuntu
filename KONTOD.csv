@@ -1,0 +1,482 @@
+﻿Käivitub;Rühm;Strateegia;Minutid;Algkapital USDC;ID;Kontrolli ID
+Jah;ATR;MAIN 16 · ATR1 / 20p;3;1100.0;v321_r29_gate16_atr1_median;v321_main16_hourly_regime_3m
+Jah;ATR;MAIN 16 · ATR14 · 30m · 0.7%;3;1100.0;v321_r29_gate16_atr30_0p7;v321_main16_hourly_regime_3m
+Jah;ATR;MAIN 16 · ATR14 · 45m · 0.5%;3;1100.0;v321_r29_gate16_atr45_0p5;v321_main16_hourly_regime_3m
+Jah;ATR;MAIN 16 · ATR14 · 45m · 0.7%;3;1100.0;v321_r29_gate16_atr45_0p7;v321_main16_hourly_regime_3m
+Jah;ATR;MAIN 16 · ATR14 · 60m · 0.7%;3;1100.0;v321_r29_gate16_atr60_0p7;v321_main16_hourly_regime_3m
+Jah;ATR;MAIN 24 · ATR1 / 20p;5;1100.0;v321_r29_gate24_atr1_median;v321_main24_sma_v31_5m
+Jah;ATR;MAIN 24 · ATR14 · 30m · 0.7%;5;1100.0;v321_r29_gate24_atr30_0p7;v321_main24_sma_v31_5m
+Jah;ATR;MAIN 24 · ATR14 · 45m · 0.5%;5;1100.0;v321_r29_gate24_atr45_0p5;v321_main24_sma_v31_5m
+Jah;ATR;MAIN 24 · ATR14 · 45m · 0.7%;5;1100.0;v321_r29_gate24_atr45_0p7;v321_main24_sma_v31_5m
+Jah;ATR;MAIN 24 · ATR14 · 60m · 0.2%;5;1100.0;v321_r29_gate24_atr60_0p2;v321_main24_sma_v31_5m
+Jah;ATR;MAIN 24 · ATR14 · 60m · 0.7%;5;1100.0;v321_r29_gate24_atr60_0p7;v321_main24_sma_v31_5m
+Jah;ATR;MAIN 27 · ATR1 / 20p;3;1100.0;v321_r29_gate27_atr1_median;v321_main27_main16_atr_max2
+Jah;ATR;MAIN 27 · ATR14 · 30m · 0.7%;3;1100.0;v321_r29_gate27_atr30_0p7;v321_main27_main16_atr_max2
+Jah;ATR;MAIN 27 · ATR14 · 45m · 0.5%;3;1100.0;v321_r29_gate27_atr45_0p5;v321_main27_main16_atr_max2
+Jah;ATR;MAIN 27 · ATR14 · 45m · 0.7%;3;1100.0;v321_r29_gate27_atr45_0p7;v321_main27_main16_atr_max2
+Jah;ATR;MAIN 27 · ATR14 · 60m · 0.2%;3;1100.0;v321_r29_gate27_atr60_0p2;v321_main27_main16_atr_max2
+Jah;ATR;MAIN 27 · ATR14 · 60m · 0.7%;3;1100.0;v321_r29_gate27_atr60_0p7;v321_main27_main16_atr_max2
+Jah;ATR;MAIN 29 · ATR1 / 20p;3 / 5;1100.0;v321_r29_gate29_atr1_median;v321_main29_main18_atr_max2
+Jah;ATR;MAIN 29 · ATR14 · 30m · 0.7%;3 / 5;1100.0;v321_r29_gate29_atr30_0p7;v321_main29_main18_atr_max2
+Jah;ATR;MAIN 29 · ATR14 · 45m · 0.5%;3 / 5;1100.0;v321_r29_gate29_atr45_0p5;v321_main29_main18_atr_max2
+Jah;ATR;MAIN 29 · ATR14 · 45m · 0.7%;3 / 5;1100.0;v321_r29_gate29_atr45_0p7;v321_main29_main18_atr_max2
+Jah;ATR;MAIN 29 · ATR14 · 60m · 0.4%;3 / 5;1100.0;v321_r29_gate29_atr60_0p4;v321_main29_main18_atr_max2
+Jah;ATR;MAIN 29 · ATR14 · 60m · 0.7%;3 / 5;1100.0;v321_r29_gate29_atr60_0p7;v321_main29_main18_atr_max2
+Jah;Always;MAIN 49 · Always Depth · Original 6 · 1m;1;1000;v321_main49_always_depth_1m;
+Jah;Always;MAIN 49 · Always Depth · Original 6 · 2m;2;1000;v321_main49_always_depth_2m;
+Jah;Always;MAIN 49 · Always Depth · Original 6 · 3m;3;1000;v321_main49_always_depth_3m;
+Jah;Always;MAIN 49 · Always Depth · Original 6 · 5m;5;1000;v321_main49_always_depth_5m;
+Jah;Always;MAIN 50 · Always Depth 5m;5;1000;v321_r29_m50;v321_main49_always_depth_5m
+Jah;Always;MAIN 50B · Always Depth · 15m;15;1000;v321_r29_m50b_15;always_depth_15m
+Jah;Always;MAIN 50B · Always Depth · 17 patterns · 1m;1;1000;v321_main50b_always_depth_1m;
+Jah;Always;MAIN 50B · Always Depth · 17 patterns · 2m;2;1000;v321_main50b_always_depth_2m;
+Jah;Always;MAIN 50B · Always Depth · 17 patterns · 3m;3;1000;v321_main50b_always_depth_3m;
+Jah;Always;MAIN 50B · Always Depth · 5m;5;1000;v321_r29_m50b_5;v321_main49_always_depth_5m
+Jah;Always;MAIN 51 · Always Depth 5m;5;1000;v321_r29_m51;v321_main49_always_depth_5m
+Jah;Always;MAIN 52 · Always Depth 5m;5;1000;v321_r29_m52;v321_main49_always_depth_5m
+Jah;Close;MAIN 34 · 1m USA;1;1000;v321_r29_m34;
+Jah;Close;MAIN 35 · 1m USA;1;1000;v321_r29_m35;
+Jah;Close;MAIN 36 · 1m USA;1;1000;v321_r29_m36;
+Jah;Close;MAIN 37 · 1m USA;1;1000;v321_r29_m37;
+Jah;Close;MAIN 38 · 15m 24/7;15;1000;v321_r29_m38;
+Jah;Close;MAIN 39 · 1m USA;1;1000;v321_r29_m39;
+Jah;Close;MAIN 40 · 1m USA;1;1000;v321_r29_m40;
+Jah;Close;MAIN 41 · 1m USA;1;1000;v321_r29_m41;
+Jah;Close;MAIN 42 · 1m 24/7;1;1000;v321_r29_m42;
+Jah;Close;MAIN 43 · 1m USA;1;1000;v321_r29_m43;
+Jah;Close;MAIN 43B · 1m USA;1;1000;v321_r29_m43b;v321_r29_m43
+Jah;Close;MAIN 43C · 1m USA;1;1000;v321_r29_m43c;v321_r29_m43
+Jah;Close;MAIN 44 · 1m 24/7;1;1000;v321_r29_m44;
+Jah;Close;MAIN 45 · 1m 24/7;1;1000;v321_r29_m45;
+Jah;Close;MAIN 45B · 1m 24/7;1;1000;v321_r29_m45b;v321_r29_m45
+Jah;Close;MAIN 45C · 1m 24/7;1;1000;v321_r29_m45c;v321_r29_m45
+Jah;Close;MAIN 45D · 1m 24/7;1;1000;v321_r29_m45d;v321_r29_m45
+Jah;Close;MAIN 45E · 1m 24/7;1;1000;v321_r29_m45e;v321_r29_m45
+Jah;Close;MAIN 45F · 1m 24/7;1;1000;v321_r29_m45f;v321_r29_m45
+Jah;Close;MAIN 46 · 1m 24/7;1;1000;v321_r29_m46;
+Jah;Close;MAIN 47 · 1m USA;1;1000;v321_r29_m47;
+Jah;Close;MAIN 48 · 1m USA;1;1000;v321_r29_m48;
+Jah;Kaitse;Early Both · 1m · ATR14 × 2 SL;1;1000;v321_r29_trend_earlysl;trend_early
+Jah;Kaitse;Early Both · 1m · ATR14 × 2 Trail;1;1000;v321_r29_trend_earlytrail;trend_early
+Jah;Kaitse;Early Short · 1m · ATR14 × 2 SL;1;1000;v321_r29_trend_early_short_onlysl;trend_early_short_only
+Jah;Kaitse;Early Short · 1m · ATR14 × 2 Trail;1;1000;v321_r29_trend_early_short_onlytrail;trend_early_short_only
+Jah;Kaitse;Extended Short · 1m · ATR14 × 2 SL;1;1000;v321_r29_trend_extended_short_onlysl;trend_extended_short_only
+Jah;Kaitse;Extended Short · 1m · ATR14 × 2 Trail;1;1000;v321_r29_trend_extended_short_onlytrail;trend_extended_short_only
+Jah;Kaitse;Ribbon V4.1 Long · 1m · ATR14 × 2 SL;1;1000;v321_r29_v319_ribbon_v4_1_long_slip0sl;v319_ribbon_v4_1_long_slip0
+Jah;Kaitse;Ribbon V4.1 Long · 1m · ATR14 × 2 Trail;1;1000;v321_r29_v319_ribbon_v4_1_long_slip0trail;v319_ribbon_v4_1_long_slip0
+Jah;Kontroll;Always Depth – 15m;15;1000;always_depth_15m;
+Jah;Kontroll;Early Both – 1m – Slippage 0%;1;1000;trend_early;
+Jah;Kontroll;Early Both – 1m – Slippage 0.01%;1;1000;trend_early_slip001;
+Jah;Kontroll;Early Short – 1m – Slippage 0%;1;1000;trend_early_short_only;
+Jah;Kontroll;Early Short – 1m – Slippage 0.01%;1;1000;trend_early_slip001_short_only;
+Jah;Kontroll;Early Short – 1m – Slippage 0.025%;1;1000;trend_early_slip0025_short_only;
+Jah;Kontroll;Extended Both – 1m – Slippage 0%;1;1000;trend_extended;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Long – Slippage 0%;1 / 15;1000;v319_extended_short_profit_depth_7_slip0;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Long – Slippage 0.01%;1 / 15;1000;v319_extended_short_profit_depth_7_slip001;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Long – Slippage 0.025%;1 / 15;1000;v319_extended_short_profit_depth_7_slip0025;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Slippage 0%;1 / 15;1000;v319_extended_short_profit_depth_2_slip0;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Slippage 0.01%;1 / 15;1000;v319_extended_short_profit_depth_2_slip001;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Slippage 0.025%;1 / 15;1000;v319_extended_short_profit_depth_2_slip0025;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m & Profit Depth – 15m – Slippage 0%;1 / 3 / 15;1000;v319_extended_short_profit_depth_3_slip0;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m & Profit Depth – 15m – Slippage 0.01%;1 / 3 / 15;1000;v319_extended_short_profit_depth_3_slip001;
+Ei;PF paus;Extended Short 1m & Profit Depth – 3m & Profit Depth – 15m – Slippage 0.025%;1 / 3 / 15;1000;v319_extended_short_profit_depth_3_slip0025;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Japan – Short – Slippage 0%;1 / 3;1000;v319_extended_short_profit_depth_6_slip0;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Japan – Short – Slippage 0.01%;1 / 3;1000;v319_extended_short_profit_depth_6_slip001;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Japan – Short – Slippage 0.025%;1 / 3;1000;v319_extended_short_profit_depth_6_slip0025;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Slippage 0%;1 / 3;1000;v319_extended_short_profit_depth_1_slip0;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Slippage 0.01%;1 / 3;1000;v319_extended_short_profit_depth_1_slip001;
+Ei;PF paus;Extended Short 1m & Profit Depth – 3m – Slippage 0.025%;1 / 3;1000;v319_extended_short_profit_depth_1_slip0025;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA & Profit Depth – 15m – USA – Slippage 0%;1 / 3 / 15;1000;v319_extended_short_profit_depth_8_slip0;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA & Profit Depth – 15m – USA – Slippage 0.01%;1 / 3 / 15;1000;v319_extended_short_profit_depth_8_slip001;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA & Profit Depth – 15m – USA – Slippage 0.025%;1 / 3 / 15;1000;v319_extended_short_profit_depth_8_slip0025;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short & Profit Depth – 15m – Long – Slippage 0%;1 / 3 / 15;1000;v319_extended_short_profit_depth_9_slip0;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short & Profit Depth – 15m – Long – Slippage 0.01%;1 / 3 / 15;1000;v319_extended_short_profit_depth_9_slip001;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short & Profit Depth – 15m – Long – Slippage 0.025%;1 / 3 / 15;1000;v319_extended_short_profit_depth_9_slip0025;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short – Slippage 0%;1 / 3;1000;v319_extended_short_profit_depth_5_slip0;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short – Slippage 0.01%;1 / 3;1000;v319_extended_short_profit_depth_5_slip001;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short – Slippage 0.025%;1 / 3;1000;v319_extended_short_profit_depth_5_slip0025;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Slippage 0%;1 / 3;1000;v319_extended_short_profit_depth_4_slip0;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Slippage 0.01%;1 / 3;1000;v319_extended_short_profit_depth_4_slip001;
+Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Slippage 0.025%;1 / 3;1000;v319_extended_short_profit_depth_4_slip0025;
+Jah;Kontroll;Extended Short – 1m – Slippage 0%;1;1000;trend_extended_short_only;
+Jah;Kontroll;Extended Short – 1m – Slippage 0.01%;1;1000;trend_extended_slip001_short_only;
+Jah;Kontroll;Extended Short – 1m – Slippage 0.025%;1;1000;trend_extended_slip0025_short_only;
+Jah;Kontroll;MAIN 1 · Profit Depth + MACD Confirmation – Excluding USA – 3m;3;1100.0;v321_main01_excluding_usa_3m;
+Jah;Kontroll;MAIN 10 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00%;3;1100.0;v321_main10_hourly_regime_3m;
+Jah;Kontroll;MAIN 11 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / CHOP14 ≤ 60;3;1100.0;v321_main11_hourly_regime_3m;
+Jah;Kontroll;MAIN 12 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / ER14 ≥ 0.20;3;1100.0;v321_main12_hourly_regime_3m;
+Jah;Kontroll;MAIN 13 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / ER14 ≥ 0.30;3;1100.0;v321_main13_hourly_regime_3m;
+Jah;Kontroll;MAIN 14 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / CHOP14 ≤ 60 / ER14 ≥ 0.20;3;1100.0;v321_main14_hourly_regime_3m;
+Jah;Kontroll;MAIN 15 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / CHOP14 ≤ 60 / ER14 ≥ 0.30;3;1100.0;v321_main15_hourly_regime_3m;
+Jah;Kontroll;MAIN 16 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 0.90% / CHOP14 ≤ 60 / ER14 ≥ 0.20;3;1100.0;v321_main16_hourly_regime_3m;
+Jah;Kontroll;MAIN 17 · MAIN 16 + USA A – EMA Short 3m / Bollinger 5m TP 0.5×SL;3 / 5;1100.0;v321_main17_main16_usa_3m;
+Jah;Kontroll;MAIN 18 · MAIN 16 + USA B – EMA Short 3m / Bollinger 5m TP 0.25×SL;3 / 5;1100.0;v321_main18_main16_usa_3m;
+Jah;Kontroll;MAIN 19 · MAIN 17 + Low Volatility Long 2m (TP 0.5×SL);2 / 3 / 5;1100.0;v321_main19_main17_low_vol_2m;
+Jah;Kontroll;MAIN 2 · Profit Depth + MACD Confirmation – USA Shooting Star Only – 3m;3;1100.0;v321_main02_usa_shooting_star_only_3m;
+Jah;Kontroll;MAIN 20 · MAIN 17 + Low Volatility Long 2m (TP 0.25×SL);2 / 3 / 5;1100.0;v321_main20_main17_low_vol_2m;
+Jah;Kontroll;MAIN 21 · MAIN 18 + Low Volatility Long 2m (TP 0.5×SL);2 / 3 / 5;1100.0;v321_main21_main18_low_vol_2m;
+Jah;Kontroll;MAIN 22 · MAIN 18 + Low Volatility Long 2m (TP 0.25×SL);2 / 3 / 5;1100.0;v321_main22_main18_low_vol_2m;
+Jah;Kontroll;MAIN 23 · SMA V3.1 5m L+S – ATR 1–1.6% – Weekdays;5;1100.0;v321_main23_sma_v31_5m;
+Jah;Kontroll;MAIN 24 · SMA V3.1 5m L+S – ATR 1–2% – Weekdays;5;1100.0;v321_main24_sma_v31_5m;
+Jah;Kontroll;MAIN 25 · SMA V3.1 5m L+S – ATR 1–1.6% – 24/7;5;1100.0;v321_main25_sma_v31_5m;
+Jah;Kontroll;MAIN 26 · SMA V3.1 5m L+S – ATR 1–2% – 24/7;5;1100.0;v321_main26_sma_v31_5m;
+Jah;Kontroll;MAIN 27 · MAIN 16 + ATR max 2% – Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 0.90% / CHOP14 ≤ 60 / ER14 ≥ 0.20;3;1100.0;v321_main27_main16_atr_max2;
+Jah;Kontroll;MAIN 28 · MAIN 17 + ATR max 2% – MAIN 16 + USA A – EMA Short 3m / Bollinger 5m TP 0.5×SL;3 / 5;1100.0;v321_main28_main17_atr_max2;
+Jah;Kontroll;MAIN 29 · MAIN 18 + ATR max 2% – MAIN 16 + USA B – EMA Short 3m / Bollinger 5m TP 0.25×SL;3 / 5;1100.0;v321_main29_main18_atr_max2;
+Jah;Kontroll;MAIN 3 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m;3;1100.0;v321_main03_excluding_usa_no_shooting_star_3m;
+Jah;Kontroll;MAIN 30 · MAIN 19 + ATR max 2% – MAIN 17 + Low Volatility Long 2m (TP 0.5×SL);2 / 3 / 5;1100.0;v321_main30_main19_atr_max2;
+Jah;Kontroll;MAIN 31 · MAIN 20 + ATR max 2% – MAIN 17 + Low Volatility Long 2m (TP 0.25×SL);2 / 3 / 5;1100.0;v321_main31_main20_atr_max2;
+Jah;Kontroll;MAIN 32 · MAIN 21 + ATR max 2% – MAIN 18 + Low Volatility Long 2m (TP 0.5×SL);2 / 3 / 5;1100.0;v321_main32_main21_atr_max2;
+Jah;Kontroll;MAIN 33 · MAIN 22 + ATR max 2% – MAIN 18 + Low Volatility Long 2m (TP 0.25×SL);2 / 3 / 5;1100.0;v321_main33_main22_atr_max2;
+Jah;Kontroll;MAIN 4 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & Selected Candlestick Patterns Close – 1m – USA;1 / 3;1100.0;v321_main04_selected_1m;
+Jah;Kontroll;MAIN 40A · 15m;15;1000;v321_r29_m40atf15;
+Jah;Kontroll;MAIN 5 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & Pattern Close Hybrid Depth – 1m – USA;1 / 3;1100.0;v321_main05_hybrid_1m;
+Jah;Kontroll;MAIN 6 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & All Patterns Close Depth – USA Long – 1m;1 / 3;1100.0;v321_main06_all_close_long_1m;
+Jah;Kontroll;MAIN 7 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & All Patterns Close Aggressive Depth – USA Long – 1m;1 / 3;1100.0;v321_main07_aggressive_long_1m;
+Jah;Kontroll;MAIN 8 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & Profit Depth – USA Long – 1m;1 / 3;1100.0;v321_main08_profit_long_1m;
+Jah;Kontroll;MAIN 9 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & Profit Depth + MACD Confirmation – USA Long – 5m;3 / 5;1100.0;v321_main09_macd_long_5m;
+Jah;Kontroll;Profit Depth – 15m;15;1000;profit_depth_15m;
+Jah;Kontroll;Profit Depth – 3m;3;1000;profit_depth_3m;
+Jah;Kontroll;Profit Depth – 5m;5;1000;profit_depth_5m;
+Jah;Kontroll;Ribbon V4.1 Long & Early Short – 15m – Slippage 0%;15;1000;v319_ribbon_v4_1_with_early_short_slip0_15m;
+Jah;Kontroll;Ribbon V4.1 Long & Early Short – 15m – Slippage 0.01%;15;1000;v319_ribbon_v4_1_with_early_short_slip001_15m;
+Jah;Kontroll;Ribbon V4.1 Long & Early Short – 15m – Slippage 0.025%;15;1000;v319_ribbon_v4_1_with_early_short_slip0025_15m;
+Jah;Kontroll;Ribbon V4.1 Long & Early Short – 1m – Slippage 0%;1;1000;v319_ribbon_v4_1_with_early_short_slip0;
+Jah;Kontroll;Ribbon V4.1 Long & Early Short – 1m – Slippage 0.01%;1;1000;v319_ribbon_v4_1_with_early_short_slip001;
+Jah;Kontroll;Ribbon V4.1 Long & Early Short – 1m – Slippage 0.025%;1;1000;v319_ribbon_v4_1_with_early_short_slip0025;
+Jah;Kontroll;Ribbon V4.1 Long & Early Short – 3m – Slippage 0%;3;1000;v319_ribbon_v4_1_with_early_short_slip0_3m;
+Jah;Kontroll;Ribbon V4.1 Long & Early Short – 3m – Slippage 0.01%;3;1000;v319_ribbon_v4_1_with_early_short_slip001_3m;
+Jah;Kontroll;Ribbon V4.1 Long & Early Short – 3m – Slippage 0.025%;3;1000;v319_ribbon_v4_1_with_early_short_slip0025_3m;
+Ei;PF paus;Ribbon V4.1 Long & Early Short – 5m – Slippage 0%;5;1000;v319_ribbon_v4_1_with_early_short_slip0_5m;
+Ei;PF paus;Ribbon V4.1 Long & Early Short – 5m – Slippage 0.01%;5;1000;v319_ribbon_v4_1_with_early_short_slip001_5m;
+Ei;PF paus;Ribbon V4.1 Long & Early Short – 5m – Slippage 0.025%;5;1000;v319_ribbon_v4_1_with_early_short_slip0025_5m;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 15m – Slippage 0%;15;1000;v319_ribbon_v4_1_with_extended_short_slip0_15m;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 15m – Slippage 0.01%;15;1000;v319_ribbon_v4_1_with_extended_short_slip001_15m;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 15m – Slippage 0.025%;15;1000;v319_ribbon_v4_1_with_extended_short_slip0025_15m;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 1m – Slippage 0%;1;1000;v319_ribbon_v4_1_with_extended_short_slip0;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 1m – Slippage 0.01%;1;1000;v319_ribbon_v4_1_with_extended_short_slip001;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 1m – Slippage 0.025%;1;1000;v319_ribbon_v4_1_with_extended_short_slip0025;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 3m – Slippage 0%;3;1000;v319_ribbon_v4_1_with_extended_short_slip0_3m;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 3m – Slippage 0.01%;3;1000;v319_ribbon_v4_1_with_extended_short_slip001_3m;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 3m – Slippage 0.025%;3;1000;v319_ribbon_v4_1_with_extended_short_slip0025_3m;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 5m – Slippage 0%;5;1000;v319_ribbon_v4_1_with_extended_short_slip0_5m;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 5m – Slippage 0.01%;5;1000;v319_ribbon_v4_1_with_extended_short_slip001_5m;
+Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 5m – Slippage 0.025%;5;1000;v319_ribbon_v4_1_with_extended_short_slip0025_5m;
+Jah;Kontroll;Ribbon V4.1 Long – 15m – Slippage 0%;15;1000;v319_ribbon_v4_1_long_slip0_15m;
+Jah;Kontroll;Ribbon V4.1 Long – 15m – Slippage 0.01%;15;1000;v319_ribbon_v4_1_long_slip001_15m;
+Jah;Kontroll;Ribbon V4.1 Long – 15m – Slippage 0.025%;15;1000;v319_ribbon_v4_1_long_slip0025_15m;
+Jah;Kontroll;Ribbon V4.1 Long – 1m – Slippage 0%;1;1000;v319_ribbon_v4_1_long_slip0;
+Jah;Kontroll;Ribbon V4.1 Long – 1m – Slippage 0.01%;1;1000;v319_ribbon_v4_1_long_slip001;
+Ei;PF paus;Ribbon V4.1 Long – 1m – Slippage 0.025%;1;1000;v319_ribbon_v4_1_long_slip0025;
+Jah;Kontroll;Ribbon V4.1 Long – 3m – Slippage 0%;3;1000;v319_ribbon_v4_1_long_slip0_3m;
+Jah;Kontroll;Ribbon V4.1 Long – 3m – Slippage 0.01%;3;1000;v319_ribbon_v4_1_long_slip001_3m;
+Jah;Kontroll;Ribbon V4.1 Long – 3m – Slippage 0.025%;3;1000;v319_ribbon_v4_1_long_slip0025_3m;
+Jah;Kontroll;Ribbon V4.1 Long – 5m – Slippage 0%;5;1000;v319_ribbon_v4_1_long_slip0_5m;
+Jah;Kontroll;Ribbon V4.1 Long – 5m – Slippage 0.01%;5;1000;v319_ribbon_v4_1_long_slip001_5m;
+Jah;Kontroll;Ribbon V4.1 Long – 5m – Slippage 0.025%;5;1000;v319_ribbon_v4_1_long_slip0025_5m;
+Jah;OPT;MAIN 1 OPT · 50787;1;1100.0;v321_r29_opt1_50787;v321_main01_excluding_usa_3m
+Jah;OPT;MAIN 10 OPT · 94257;1;1100.0;v321_r29_opt10_94257;v321_main10_hourly_regime_3m
+Jah;OPT;MAIN 11 OPT · 19348;1;1100.0;v321_r29_opt11_19348;v321_main11_hourly_regime_3m
+Jah;OPT;MAIN 15 OPT · 56906;1;1100.0;v321_r29_opt15_56906;v321_main15_hourly_regime_3m
+Jah;OPT;MAIN 16 OPT · 39483;1;1100.0;v321_r29_opt16_39483;v321_main16_hourly_regime_3m
+Jah;OPT;MAIN 18 OPT · 16649;1 / 3 / 5;1100.0;v321_r29_opt18_16649;v321_main18_main16_usa_3m
+Jah;OPT;MAIN 2 OPT · 60457;1 / 3;1100.0;v321_r29_opt2_60457;v321_main02_usa_shooting_star_only_3m
+Jah;OPT;MAIN 23 OPT · 67738;1 / 5;1100.0;v321_r29_opt23_67738;v321_main23_sma_v31_5m
+Jah;OPT;MAIN 23 OPT · 67804;1;1100.0;v321_r29_opt23_67804;v321_main23_sma_v31_5m
+Jah;OPT;MAIN 24 OPT · 23618;1 / 5;1100.0;v321_r29_opt24_23618;v321_main24_sma_v31_5m
+Jah;OPT;MAIN 24 OPT · 9923;1 / 5;1100.0;v321_r29_opt24_9923;v321_main24_sma_v31_5m
+Jah;OPT;MAIN 25 OPT · 55860;1 / 5;1100.0;v321_r29_opt25_55860;v321_main25_sma_v31_5m
+Jah;OPT;MAIN 25 OPT · 79323;1 / 5;1100.0;v321_r29_opt25_79323;v321_main25_sma_v31_5m
+Jah;OPT;MAIN 26 OPT · 33751;1 / 5;1100.0;v321_r29_opt26_33751;v321_main26_sma_v31_5m
+Jah;OPT;MAIN 26 OPT · 47842;1 / 5;1100.0;v321_r29_opt26_47842;v321_main26_sma_v31_5m
+Jah;OPT;MAIN 27 OPT · 82427;1;1100.0;v321_r29_opt27_82427;v321_main27_main16_atr_max2
+Jah;OPT;MAIN 28 OPT · 58800;1 / 3 / 5;1100.0;v321_r29_opt28_58800;v321_main28_main17_atr_max2
+Jah;OPT;MAIN 29 OPT · 97444;1 / 3 / 5;1100.0;v321_r29_opt29_97444;v321_main29_main18_atr_max2
+Jah;OPT;MAIN 3 OPT · 86726;1;1100.0;v321_r29_opt3_86726;v321_main03_excluding_usa_no_shooting_star_3m
+Jah;OPT;MAIN 32 OPT · 47320;1 / 2 / 3 / 5;1100.0;v321_r29_opt32_47320;v321_main32_main21_atr_max2
+Jah;OPT;MAIN 33 OPT · 127478;1 / 2 / 3 / 5;1100.0;v321_r29_opt33_127478;v321_main33_main22_atr_max2
+Jah;OPT;MAIN 4 OPT · 6768;1;1100.0;v321_r29_opt4_6768;v321_main04_selected_1m
+Jah;OPT;MAIN 5 OPT · 91414;1;1100.0;v321_r29_opt5_91414;v321_main05_hybrid_1m
+Jah;OPT;MAIN 6 OPT · 32147;1;1100.0;v321_r29_opt6_32147;v321_main06_all_close_long_1m
+Jah;OPT;MAIN 7 OPT · 43071;1;1100.0;v321_r29_opt7_43071;v321_main07_aggressive_long_1m
+Jah;OPT;MAIN 8 OPT · 73234;1;1100.0;v321_r29_opt8_73234;v321_main08_profit_long_1m
+Jah;OPT;MAIN 9 OPT · 75908;1 / 5;1100.0;v321_r29_opt9_75908;v321_main09_macd_long_5m
+Jah;Profit;Profit Depth · 1m;1;1000;v321_r29_profit1;
+Jah;Profit;Profit Depth · 2m;2;1000;v321_r29_profit2;
+Jah;Sessioon;MAIN 43C USA + 45E Non-USA · 15m;15;1000;v321_r29_pair15;
+Jah;Sessioon;MAIN 43C USA + 45E Non-USA · 1m;1;1000;v321_r29_pair1;
+Jah;Sessioon;MAIN 43C USA + 45E Non-USA · 5m;5;1000;v321_r29_pair5;
+Jah;Sessioon;MAIN 43C · 15m;15;1000;v321_r29_43ctf15;
+Jah;Sessioon;MAIN 43C · 5m;5;1000;v321_r29_43ctf5;
+Jah;Sessioon;MAIN 45E · 15m;15;1000;v321_r29_45etf15;
+Jah;Sessioon;MAIN 45E · 5m;5;1000;v321_r29_45etf5;
+Jah;Stress14;MAIN 12 OPT · 72809;1;1100.0;v321_r29_opt12_72809;v321_main12_hourly_regime_3m
+Jah;Stress14;MAIN 13 OPT · 48258;1;1100.0;v321_r29_opt13_48258;v321_main13_hourly_regime_3m
+Jah;Stress14;MAIN 14 OPT · 27535;1;1100.0;v321_r29_opt14_27535;v321_main14_hourly_regime_3m
+Jah;Stress14;MAIN 17 OPT · 58162;1 / 5;1100.0;v321_r29_opt17_58162;v321_main17_main16_usa_3m
+Jah;Stress14;MAIN 19 OPT · 89250;1 / 2 / 3 / 5;1100.0;v321_r29_opt19_89250;v321_main19_main17_low_vol_2m
+Jah;Stress14;MAIN 20 OPT · 12262;1 / 2 / 3 / 5;1100.0;v321_r29_opt20_12262;v321_main20_main17_low_vol_2m
+Jah;Stress14;MAIN 21 OPT · 48728;1 / 2 / 3 / 5;1100.0;v321_r29_opt21_48728;v321_main21_main18_low_vol_2m
+Jah;Stress14;MAIN 22 OPT · 11010;1 / 2 / 3 / 5;1100.0;v321_r29_opt22_11010;v321_main22_main18_low_vol_2m
+Jah;Stress14;MAIN 27 OPT · 352169;1;1100.0;v321_r29_opt27_352169;v321_main27_main16_atr_max2
+Jah;Stress14;MAIN 29 OPT · 211789;1 / 3 / 5;1100.0;v321_r29_opt29_211789;v321_main29_main18_atr_max2
+Jah;Stress14;MAIN 30 OPT · 10457;1 / 2 / 3 / 15;1100.0;v321_r29_opt30_10457;v321_main30_main19_atr_max2
+Jah;Stress14;MAIN 30 OPT · 220172;1 / 2 / 3 / 5;1100.0;v321_r29_opt30_220172;v321_main30_main19_atr_max2
+Jah;Stress14;MAIN 31 OPT · 22965;1 / 2 / 3 / 5;1100.0;v321_r29_opt31_22965;v321_main31_main20_atr_max2
+Jah;Stress14;MAIN 33 OPT · 14783;1 / 2 / 3 / 5;1100.0;v321_r29_opt33_14783;v321_main33_main22_atr_max2
+Jah;Trend;Early Both · 15m;15;1000;v321_r29_trend_earlytf15;
+Jah;Trend;Early Both · 2m;2;1000;v321_r29_trend_earlytf2;
+Jah;Trend;Early Both · 3m;3;1000;v321_r29_trend_earlytf3;
+Jah;Trend;Early Both · 5m;5;1000;v321_r29_trend_earlytf5;
+Jah;Trend;Early Short · 15m;15;1000;v321_r29_trend_early_short_onlytf15;
+Jah;Trend;Early Short · 2m;2;1000;v321_r29_trend_early_short_onlytf2;
+Jah;Trend;Early Short · 3m;3;1000;v321_r29_trend_early_short_onlytf3;
+Jah;Trend;Early Short · 5m;5;1000;v321_r29_trend_early_short_onlytf5;
+Jah;Trend;Extended Short · 15m;15;1000;v321_r29_trend_extended_short_onlytf15;
+Jah;Trend;Extended Short · 2m;2;1000;v321_r29_trend_extended_short_onlytf2;
+Jah;Trend;Extended Short · 3m;3;1000;v321_r29_trend_extended_short_onlytf3;
+Jah;Trend;Extended Short · 5m;5;1000;v321_r29_trend_extended_short_onlytf5;
+Jah;V11;MAIN 27A · 15m;15;1100.0;v321_r29_m27atf15;v321_main27_main16_atr_max2
+Jah;V11;MAIN 27A · 1m;1;1100.0;v321_r29_m27atf1;v321_main27_main16_atr_max2
+Jah;V11;MAIN 27A · 5m;5;1100.0;v321_r29_m27atf5;v321_main27_main16_atr_max2
+Jah;V11;MAIN 8A · 15m;15;1100.0;v321_r29_m8atf15;v321_main08_profit_long_1m
+Jah;V11;MAIN 8A · 1m;1;1100.0;v321_r29_m8atf1;v321_main08_profit_long_1m
+Jah;V11;MAIN 8A · 5m;5;1100.0;v321_r29_m8atf5;v321_main08_profit_long_1m
+Jah;V11;MAIN 8B · 15m;15;1100.0;v321_r29_m8btf15;v321_main08_profit_long_1m
+Jah;V11;MAIN 8B · 1m;1;1100.0;v321_r29_m8btf1;v321_main08_profit_long_1m
+Jah;V11;MAIN 8B · 5m;5;1100.0;v321_r29_m8btf5;v321_main08_profit_long_1m
+Jah;V11;MAIN 8C · 15m;15;1100.0;v321_r29_m8ctf15;v321_main08_profit_long_1m
+Jah;V11;MAIN 8C · 1m;1;1100.0;v321_r29_m8ctf1;v321_main08_profit_long_1m
+Jah;V11;MAIN 8C · 5m;5;1100.0;v321_r29_m8ctf5;v321_main08_profit_long_1m
+Jah;V11;MAIN 8D · 15m;15;1100.0;v321_r29_m8dtf15;v321_main08_profit_long_1m
+Jah;V11;MAIN 8D · 1m;1;1100.0;v321_r29_m8dtf1;v321_main08_profit_long_1m
+Jah;V11;MAIN 8D · 5m;5;1100.0;v321_r29_m8dtf5;v321_main08_profit_long_1m
+Ei;Arhiiv;All Patterns Breakout Defensive Depth – 15m;15;1000;all_patterns_breakout_defensive_depth_15m;
+Ei;Arhiiv;All Patterns Breakout Sideways Depth – 1m;1;1000;all_patterns_breakout_sideways_depth;
+Ei;Arhiiv;All Patterns Close Aggressive Bullish Depth – 15m;15;1000;all_patterns_close_aggressive_bullish_depth_15m;
+Ei;Arhiiv;All Patterns Close Aggressive Bullish Depth – 1m;1;1000;all_patterns_close_aggressive_bullish_depth;
+Ei;Arhiiv;All Patterns Close Aggressive Bullish Depth – 5m;5;1000;all_patterns_close_aggressive_bullish_depth_5m;
+Ei;Arhiiv;All Patterns Close Aggressive Depth Long Usa – 1m;1;1000;all_patterns_close_aggressive_depth_long_only_usa_session;
+Ei;Arhiiv;All Patterns Close Aggressive Depth – 15m;15;1000;all_patterns_close_aggressive_depth_15m;
+Ei;Arhiiv;All Patterns Close Aggressive Depth – 5m;5;1000;all_patterns_close_aggressive_depth_5m;
+Ei;Arhiiv;All Patterns Close Balanced Depth – 15m;15;1000;all_patterns_close_balanced_depth_15m;
+Ei;Arhiiv;All Patterns Close Balanced Depth – 5m;5;1000;all_patterns_close_balanced_depth_5m;
+Ei;Arhiiv;All Patterns Close Defensive Depth – 15m;15;1000;all_patterns_close_defensive_depth_15m;
+Ei;Arhiiv;All Patterns Close Defensive Depth – 5m;5;1000;all_patterns_close_defensive_depth_5m;
+Ei;Arhiiv;All Patterns Close Depth Long Usa – 1m;1;1000;all_patterns_close_depth_long_only_usa_session;
+Ei;Arhiiv;All Patterns Close Depth Long Usa – 3m;3;1000;all_patterns_close_depth_long_only_usa_session_3m;
+Ei;Arhiiv;All Patterns Close Depth – 15m;15;1000;all_patterns_close_depth_15m;
+Ei;Arhiiv;All Patterns Close Depth – 15m – Japan – Short;15;1000;v319_japan_all_close_short_15m;
+Ei;Arhiiv;All Patterns Close Depth – 15m – Japan – Short – Bullish;15;1000;v319_japan_bullish_short_15m;
+Ei;Arhiiv;All Patterns Close Depth – 15m – Japan – Short – Sideways;15;1000;v319_japan_sideways_short_15m;
+Ei;Arhiiv;All Patterns Close Depth – 1m – Japan – Short – Bullish;1;1000;v319_japan_bullish_short;
+Ei;Arhiiv;All Patterns Close Depth – 1m – Japan – Short – Sideways;1;1000;v319_japan_sideways_short;
+Ei;Arhiiv;All Patterns Close Depth – 3m – Japan – Short – Bullish;3;1000;v319_japan_bullish_short_3m;
+Ei;Arhiiv;All Patterns Close Depth – 3m – Japan – Short – Sideways;3;1000;v319_japan_sideways_short_3m;
+Ei;Arhiiv;All Patterns Close Depth – 3m – USA;3;1000;v319_usa_all_close_3m;
+Ei;Arhiiv;All Patterns Close Depth – 5m;5;1000;all_patterns_close_depth_5m;
+Ei;Arhiiv;All Patterns Close Depth – 5m – Japan – Short;5;1000;v319_japan_all_close_short_5m;
+Ei;Arhiiv;All Patterns Close Depth – 5m – Japan – Short – Bullish;5;1000;v319_japan_bullish_short_5m;
+Ei;Arhiiv;All Patterns Close Depth – 5m – Japan – Short – Sideways;5;1000;v319_japan_sideways_short_5m;
+Ei;Arhiiv;All Patterns Close Micro Aggressive Depth – 3m – Strong Bearish;3;1000;v319_strong_bearish_close_micro_aggressive_3m;
+Ei;Arhiiv;All Patterns Close Micro Aggressive Depth – 5m;5;1000;all_patterns_close_micro_aggressive_depth_5m;
+Ei;Arhiiv;All Patterns Close Micro Balanced Depth – 5m;5;1000;all_patterns_close_micro_balanced_depth_5m;
+Ei;Arhiiv;All Patterns Close Micro Defensive Depth – 15m;15;1000;all_patterns_close_micro_defensive_depth_15m;
+Ei;Arhiiv;All Patterns Close Sideways Depth – 1m;1;1000;all_patterns_close_sideways_depth;
+Ei;Arhiiv;Always Depth – 1m – USA;1;1000;v319_usa_always;
+Ei;Arhiiv;Always Depth – 5m – Japan;5;1000;v319_japan_always_5m;
+Ei;Arhiiv;Atr5 Profit Aggressive Depth – 15m;15;1000;atr5_profit_aggressive_depth_15m;
+Ei;Arhiiv;Atr5 Profit Balanced Depth – 15m;15;1000;atr5_profit_balanced_depth_15m;
+Ei;Arhiiv;Atr5 Profit Defensive Depth – 15m;15;1000;atr5_profit_defensive_depth_15m;
+Ei;Arhiiv;Atr5 Profit Depth – 15m;15;1000;atr5_profit_depth_15m;
+Ei;Arhiiv;Atr5 Profit – 15m;15;1000;atr5_profit_15m;
+Ei;Arhiiv;EMA9/20 + MACD Exit – 15m;15;1000;v321_ema9_20_macd_exit_15m;
+Ei;Arhiiv;EMA9/20 Pullback + MACD – 5m;5;1000;v321_ema9_20_pullback_macd_5m;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 15m – Slippage 0%;15;1000;v319_early_v3_0_with_early_short_slip0_15m;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_0_with_early_short_slip001_15m;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_0_with_early_short_slip0025_15m;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 1m – Slippage 0%;1;1000;v319_early_v3_0_with_early_short_slip0;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_0_with_early_short_slip001;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_0_with_early_short_slip0025;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 3m – Slippage 0%;3;1000;v319_early_v3_0_with_early_short_slip0_3m;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_0_with_early_short_slip001_3m;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_0_with_early_short_slip0025_3m;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 5m – Slippage 0%;5;1000;v319_early_v3_0_with_early_short_slip0_5m;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_0_with_early_short_slip001_5m;
+Ei;Arhiiv;Early V3.0 Long & Early Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_0_with_early_short_slip0025_5m;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 15m – Slippage 0%;15;1000;v319_early_v3_0_with_extended_short_slip0_15m;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_0_with_extended_short_slip001_15m;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_0_with_extended_short_slip0025_15m;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 1m – Slippage 0%;1;1000;v319_early_v3_0_with_extended_short_slip0;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_0_with_extended_short_slip001;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_0_with_extended_short_slip0025;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 3m – Slippage 0%;3;1000;v319_early_v3_0_with_extended_short_slip0_3m;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_0_with_extended_short_slip001_3m;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_0_with_extended_short_slip0025_3m;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 5m – Slippage 0%;5;1000;v319_early_v3_0_with_extended_short_slip0_5m;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_0_with_extended_short_slip001_5m;
+Ei;Arhiiv;Early V3.0 Long & Extended Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_0_with_extended_short_slip0025_5m;
+Ei;Arhiiv;Early V3.0 Long – 15m – Slippage 0%;15;1000;v319_early_v3_0_long_slip0_15m;
+Ei;Arhiiv;Early V3.0 Long – 15m – Slippage 0.01%;15;1000;v319_early_v3_0_long_slip001_15m;
+Ei;Arhiiv;Early V3.0 Long – 15m – Slippage 0.025%;15;1000;v319_early_v3_0_long_slip0025_15m;
+Ei;Arhiiv;Early V3.0 Long – 1m – Slippage 0%;1;1000;v319_early_v3_0_long_slip0;
+Ei;Arhiiv;Early V3.0 Long – 1m – Slippage 0.01%;1;1000;v319_early_v3_0_long_slip001;
+Ei;Arhiiv;Early V3.0 Long – 1m – Slippage 0.025%;1;1000;v319_early_v3_0_long_slip0025;
+Ei;Arhiiv;Early V3.0 Long – 3m – Slippage 0%;3;1000;v319_early_v3_0_long_slip0_3m;
+Ei;Arhiiv;Early V3.0 Long – 3m – Slippage 0.01%;3;1000;v319_early_v3_0_long_slip001_3m;
+Ei;Arhiiv;Early V3.0 Long – 3m – Slippage 0.025%;3;1000;v319_early_v3_0_long_slip0025_3m;
+Ei;Arhiiv;Early V3.0 Long – 5m – Slippage 0%;5;1000;v319_early_v3_0_long_slip0_5m;
+Ei;Arhiiv;Early V3.0 Long – 5m – Slippage 0.01%;5;1000;v319_early_v3_0_long_slip001_5m;
+Ei;Arhiiv;Early V3.0 Long – 5m – Slippage 0.025%;5;1000;v319_early_v3_0_long_slip0025_5m;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 15m – Slippage 0%;15;1000;v319_early_v3_1_with_early_short_slip0_15m;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_1_with_early_short_slip001_15m;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_1_with_early_short_slip0025_15m;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 1m – Slippage 0%;1;1000;v319_early_v3_1_with_early_short_slip0;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_1_with_early_short_slip001;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_1_with_early_short_slip0025;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 3m – Slippage 0%;3;1000;v319_early_v3_1_with_early_short_slip0_3m;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_1_with_early_short_slip001_3m;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_1_with_early_short_slip0025_3m;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 5m – Slippage 0%;5;1000;v319_early_v3_1_with_early_short_slip0_5m;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_1_with_early_short_slip001_5m;
+Ei;Arhiiv;Early V3.1 Long & Early Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_1_with_early_short_slip0025_5m;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 15m – Slippage 0%;15;1000;v319_early_v3_1_with_extended_short_slip0_15m;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_1_with_extended_short_slip001_15m;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_1_with_extended_short_slip0025_15m;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 1m – Slippage 0%;1;1000;v319_early_v3_1_with_extended_short_slip0;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_1_with_extended_short_slip001;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_1_with_extended_short_slip0025;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 3m – Slippage 0%;3;1000;v319_early_v3_1_with_extended_short_slip0_3m;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_1_with_extended_short_slip001_3m;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_1_with_extended_short_slip0025_3m;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 5m – Slippage 0%;5;1000;v319_early_v3_1_with_extended_short_slip0_5m;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_1_with_extended_short_slip001_5m;
+Ei;Arhiiv;Early V3.1 Long & Extended Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_1_with_extended_short_slip0025_5m;
+Ei;Arhiiv;Early V3.1 Long – 15m – Slippage 0%;15;1000;v319_early_v3_1_long_slip0_15m;
+Ei;Arhiiv;Early V3.1 Long – 15m – Slippage 0.01%;15;1000;v319_early_v3_1_long_slip001_15m;
+Ei;Arhiiv;Early V3.1 Long – 15m – Slippage 0.025%;15;1000;v319_early_v3_1_long_slip0025_15m;
+Ei;Arhiiv;Early V3.1 Long – 1m – Slippage 0%;1;1000;v319_early_v3_1_long_slip0;
+Ei;Arhiiv;Early V3.1 Long – 1m – Slippage 0.01%;1;1000;v319_early_v3_1_long_slip001;
+Ei;Arhiiv;Early V3.1 Long – 1m – Slippage 0.025%;1;1000;v319_early_v3_1_long_slip0025;
+Ei;Arhiiv;Early V3.1 Long – 3m – Slippage 0%;3;1000;v319_early_v3_1_long_slip0_3m;
+Ei;Arhiiv;Early V3.1 Long – 3m – Slippage 0.01%;3;1000;v319_early_v3_1_long_slip001_3m;
+Ei;Arhiiv;Early V3.1 Long – 3m – Slippage 0.025%;3;1000;v319_early_v3_1_long_slip0025_3m;
+Ei;Arhiiv;Early V3.1 Long – 5m – Slippage 0%;5;1000;v319_early_v3_1_long_slip0_5m;
+Ei;Arhiiv;Early V3.1 Long – 5m – Slippage 0.01%;5;1000;v319_early_v3_1_long_slip001_5m;
+Ei;Arhiiv;Early V3.1 Long – 5m – Slippage 0.025%;5;1000;v319_early_v3_1_long_slip0025_5m;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 15m – Slippage 0%;15;1000;v319_early_v3_4_with_early_short_slip0_15m;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_4_with_early_short_slip001_15m;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_4_with_early_short_slip0025_15m;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 1m – Slippage 0%;1;1000;v319_early_v3_4_with_early_short_slip0;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_4_with_early_short_slip001;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_4_with_early_short_slip0025;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 3m – Slippage 0%;3;1000;v319_early_v3_4_with_early_short_slip0_3m;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_4_with_early_short_slip001_3m;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_4_with_early_short_slip0025_3m;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 5m – Slippage 0%;5;1000;v319_early_v3_4_with_early_short_slip0_5m;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_4_with_early_short_slip001_5m;
+Ei;Arhiiv;Early V3.4 Long & Early Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_4_with_early_short_slip0025_5m;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 15m – Slippage 0%;15;1000;v319_early_v3_4_with_extended_short_slip0_15m;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_4_with_extended_short_slip001_15m;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_4_with_extended_short_slip0025_15m;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 1m – Slippage 0%;1;1000;v319_early_v3_4_with_extended_short_slip0;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_4_with_extended_short_slip001;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_4_with_extended_short_slip0025;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 3m – Slippage 0%;3;1000;v319_early_v3_4_with_extended_short_slip0_3m;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_4_with_extended_short_slip001_3m;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_4_with_extended_short_slip0025_3m;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 5m – Slippage 0%;5;1000;v319_early_v3_4_with_extended_short_slip0_5m;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_4_with_extended_short_slip001_5m;
+Ei;Arhiiv;Early V3.4 Long & Extended Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_4_with_extended_short_slip0025_5m;
+Ei;Arhiiv;Early V3.4 Long – 15m – Slippage 0%;15;1000;v319_early_v3_4_long_slip0_15m;
+Ei;Arhiiv;Early V3.4 Long – 15m – Slippage 0.01%;15;1000;v319_early_v3_4_long_slip001_15m;
+Ei;Arhiiv;Early V3.4 Long – 15m – Slippage 0.025%;15;1000;v319_early_v3_4_long_slip0025_15m;
+Ei;Arhiiv;Early V3.4 Long – 1m – Slippage 0%;1;1000;v319_early_v3_4_long_slip0;
+Ei;Arhiiv;Early V3.4 Long – 1m – Slippage 0.01%;1;1000;v319_early_v3_4_long_slip001;
+Ei;Arhiiv;Early V3.4 Long – 1m – Slippage 0.025%;1;1000;v319_early_v3_4_long_slip0025;
+Ei;Arhiiv;Early V3.4 Long – 3m – Slippage 0%;3;1000;v319_early_v3_4_long_slip0_3m;
+Ei;Arhiiv;Early V3.4 Long – 3m – Slippage 0.01%;3;1000;v319_early_v3_4_long_slip001_3m;
+Ei;Arhiiv;Early V3.4 Long – 3m – Slippage 0.025%;3;1000;v319_early_v3_4_long_slip0025_3m;
+Ei;Arhiiv;Early V3.4 Long – 5m – Slippage 0%;5;1000;v319_early_v3_4_long_slip0_5m;
+Ei;Arhiiv;Early V3.4 Long – 5m – Slippage 0.01%;5;1000;v319_early_v3_4_long_slip001_5m;
+Ei;Arhiiv;Early V3.4 Long – 5m – Slippage 0.025%;5;1000;v319_early_v3_4_long_slip0025_5m;
+Ei;Arhiiv;Pattern Close Hybrid Depth – 15m;15;1000;pattern_close_hybrid_depth_15m;
+Ei;Arhiiv;Pattern Close Hybrid Depth – 1m – Sideways;1;1000;v319_sideways_pattern_close_hybrid;
+Ei;Arhiiv;Pattern Close Hybrid Depth – 1m – USA;1;1000;v319_usa_hybrid;
+Ei;Arhiiv;Pattern Close Hybrid Depth – 5m;5;1000;pattern_close_hybrid_depth_5m;
+Ei;Arhiiv;Profit Depth + MACD Combined – 3m;3;1000;v321_profit_depth_macd_combined_3m;
+Ei;Arhiiv;Profit Depth + MACD Confirmation – 3m;3;1000;v321_profit_depth_macd_confirmation_3m;
+Ei;Arhiiv;Profit Depth + MACD Exit – 3m;3;1000;v321_profit_depth_macd_exit_3m;
+Ei;Arhiiv;Profit Depth + MACD Exit – 5m;5;1000;v321_profit_depth_macd_exit_5m;
+Ei;Arhiiv;Profit Depth + MACD Zero Filter – 3m;3;1000;v321_profit_depth_macd_zero_3m;
+Ei;Arhiiv;Profit Depth – 15m – Bullish;15;1000;v319_profit_depth_bullish_secure_0_15m;
+Ei;Arhiiv;Profit Depth – 15m – Bullish & Transition;15;1000;v319_profit_depth_bullish_transition_secure_0_15m;
+Ei;Arhiiv;Profit Depth – 15m – Transition;15;1000;v319_profit_depth_transition_secure_0_15m;
+Ei;Arhiiv;Profit Depth – 1m – USA – Long;1;1000;v319_usa_profit_long;
+Ei;Arhiiv;Profit Depth – 3m – Bearish Engulfing Short;3;1000;v320_profit_depth_bearish_engulfing_short_3m;
+Ei;Arhiiv;Profit Depth – 3m – Engulfing Only;3;1000;v320_profit_depth_engulfing_only_3m;
+Ei;Arhiiv;Profit Depth – 3m – Long Bullish Engulfing Short Bearish Engulfing Shooting Star;3;1000;v320_profit_depth_selected_three_3m;
+Ei;Arhiiv;Profit Depth – 3m – Short Only;3;1000;v320_profit_depth_short_only_3m;
+Ei;Arhiiv;Profit Depth – 3m – Strong Bullish;3;1000;v319_profit_depth_strong_bullish_secure_0_3m;
+Ei;Arhiiv;Profit Depth – 3m – Strong Bullish & Unknown;3;1000;v319_profit_depth_strong_bullish_unknown_secure_0_3m;
+Ei;Arhiiv;Profit Depth – 3m – Unknown;3;1000;v319_profit_depth_unknown_secure_0_3m;
+Ei;Arhiiv;Profit Depth – 3m – Without Hammer;3;1000;v320_profit_depth_without_hammer_3m;
+Ei;Arhiiv;Profit Depth – 5m – Japan;5;1000;v319_japan_profit_5m;
+Ei;Arhiiv;Profit Transition Long – 1m;1;1000;profit_transition_long_only;
+Ei;Arhiiv;Profit Transition – 15m;15;1000;profit_transition_15m;
+Ei;Arhiiv;Profit – 15m;15;1000;profit_15m;
+Ei;Arhiiv;Profit – 3m;3;1000;profit_3m;
+Ei;Arhiiv;Profitable Patterns Breakout Depth – 15m;15;1000;profitable_patterns_breakout_depth_15m;
+Ei;Arhiiv;Profitable Patterns Close Depth – 15m;15;1000;profitable_patterns_close_depth_15m;
+Ei;Arhiiv;Profitable Patterns Close Depth – 5m;5;1000;profitable_patterns_close_depth_5m;
+Ei;Arhiiv;Profitable Patterns V2 Depth – 15m;15;1000;profitable_patterns_v2_depth_15m;
+Ei;Arhiiv;Profitable Patterns V2 Depth – 3m;3;1000;profitable_patterns_v2_depth_3m;
+Ei;Arhiiv;Profitable Patterns V2 Depth – 3m – USA;3;1000;v319_usa_profitable_v2_3m;
+Ei;Arhiiv;Secure_Profit Depth – 3m – Long Bullish Engulfing Short Bearish Engulfing Shooting Star;3;1100.0;v320_profit_depth_secure_selected_three_3m;
+Ei;Arhiiv;Secure_Profit Depth – 3m – Original;3;1100.0;v320_profit_depth_secure_original_3m;
+Ei;Arhiiv;Selected Candlestick Patterns Close – 15m – Japan;15;1000;v319_japan_selected_patterns_15m;
+Ei;Arhiiv;Selected Candlestick Patterns Close – 15m – USA;15;1000;v319_usa_selected_patterns_15m;
+Ei;Arhiiv;Selected Candlestick Patterns Close – 1m – Japan;1;1000;v319_japan_selected_patterns;
+Ei;Arhiiv;Selected Candlestick Patterns Close – 1m – USA;1;1000;v319_usa_selected_patterns;
+Ei;Arhiiv;Selected Candlestick Patterns Close – 3m – Japan;3;1000;v319_japan_selected_patterns_3m;
+Ei;Arhiiv;Selected Candlestick Patterns Close – 3m – USA;3;1000;v319_usa_selected_patterns_3m;
+Ei;Arhiiv;Selected Candlestick Patterns Close – 5m – Japan;5;1000;v319_japan_selected_patterns_5m;
+Ei;Arhiiv;Selected Candlestick Patterns Close – 5m – USA;5;1000;v319_usa_selected_patterns_5m;
+Ei;Arhiiv;Tr Hybrid Profit Aggressive Depth – 15m;15;1000;tr_hybrid_profit_aggressive_depth_15m;
+Ei;Arhiiv;Tr Hybrid Profit Balanced Depth – 15m;15;1000;tr_hybrid_profit_balanced_depth_15m;
+Ei;Arhiiv;Tr Hybrid Profit Defensive Depth – 15m;15;1000;tr_hybrid_profit_defensive_depth_15m;
+Ei;Arhiiv;Tr Hybrid Profit Depth – 15m;15;1000;tr_hybrid_profit_depth_15m;
+Ei;Arhiiv;Tr Hybrid Profit – 15m;15;1000;tr_hybrid_profit_15m;
+Ei;Arhiiv;Tr Profit Balanced Depth – 15m;15;1000;tr_profit_balanced_depth_15m;
+Ei;Arhiiv;Tr Profit Defensive Depth – 15m;15;1000;tr_profit_defensive_depth_15m;
+Ei;Arhiiv;Trend Adaptive Patterns Breakout Depth – 5m;5;1000;trend_adaptive_patterns_breakout_depth_5m;
+Jah;PF katse;Profit Depth · 15m · ilma Shooting Star mustrita;15;1000;v321_r30_profit;profit_depth_15m
+Jah;PF katse;Always Depth · 15m · ilma Hammer mustrita;15;1000;v321_r30_always;always_depth_15m
+Jah;V12.1;Extended Short 15m #772 · V12.1;15;1000;v321_v121_772;v321_r29_trend_extended_short_onlytf15
+Jah;V12.1;Extended Short 15m #775 · V12.1;15;1000;v321_v121_775;v321_r29_trend_extended_short_onlytf15
+Jah;V12.1;Early Both 15m #792 · V12.1;15;1000;v321_v121_792;v321_r29_trend_earlytf15
+Jah;PD12;Profit Depth · 1m · Breakout · Both · PD12 Full;1;1000;v321_pd12_1m_breakout;v321_r29_profit1
+Jah;PD12;Profit Depth · 1m · Close · Both · PD12 Paar;1;1000;v321_pd12_1m_close;v321_r29_profit1
+Jah;PD12;Profit Depth · 2m · Breakout · Both · PD12 Full;2;1000;v321_pd12_2m_breakout;v321_r29_profit2
+Jah;PD12;Profit Depth · 2m · Close · Both · PD12 Paar;2;1000;v321_pd12_2m_close;v321_r29_profit2
+Jah;PD12;Profit Depth · 3m · Breakout · Short · PD12 Full;3;1000;v321_pd12_3m_breakout;profit_depth_3m
+Jah;PD12;Profit Depth · 3m · Close · Short · PD12 Paar;3;1000;v321_pd12_3m_close;profit_depth_3m
+Jah;PD12;Profit Depth · 5m · Breakout · Both · PD12 Full;5;1000;v321_pd12_5m_breakout;profit_depth_5m
+Jah;PD12;Profit Depth · 5m · Close · Both · PD12 Paar;5;1000;v321_pd12_5m_close;profit_depth_5m
+Jah;PD12;Profit Depth · 15m · Breakout · Short · PD12 Paar;15;1000;v321_pd12_15m_breakout;profit_depth_15m
+Jah;PD12;Profit Depth · 15m · Close · Short · PD12 Full;15;1000;v321_pd12_15m_close;profit_depth_15m
+Jah;50B valik;MAIN 50B valik #1 · 1m · RR 7 · risk 2%;1;1000;v321_main50b_sel01_9f7b79dc878dd345;v321_main50b_always_depth_1m
+Jah;50B valik;MAIN 50B valik #2 · 1m · RR 10 · risk 1.75%;1;1000;v321_main50b_sel02_6068871115e4168b;v321_main50b_always_depth_1m
+Jah;50B valik;MAIN 50B valik #6 · 1m · RR 10 · risk 0.75%;1;1000;v321_main50b_sel06_866fa1fb7fcf3fa5;v321_main50b_always_depth_1m
+Jah;50B valik;MAIN 50B valik #7 · 1m · RR 9.75 · risk 0.75%;1;1000;v321_main50b_sel07_2c36475d8859dc2a;v321_main50b_always_depth_1m
+Jah;50B valik;MAIN 50B valik #11 · 1m · RR 9.25 · risk 2%;1;1000;v321_main50b_sel11_fd5abbb71398fdca;v321_main50b_always_depth_1m
+Jah;50B valik;MAIN 50B valik #12 · 2m · RR 7 · risk 2%;2;1000;v321_main50b_sel12_928562b5b537988f;v321_main50b_always_depth_2m
+Jah;50B valik;MAIN 50B valik #13 · 2m · RR 4.75 · risk 1.5%;2;1000;v321_main50b_sel13_a2dcce7b163c46fd;v321_main50b_always_depth_2m
+Jah;50B valik;MAIN 50B valik #17 · 2m · RR 4.75 · risk 1.25%;2;1000;v321_main50b_sel17_6656c8c7b637fee5;v321_main50b_always_depth_2m
+Jah;50B valik;MAIN 50B valik #18 · 2m · RR 4.5 · risk 2%;2;1000;v321_main50b_sel18_dd240f1de9b45b68;v321_main50b_always_depth_2m
+Jah;50B valik;MAIN 50B valik #22 · 2m · RR 4.5 · risk 1.75%;2;1000;v321_main50b_sel22_0bad81d435e4f0e8;v321_main50b_always_depth_2m
+Jah;50B valik;MAIN 50B valik #23 · 3m · RR 7 · risk 2%;3;1000;v321_main50b_sel23_6196effe290ae28b;v321_main50b_always_depth_3m
+Jah;50B valik;MAIN 50B valik #24 · 3m · RR 9.25 · risk 2%;3;1000;v321_main50b_sel24_8771695f7220cba2;v321_main50b_always_depth_3m
+Jah;50B valik;MAIN 50B valik #28 · 3m · RR 10 · risk 1.75%;3;1000;v321_main50b_sel28_24c8f36134a6fc2c;v321_main50b_always_depth_3m
+Jah;50B valik;MAIN 50B valik #29 · 3m · RR 9.5 · risk 2%;3;1000;v321_main50b_sel29_cd9398fbda7dc34f;v321_main50b_always_depth_3m
+Jah;50B valik;MAIN 50B valik #33 · 3m · RR 9.75 · risk 1.75%;3;1000;v321_main50b_sel33_1741b6a69ea2019d;v321_main50b_always_depth_3m

@@ -1,0 +1,63 @@
+<!doctype html><html lang="et"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LighterBot · Paper 334</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1550px;background:#0b141c;color:#e0eaf0;font:15px system-ui}a,.up,b{color:#61e7b5}.down{color:#ffa392}small,p{color:#aec1cd}h1{font-size:clamp(23px,4vw,36px);margin:.5em 0}section{overflow:auto;max-height:62vh;border:1px solid #293f50;border-radius:10px}input,select,button,th{background:#152735;color:#edf6ff;padding:11px;border:1px solid #314857;border-radius:6px;margin:3px 1px}button,tr{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;white-space:nowrap;padding:10px;border:0;border-bottom:1px solid #223341}th{position:sticky;top:0}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:220px;max-width:420px}tr:hover,button:hover{background:#203948}pre{white-space:pre-wrap;overflow-wrap:anywhere}dialog{background:#152735;color:white;border:1px solid #456;border-radius:12px;width:min(620px,96%)}dialog::backdrop{background:#0009}
+</style>
+<a href="/dashboard">← Põhivaade ja kulud</a>
+<h1>BTC · Paper <small>1.3.34</small></h1>
+<p id="info">Laen andmeid…</p>
+<button data-q="">Kõik</button><button data-q="V12.1">V12.1 TOP 3</button><button data-q="MAIN 27">MAIN 27</button><button data-q="MAIN 29">MAIN 29</button><button data-q="50B valik">50B · valitud 15</button><button data-q="50B">50B</button><button data-q="Extended Short">Extended Short</button><button data-q="PD12">Profit Depth · 5 paari</button><button data-q="Profit Depth">Profit Depth</button><button data-q="Early">Early</button><button data-q="Ribbon">Ribbon</button><br>
+<input id="q" placeholder="Otsi nime või katse ID järgi"><select id="group"><option value="">Kõik katserühmad</option></select>
+<select id="tf"><option value="">Kõik ajaraamid</option><option>1</option><option>2</option><option>3</option><option>5</option><option>15</option></select> min
+<select id="scope"><option value="">MAIN ja teised</option><option>MAIN</option><option>Teised</option></select>
+<select id="sort"><option>Max profit %</option><option>Win rate</option><option>Profit factor</option><option>Väikseim DD</option><option>Tehinguid</option></select>
+<p id="count"></p>
+<section><table><thead><tr><th>Strateegia</th><th>TF</th><th>Tootlus %</th><th>Δ pp</th><th>N</th><th>WR %</th><th>PF</th><th>DD %</th><th>Kulu %</th><th>Nihe %</th><th>Rejected</th></tr></thead><tbody id="rows"></tbody></table></section>
+<p>Vali rida, et näha seadeid ja kontrollkontot. Tootlus sisaldab avatud positsiooni. Δ näitab vahet kontrolliga protsendipunktides. Kulu ja signaalinihe on suletud tehingute kohta eraldi. Mitme ajaraamiga konto kuvatakse kõigis seotud filtrites. Kontod on sõltumatud. Väheste tehingutega järjestus võib kiiresti muutuda.</p>
+<dialog id="dlg"><button onclick="this.parentNode.close()">Sulge</button><h3 id="title"></h3><div id="signals"></div><details><summary>Seaded, kontroll ja kulud</summary><pre id="details"></pre></details></dialog>
+<script>
+const $=s=>document.getElementById(s),fmt=x=>Number.isFinite(x)?x.toFixed(2):'–',ret=a=>a&&Number.isFinite(a.equity)&&a.initial_equity?100*(a.equity/a.initial_equity-1):null
+let data=[],params={},index={}
+function render(){
+let out=data.filter(a=>(a.display_name+' '+a.mode).toLowerCase().includes($('q').value.toLowerCase())&&(!$('group').value||$('group').value===a.study_group)&&(!$('tf').value||a.tf.includes(+$('tf').value))&&(!$('scope').value||($('scope').value==='MAIN')===a.main))
+let score=a=>[ret(a),a.wr,a.profit_factor,-a.drawdown_pct,a.trades][$('sort').selectedIndex]??-Infinity
+out.sort((a,b)=>score(b)-score(a));$('count').textContent=out.length+' kontot · järjestus alates testi algusest'
+$('rows').replaceChildren()
+for(const a of out){
+ let r=$('rows').insertRow(),c=a.trading_costs,ref=index[a.study_ref],delta=ret(ref)!=null&&ret(a)!=null?ret(a)-ret(ref):null
+ let td=r.insertCell();td.textContent=a.display_name;td.append(document.createElement('br'));let sub=document.createElement('small');sub.textContent=a.study_group+' · '+(a.risk_halt?'DD STOP':!a.enabled?'peatatud':a.position?'avatud':a.pending?'ootel':'töötab');td.append(sub)
+ for(let v of [a.tf.join('/'),fmt(ret(a)),fmt(delta),a.trades,fmt(a.wr),fmt(a.profit_factor),fmt(a.drawdown_pct),Number.isFinite(c.avg_roundtrip_cost_pct)?c.avg_roundtrip_cost_pct.toFixed(4):'–',c.turnover_usdc?(200*c.signal_drift_usdc/c.turnover_usdc).toFixed(4):'–',a.rejected])r.insertCell().textContent=v
+ r.cells[2].className=ret(a)>0?'up':ret(a)<0?'down':''
+ r.onclick=()=>{$('title').textContent=a.display_name;signals(a.mode);let t=params[a.mode]||{};$('details').textContent=a.display_name+'\nKontroll '+(ref?.display_name||'–')+'\n'+(t.sim?'SIM 01.01–09.09.2026 · 0,012% kulu · eraldi periood\n':'')+JSON.stringify({algkapital:a.initial_equity,kapital:a.compound_mode,seaded:params[a.mode]||a.leg_specs||a.experiment,tehingukulud:c,positsioon:a.position},null,2);$('dlg').showModal()}
+}}
+let activeMode
+async function signals(m){
+ activeMode=m
+ let box=$('signals');box.textContent='Laen suletud tehinguid…'
+ try{
+ let response=await fetch('/study334/patterns/'+encodeURIComponent(m))
+ if(!response.ok)throw Error()
+ let rows=await response.json()
+ if(m!==activeMode)return
+ box.textContent=rows.length?'Signaalid · osaline näitab osaliselt täidetud sisenemisi':'Suletud tehingud puuduvad.'
+ if(!rows.length)return
+ let scroll=document.createElement('section'),table=document.createElement('table')
+ box.append(scroll);scroll.append(table)
+ let h=table.createTHead().insertRow()
+ for(let k of ['Signaal','N','WR %','PF','Net USDC','Osaline']){let th=document.createElement('th');th.textContent=k;h.append(th)}
+ let b=table.createTBody()
+ for(let g of rows){let r=b.insertRow();for(let val of [g.pattern+' · '+g.tf+'m '+(g.side===1?'Long':'Short')+(g.leg!=null?' #'+(g.leg+1):''),g.n,fmt(g.wr),fmt(g.pf),fmt(g.net),g.partial])r.insertCell().textContent=val}
+ }catch(e){if(m===activeMode)box.textContent='Tehingute laadimine ebaõnnestus.'}
+}
+async function refresh(){try{
+ let d=await (await fetch('/status',{cache:'no-store'})).json()
+ if(!Object.keys(params).length)params=await (await fetch('/study334/parameters')).json()
+ data=d.accounts.filter(a=>a.recommended);index=Object.fromEntries(data.map(a=>[a.mode,a]))
+ for(let a of data){a.tf=a.component_timeframes||[a.timeframe];a.wr=a.trades?100*a.wins/a.trades:null;a.main=!!a.main_candidate&&a.display_name.startsWith('MAIN ');if(!Array.from($('group').options).some(o=>o.value===a.study_group))$('group').add(new Option(a.study_group,a.study_group))}
+ let missing=Object.keys(d.study_ready).filter(k=>!d.study_ready[k]);if(!d.hourly_regime.ready)missing.push('1h');if([d.market,d.depth_market].some(x=>x.stale||!x.connected))missing.push('turuhind või orderiraamat')
+ $('info').textContent=data.filter(a=>a.enabled).length+' / '+data.length+' töös · '+data.filter(a=>a.position).length+' avatud · '+data.filter(a=>a.risk_halt).length+' riskipiiril · '+(missing.length?'Ootel '+missing.join(', '):'Andmed korras')+' · '+new Date(d.asof_ms).toLocaleTimeString('et-EE')
+ render()
+}catch(e){$('info').textContent='Andmete värskendamine ebaõnnestus. Tabel võib olla aegunud.'}finally{setTimeout(refresh,10000)}}
+document.querySelectorAll('input,select').forEach(x=>x.oninput=render)
+document.querySelectorAll('[data-q]').forEach(x=>x.onclick=()=>{$('q').value=x.dataset.q;for(let i of ['group','tf','scope'])$(i).value='';render()})
+refresh()
+</script></html>

@@ -1,0 +1,11 @@
+﻿TF;Nimi;V12.1 ID;Roll;Suund;ATR14 TF;ATR14 min %;ATR periood;SL x ATR;RR;Risk %;TP min kordaja;Kontroll;ID
+1;Profit Depth · 1m · Breakout · Both · PD12 Full;3f375f0d3c189e80;Full;Both;45;0.15;22;1.75;4.95;1.25;3;v321_r29_profit1;v321_pd12_1m_breakout
+1;Profit Depth · 1m · Close · Both · PD12 Paar;3f375f0d3c189e80;Paar;Both;45;0.15;22;1.75;4.95;1.25;3;v321_r29_profit1;v321_pd12_1m_close
+2;Profit Depth · 2m · Breakout · Both · PD12 Full;dffed40ee0e0aba1;Full;Both;45;0.2;8;1.15;4.8;2;3;v321_r29_profit2;v321_pd12_2m_breakout
+2;Profit Depth · 2m · Close · Both · PD12 Paar;dffed40ee0e0aba1;Paar;Both;45;0.2;8;1.15;4.8;2;3;v321_r29_profit2;v321_pd12_2m_close
+3;Profit Depth · 3m · Breakout · Short · PD12 Full;18ffff7e31737c6a;Full;Short;60;0.15;14;1.05;3.75;1.25;3;profit_depth_3m;v321_pd12_3m_breakout
+3;Profit Depth · 3m · Close · Short · PD12 Paar;18ffff7e31737c6a;Paar;Short;60;0.15;14;1.05;3.75;1.25;3;profit_depth_3m;v321_pd12_3m_close
+5;Profit Depth · 5m · Breakout · Both · PD12 Full;71656067b4ea5f14;Full;Both;60;0.15;28;2.7;1.45;1.75;4;profit_depth_5m;v321_pd12_5m_breakout
+5;Profit Depth · 5m · Close · Both · PD12 Paar;71656067b4ea5f14;Paar;Both;60;0.15;28;2.7;1.45;1.75;4;profit_depth_5m;v321_pd12_5m_close
+15;Profit Depth · 15m · Breakout · Short · PD12 Paar;6644686a3cf0aa5e;Paar;Short;45;0.35;25;0.5;3.35;0.4;4;profit_depth_15m;v321_pd12_15m_breakout
+15;Profit Depth · 15m · Close · Short · PD12 Full;6644686a3cf0aa5e;Full;Short;45;0.35;25;0.5;3.35;0.4;4;profit_depth_15m;v321_pd12_15m_close

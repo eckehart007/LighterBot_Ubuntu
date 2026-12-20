@@ -45,6 +45,13 @@ def split_tf(mode):
 
 def mode_id(mode,tf): return mode if tf==1 else f'{mode}_{tf}m'
 
+def wilder(bars,n):
+    if len(bars)<=n:return None
+    tr=[float(true_range(bars[i][1],bars[i][2],bars[i-1][3])) for i in range(1,len(bars))]
+    a=sum(tr[:n])/n
+    for x in tr[n:]:a=((n-1)*a+x)/n
+    return a
+
 def atr14(bars):
     if len(bars)<15:return None
     # Wilder initialization on bounded contiguous history, then recursive smoothing.
