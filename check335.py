@@ -8,6 +8,7 @@ if len(sys.argv)==1:
         for action in ('start','restore'):
             subprocess.run([sys.executable,__file__,action],env=env,check=True)
         assert old.read_bytes()==b'old database sentinel'
+    subprocess.run([sys.executable,str(Path(__file__).with_name('check_feed335.py'))],check=True)
     print('PASS 335 isolated startup, 62 accounts, fixtures, persistent restart; old DB untouched')
     sys.exit(0)
 

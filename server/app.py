@@ -262,6 +262,7 @@ def discover():
     return int(found[0]['market_id'])
 async def feed():
     global last_sample
+    last_error_log=float('-inf')
     while True:
         try:
             mid=await asyncio.to_thread(discover); market['market_id']=mid
@@ -342,6 +343,9 @@ async def feed():
         except asyncio.CancelledError: raise
         except StorageError: return
         except Exception as exc:
+            if time.monotonic()-last_error_log>=60:
+                last_error_log=time.monotonic()
+                log.warning('Ticker/trade feed reconnect: %s',exc,exc_info=True)
             market.update(connected=False,error=str(exc),bid=None,ask=None,quote_ms=0)
             for frame in frames.values():frame.reset()
             for e in engines.values(): e.gap(); persist(e)

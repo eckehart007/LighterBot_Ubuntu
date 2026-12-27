@@ -62,7 +62,7 @@ class MarketRegime:
         if refresh: self.current=self.calculate()
     def calculate(self):
         result={}
-        for tf in ((1,2,3,5,15) if __import__('os').getenv('LIGHTERBOT_V334')=='1' else (1,3,5,15)):
+        for tf in ((1,2,3,5,15) if any(__import__('os').getenv(v)=='1' for v in ('LIGHTERBOT_V334','LIGHTERBOT_V335')) else (1,3,5,15)):
             width=tf*MINUTE; groups=[]; buf=[]
             for row in self.rows:
                 if buf and row[0]//width!=buf[-1][0]//width:
