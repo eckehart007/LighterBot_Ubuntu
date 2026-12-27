@@ -1,0 +1,6 @@
+LighterBot Paper 1.3.35
+Source: eckehart007/LighterBot_Ubuntu
+Commit: d67f22db5f47f3b22e7556c04c1fd358ba86ba5a
+Study plan: LighterBot_kandidaadid_2026-12-22.md version 13 (27.12.2026)
+Offline paper-only; no deployment or GitHub writes.
+New code is isolated, no old database copied or migrated.

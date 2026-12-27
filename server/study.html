@@ -1,11 +1,11 @@
-<!doctype html><html lang="et"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LighterBot · Paper 334</title>
+<!doctype html><html lang="et"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LighterBot · Paper 335</title>
 <style>
 *{box-sizing:border-box}body{margin:0 auto;padding:3vw;max-width:1550px;background:#0b141c;color:#e0eaf0;font:15px system-ui}a,.up,b{color:#61e7b5}.down{color:#ffa392}small,p{color:#aec1cd}h1{font-size:clamp(23px,4vw,36px);margin:.5em 0}section{overflow:auto;max-height:62vh;border:1px solid #293f50;border-radius:10px}input,select,button,th{background:#152735;color:#edf6ff;padding:11px;border:1px solid #314857;border-radius:6px;margin:3px 1px}button,tr{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;white-space:nowrap;padding:10px;border:0;border-bottom:1px solid #223341}th{position:sticky;top:0}td:first-child,th:first-child{text-align:left;white-space:normal;min-width:220px;max-width:420px}tr:hover,button:hover{background:#203948}pre{white-space:pre-wrap;overflow-wrap:anywhere}dialog{background:#152735;color:white;border:1px solid #456;border-radius:12px;width:min(620px,96%)}dialog::backdrop{background:#0009}
 </style>
 <a href="/dashboard">← Põhivaade ja kulud</a>
-<h1>BTC · Paper <small>1.3.34</small></h1>
+<h1>BTC · Paper <small>1.3.35</small></h1>
 <p id="info">Laen andmeid…</p>
-<button data-q="">Kõik</button><button data-q="V12.1">V12.1 TOP 3</button><button data-q="MAIN 27">MAIN 27</button><button data-q="MAIN 29">MAIN 29</button><button data-q="50B valik">50B · valitud 15</button><button data-q="50B">50B</button><button data-q="Extended Short">Extended Short</button><button data-q="PD12">Profit Depth · 5 paari</button><button data-q="Profit Depth">Profit Depth</button><button data-q="Early">Early</button><button data-q="Ribbon">Ribbon</button><br>
+<button data-q="">Kõik</button><button data-q="MAIN 38">MAIN 38</button><button data-q="MAIN 44">MAIN 44</button><button data-q="MAIN 43">MAIN 43</button><button data-q="MAIN 21">MAIN 21</button><button data-q="MAIN 22">MAIN 22</button><button data-q="OPT">OPT</button><button data-q="MAIN 54">MAIN 54</button><button data-q="MAIN 55">MAIN 55</button><button data-q="Profit Depth">Profit Depth</button><button data-q="Ribbon">Ribbon</button><br>
 <input id="q" placeholder="Otsi nime või katse ID järgi"><select id="group"><option value="">Kõik katserühmad</option></select>
 <select id="tf"><option value="">Kõik ajaraamid</option><option>1</option><option>2</option><option>3</option><option>5</option><option>15</option></select> min
 <select id="scope"><option value="">MAIN ja teised</option><option>MAIN</option><option>Teised</option></select>
@@ -27,14 +27,14 @@ for(const a of out){
  let td=r.insertCell();td.textContent=a.display_name;td.append(document.createElement('br'));let sub=document.createElement('small');sub.textContent=a.study_group+' · '+(a.risk_halt?'DD STOP':!a.enabled?'peatatud':a.position?'avatud':a.pending?'ootel':'töötab');td.append(sub)
  for(let v of [a.tf.join('/'),fmt(ret(a)),fmt(delta),a.trades,fmt(a.wr),fmt(a.profit_factor),fmt(a.drawdown_pct),Number.isFinite(c.avg_roundtrip_cost_pct)?c.avg_roundtrip_cost_pct.toFixed(4):'–',c.turnover_usdc?(200*c.signal_drift_usdc/c.turnover_usdc).toFixed(4):'–',a.rejected])r.insertCell().textContent=v
  r.cells[2].className=ret(a)>0?'up':ret(a)<0?'down':''
- r.onclick=()=>{$('title').textContent=a.display_name;signals(a.mode);let t=params[a.mode]||{};$('details').textContent=a.display_name+'\nKontroll '+(ref?.display_name||'–')+'\n'+(t.sim?'SIM 01.01–09.09.2026 · 0,012% kulu · eraldi periood\n':'')+JSON.stringify({algkapital:a.initial_equity,kapital:a.compound_mode,seaded:params[a.mode]||a.leg_specs||a.experiment,tehingukulud:c,positsioon:a.position},null,2);$('dlg').showModal()}
+ r.onclick=()=>{$('title').textContent=a.display_name;signals(a.mode);let t=params[a.mode]||{};$('details').textContent=a.display_name+'\n'+(a.strategy_details||'')+'\nKontroll '+(ref?.display_name||'–')+'\n'+(t.sim?'SIM 01.01–09.09.2026 · 0,012% kulu · eraldi periood\n':'')+JSON.stringify({algkapital:a.initial_equity,kapital:a.compound_mode,seaded:params[a.mode]||a.leg_specs||a.experiment,tehingukulud:c,positsioon:a.position},null,2);$('dlg').showModal()}
 }}
 let activeMode
 async function signals(m){
  activeMode=m
  let box=$('signals');box.textContent='Laen suletud tehinguid…'
  try{
- let response=await fetch('/study334/patterns/'+encodeURIComponent(m))
+ let response=await fetch('/study335/patterns/'+encodeURIComponent(m))
  if(!response.ok)throw Error()
  let rows=await response.json()
  if(m!==activeMode)return
@@ -50,7 +50,7 @@ async function signals(m){
 }
 async function refresh(){try{
  let d=await (await fetch('/status',{cache:'no-store'})).json()
- if(!Object.keys(params).length)params=await (await fetch('/study334/parameters')).json()
+ if(!Object.keys(params).length)params=await (await fetch('/study335/parameters')).json()
  data=d.accounts.filter(a=>a.recommended);index=Object.fromEntries(data.map(a=>[a.mode,a]))
  for(let a of data){a.tf=a.component_timeframes||[a.timeframe];a.wr=a.trades?100*a.wins/a.trades:null;a.main=!!a.main_candidate&&a.display_name.startsWith('MAIN ');if(!Array.from($('group').options).some(o=>o.value===a.study_group))$('group').add(new Option(a.study_group,a.study_group))}
  let missing=Object.keys(d.study_ready).filter(k=>!d.study_ready[k]);if(!d.hourly_regime.ready)missing.push('1h');if([d.market,d.depth_market].some(x=>x.stale||!x.connected))missing.push('turuhind või orderiraamat')

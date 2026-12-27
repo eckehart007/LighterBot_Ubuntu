@@ -1,482 +1,63 @@
-﻿Käivitub;Rühm;Strateegia;Minutid;Algkapital USDC;ID;Kontrolli ID
-Jah;ATR;MAIN 16 · ATR1 / 20p;3;1100.0;v321_r29_gate16_atr1_median;v321_main16_hourly_regime_3m
-Jah;ATR;MAIN 16 · ATR14 · 30m · 0.7%;3;1100.0;v321_r29_gate16_atr30_0p7;v321_main16_hourly_regime_3m
-Jah;ATR;MAIN 16 · ATR14 · 45m · 0.5%;3;1100.0;v321_r29_gate16_atr45_0p5;v321_main16_hourly_regime_3m
-Jah;ATR;MAIN 16 · ATR14 · 45m · 0.7%;3;1100.0;v321_r29_gate16_atr45_0p7;v321_main16_hourly_regime_3m
-Jah;ATR;MAIN 16 · ATR14 · 60m · 0.7%;3;1100.0;v321_r29_gate16_atr60_0p7;v321_main16_hourly_regime_3m
-Jah;ATR;MAIN 24 · ATR1 / 20p;5;1100.0;v321_r29_gate24_atr1_median;v321_main24_sma_v31_5m
-Jah;ATR;MAIN 24 · ATR14 · 30m · 0.7%;5;1100.0;v321_r29_gate24_atr30_0p7;v321_main24_sma_v31_5m
-Jah;ATR;MAIN 24 · ATR14 · 45m · 0.5%;5;1100.0;v321_r29_gate24_atr45_0p5;v321_main24_sma_v31_5m
-Jah;ATR;MAIN 24 · ATR14 · 45m · 0.7%;5;1100.0;v321_r29_gate24_atr45_0p7;v321_main24_sma_v31_5m
-Jah;ATR;MAIN 24 · ATR14 · 60m · 0.2%;5;1100.0;v321_r29_gate24_atr60_0p2;v321_main24_sma_v31_5m
-Jah;ATR;MAIN 24 · ATR14 · 60m · 0.7%;5;1100.0;v321_r29_gate24_atr60_0p7;v321_main24_sma_v31_5m
-Jah;ATR;MAIN 27 · ATR1 / 20p;3;1100.0;v321_r29_gate27_atr1_median;v321_main27_main16_atr_max2
-Jah;ATR;MAIN 27 · ATR14 · 30m · 0.7%;3;1100.0;v321_r29_gate27_atr30_0p7;v321_main27_main16_atr_max2
-Jah;ATR;MAIN 27 · ATR14 · 45m · 0.5%;3;1100.0;v321_r29_gate27_atr45_0p5;v321_main27_main16_atr_max2
-Jah;ATR;MAIN 27 · ATR14 · 45m · 0.7%;3;1100.0;v321_r29_gate27_atr45_0p7;v321_main27_main16_atr_max2
-Jah;ATR;MAIN 27 · ATR14 · 60m · 0.2%;3;1100.0;v321_r29_gate27_atr60_0p2;v321_main27_main16_atr_max2
-Jah;ATR;MAIN 27 · ATR14 · 60m · 0.7%;3;1100.0;v321_r29_gate27_atr60_0p7;v321_main27_main16_atr_max2
-Jah;ATR;MAIN 29 · ATR1 / 20p;3 / 5;1100.0;v321_r29_gate29_atr1_median;v321_main29_main18_atr_max2
-Jah;ATR;MAIN 29 · ATR14 · 30m · 0.7%;3 / 5;1100.0;v321_r29_gate29_atr30_0p7;v321_main29_main18_atr_max2
-Jah;ATR;MAIN 29 · ATR14 · 45m · 0.5%;3 / 5;1100.0;v321_r29_gate29_atr45_0p5;v321_main29_main18_atr_max2
-Jah;ATR;MAIN 29 · ATR14 · 45m · 0.7%;3 / 5;1100.0;v321_r29_gate29_atr45_0p7;v321_main29_main18_atr_max2
-Jah;ATR;MAIN 29 · ATR14 · 60m · 0.4%;3 / 5;1100.0;v321_r29_gate29_atr60_0p4;v321_main29_main18_atr_max2
-Jah;ATR;MAIN 29 · ATR14 · 60m · 0.7%;3 / 5;1100.0;v321_r29_gate29_atr60_0p7;v321_main29_main18_atr_max2
-Jah;Always;MAIN 49 · Always Depth · Original 6 · 1m;1;1000;v321_main49_always_depth_1m;
-Jah;Always;MAIN 49 · Always Depth · Original 6 · 2m;2;1000;v321_main49_always_depth_2m;
-Jah;Always;MAIN 49 · Always Depth · Original 6 · 3m;3;1000;v321_main49_always_depth_3m;
-Jah;Always;MAIN 49 · Always Depth · Original 6 · 5m;5;1000;v321_main49_always_depth_5m;
-Jah;Always;MAIN 50 · Always Depth 5m;5;1000;v321_r29_m50;v321_main49_always_depth_5m
-Jah;Always;MAIN 50B · Always Depth · 15m;15;1000;v321_r29_m50b_15;always_depth_15m
-Jah;Always;MAIN 50B · Always Depth · 17 patterns · 1m;1;1000;v321_main50b_always_depth_1m;
-Jah;Always;MAIN 50B · Always Depth · 17 patterns · 2m;2;1000;v321_main50b_always_depth_2m;
-Jah;Always;MAIN 50B · Always Depth · 17 patterns · 3m;3;1000;v321_main50b_always_depth_3m;
-Jah;Always;MAIN 50B · Always Depth · 5m;5;1000;v321_r29_m50b_5;v321_main49_always_depth_5m
-Jah;Always;MAIN 51 · Always Depth 5m;5;1000;v321_r29_m51;v321_main49_always_depth_5m
-Jah;Always;MAIN 52 · Always Depth 5m;5;1000;v321_r29_m52;v321_main49_always_depth_5m
-Jah;Close;MAIN 34 · 1m USA;1;1000;v321_r29_m34;
-Jah;Close;MAIN 35 · 1m USA;1;1000;v321_r29_m35;
-Jah;Close;MAIN 36 · 1m USA;1;1000;v321_r29_m36;
-Jah;Close;MAIN 37 · 1m USA;1;1000;v321_r29_m37;
-Jah;Close;MAIN 38 · 15m 24/7;15;1000;v321_r29_m38;
-Jah;Close;MAIN 39 · 1m USA;1;1000;v321_r29_m39;
-Jah;Close;MAIN 40 · 1m USA;1;1000;v321_r29_m40;
-Jah;Close;MAIN 41 · 1m USA;1;1000;v321_r29_m41;
-Jah;Close;MAIN 42 · 1m 24/7;1;1000;v321_r29_m42;
-Jah;Close;MAIN 43 · 1m USA;1;1000;v321_r29_m43;
-Jah;Close;MAIN 43B · 1m USA;1;1000;v321_r29_m43b;v321_r29_m43
-Jah;Close;MAIN 43C · 1m USA;1;1000;v321_r29_m43c;v321_r29_m43
-Jah;Close;MAIN 44 · 1m 24/7;1;1000;v321_r29_m44;
-Jah;Close;MAIN 45 · 1m 24/7;1;1000;v321_r29_m45;
-Jah;Close;MAIN 45B · 1m 24/7;1;1000;v321_r29_m45b;v321_r29_m45
-Jah;Close;MAIN 45C · 1m 24/7;1;1000;v321_r29_m45c;v321_r29_m45
-Jah;Close;MAIN 45D · 1m 24/7;1;1000;v321_r29_m45d;v321_r29_m45
-Jah;Close;MAIN 45E · 1m 24/7;1;1000;v321_r29_m45e;v321_r29_m45
-Jah;Close;MAIN 45F · 1m 24/7;1;1000;v321_r29_m45f;v321_r29_m45
-Jah;Close;MAIN 46 · 1m 24/7;1;1000;v321_r29_m46;
-Jah;Close;MAIN 47 · 1m USA;1;1000;v321_r29_m47;
-Jah;Close;MAIN 48 · 1m USA;1;1000;v321_r29_m48;
-Jah;Kaitse;Early Both · 1m · ATR14 × 2 SL;1;1000;v321_r29_trend_earlysl;trend_early
-Jah;Kaitse;Early Both · 1m · ATR14 × 2 Trail;1;1000;v321_r29_trend_earlytrail;trend_early
-Jah;Kaitse;Early Short · 1m · ATR14 × 2 SL;1;1000;v321_r29_trend_early_short_onlysl;trend_early_short_only
-Jah;Kaitse;Early Short · 1m · ATR14 × 2 Trail;1;1000;v321_r29_trend_early_short_onlytrail;trend_early_short_only
-Jah;Kaitse;Extended Short · 1m · ATR14 × 2 SL;1;1000;v321_r29_trend_extended_short_onlysl;trend_extended_short_only
-Jah;Kaitse;Extended Short · 1m · ATR14 × 2 Trail;1;1000;v321_r29_trend_extended_short_onlytrail;trend_extended_short_only
-Jah;Kaitse;Ribbon V4.1 Long · 1m · ATR14 × 2 SL;1;1000;v321_r29_v319_ribbon_v4_1_long_slip0sl;v319_ribbon_v4_1_long_slip0
-Jah;Kaitse;Ribbon V4.1 Long · 1m · ATR14 × 2 Trail;1;1000;v321_r29_v319_ribbon_v4_1_long_slip0trail;v319_ribbon_v4_1_long_slip0
-Jah;Kontroll;Always Depth – 15m;15;1000;always_depth_15m;
-Jah;Kontroll;Early Both – 1m – Slippage 0%;1;1000;trend_early;
-Jah;Kontroll;Early Both – 1m – Slippage 0.01%;1;1000;trend_early_slip001;
-Jah;Kontroll;Early Short – 1m – Slippage 0%;1;1000;trend_early_short_only;
-Jah;Kontroll;Early Short – 1m – Slippage 0.01%;1;1000;trend_early_slip001_short_only;
-Jah;Kontroll;Early Short – 1m – Slippage 0.025%;1;1000;trend_early_slip0025_short_only;
-Jah;Kontroll;Extended Both – 1m – Slippage 0%;1;1000;trend_extended;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Long – Slippage 0%;1 / 15;1000;v319_extended_short_profit_depth_7_slip0;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Long – Slippage 0.01%;1 / 15;1000;v319_extended_short_profit_depth_7_slip001;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Long – Slippage 0.025%;1 / 15;1000;v319_extended_short_profit_depth_7_slip0025;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Slippage 0%;1 / 15;1000;v319_extended_short_profit_depth_2_slip0;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Slippage 0.01%;1 / 15;1000;v319_extended_short_profit_depth_2_slip001;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 15m – Slippage 0.025%;1 / 15;1000;v319_extended_short_profit_depth_2_slip0025;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m & Profit Depth – 15m – Slippage 0%;1 / 3 / 15;1000;v319_extended_short_profit_depth_3_slip0;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m & Profit Depth – 15m – Slippage 0.01%;1 / 3 / 15;1000;v319_extended_short_profit_depth_3_slip001;
-Ei;PF paus;Extended Short 1m & Profit Depth – 3m & Profit Depth – 15m – Slippage 0.025%;1 / 3 / 15;1000;v319_extended_short_profit_depth_3_slip0025;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Japan – Short – Slippage 0%;1 / 3;1000;v319_extended_short_profit_depth_6_slip0;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Japan – Short – Slippage 0.01%;1 / 3;1000;v319_extended_short_profit_depth_6_slip001;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Japan – Short – Slippage 0.025%;1 / 3;1000;v319_extended_short_profit_depth_6_slip0025;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Slippage 0%;1 / 3;1000;v319_extended_short_profit_depth_1_slip0;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – Slippage 0.01%;1 / 3;1000;v319_extended_short_profit_depth_1_slip001;
-Ei;PF paus;Extended Short 1m & Profit Depth – 3m – Slippage 0.025%;1 / 3;1000;v319_extended_short_profit_depth_1_slip0025;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA & Profit Depth – 15m – USA – Slippage 0%;1 / 3 / 15;1000;v319_extended_short_profit_depth_8_slip0;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA & Profit Depth – 15m – USA – Slippage 0.01%;1 / 3 / 15;1000;v319_extended_short_profit_depth_8_slip001;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA & Profit Depth – 15m – USA – Slippage 0.025%;1 / 3 / 15;1000;v319_extended_short_profit_depth_8_slip0025;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short & Profit Depth – 15m – Long – Slippage 0%;1 / 3 / 15;1000;v319_extended_short_profit_depth_9_slip0;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short & Profit Depth – 15m – Long – Slippage 0.01%;1 / 3 / 15;1000;v319_extended_short_profit_depth_9_slip001;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short & Profit Depth – 15m – Long – Slippage 0.025%;1 / 3 / 15;1000;v319_extended_short_profit_depth_9_slip0025;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short – Slippage 0%;1 / 3;1000;v319_extended_short_profit_depth_5_slip0;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short – Slippage 0.01%;1 / 3;1000;v319_extended_short_profit_depth_5_slip001;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Short – Slippage 0.025%;1 / 3;1000;v319_extended_short_profit_depth_5_slip0025;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Slippage 0%;1 / 3;1000;v319_extended_short_profit_depth_4_slip0;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Slippage 0.01%;1 / 3;1000;v319_extended_short_profit_depth_4_slip001;
-Jah;Kontroll;Extended Short 1m & Profit Depth – 3m – USA – Slippage 0.025%;1 / 3;1000;v319_extended_short_profit_depth_4_slip0025;
-Jah;Kontroll;Extended Short – 1m – Slippage 0%;1;1000;trend_extended_short_only;
-Jah;Kontroll;Extended Short – 1m – Slippage 0.01%;1;1000;trend_extended_slip001_short_only;
-Jah;Kontroll;Extended Short – 1m – Slippage 0.025%;1;1000;trend_extended_slip0025_short_only;
-Jah;Kontroll;MAIN 1 · Profit Depth + MACD Confirmation – Excluding USA – 3m;3;1100.0;v321_main01_excluding_usa_3m;
-Jah;Kontroll;MAIN 10 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00%;3;1100.0;v321_main10_hourly_regime_3m;
-Jah;Kontroll;MAIN 11 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / CHOP14 ≤ 60;3;1100.0;v321_main11_hourly_regime_3m;
-Jah;Kontroll;MAIN 12 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / ER14 ≥ 0.20;3;1100.0;v321_main12_hourly_regime_3m;
-Jah;Kontroll;MAIN 13 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / ER14 ≥ 0.30;3;1100.0;v321_main13_hourly_regime_3m;
-Jah;Kontroll;MAIN 14 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / CHOP14 ≤ 60 / ER14 ≥ 0.20;3;1100.0;v321_main14_hourly_regime_3m;
-Jah;Kontroll;MAIN 15 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 1.00% / CHOP14 ≤ 60 / ER14 ≥ 0.30;3;1100.0;v321_main15_hourly_regime_3m;
-Jah;Kontroll;MAIN 16 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 0.90% / CHOP14 ≤ 60 / ER14 ≥ 0.20;3;1100.0;v321_main16_hourly_regime_3m;
-Jah;Kontroll;MAIN 17 · MAIN 16 + USA A – EMA Short 3m / Bollinger 5m TP 0.5×SL;3 / 5;1100.0;v321_main17_main16_usa_3m;
-Jah;Kontroll;MAIN 18 · MAIN 16 + USA B – EMA Short 3m / Bollinger 5m TP 0.25×SL;3 / 5;1100.0;v321_main18_main16_usa_3m;
-Jah;Kontroll;MAIN 19 · MAIN 17 + Low Volatility Long 2m (TP 0.5×SL);2 / 3 / 5;1100.0;v321_main19_main17_low_vol_2m;
-Jah;Kontroll;MAIN 2 · Profit Depth + MACD Confirmation – USA Shooting Star Only – 3m;3;1100.0;v321_main02_usa_shooting_star_only_3m;
-Jah;Kontroll;MAIN 20 · MAIN 17 + Low Volatility Long 2m (TP 0.25×SL);2 / 3 / 5;1100.0;v321_main20_main17_low_vol_2m;
-Jah;Kontroll;MAIN 21 · MAIN 18 + Low Volatility Long 2m (TP 0.5×SL);2 / 3 / 5;1100.0;v321_main21_main18_low_vol_2m;
-Jah;Kontroll;MAIN 22 · MAIN 18 + Low Volatility Long 2m (TP 0.25×SL);2 / 3 / 5;1100.0;v321_main22_main18_low_vol_2m;
-Jah;Kontroll;MAIN 23 · SMA V3.1 5m L+S – ATR 1–1.6% – Weekdays;5;1100.0;v321_main23_sma_v31_5m;
-Jah;Kontroll;MAIN 24 · SMA V3.1 5m L+S – ATR 1–2% – Weekdays;5;1100.0;v321_main24_sma_v31_5m;
-Jah;Kontroll;MAIN 25 · SMA V3.1 5m L+S – ATR 1–1.6% – 24/7;5;1100.0;v321_main25_sma_v31_5m;
-Jah;Kontroll;MAIN 26 · SMA V3.1 5m L+S – ATR 1–2% – 24/7;5;1100.0;v321_main26_sma_v31_5m;
-Jah;Kontroll;MAIN 27 · MAIN 16 + ATR max 2% – Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m – ATR14 1h ≥ 0.90% / CHOP14 ≤ 60 / ER14 ≥ 0.20;3;1100.0;v321_main27_main16_atr_max2;
-Jah;Kontroll;MAIN 28 · MAIN 17 + ATR max 2% – MAIN 16 + USA A – EMA Short 3m / Bollinger 5m TP 0.5×SL;3 / 5;1100.0;v321_main28_main17_atr_max2;
-Jah;Kontroll;MAIN 29 · MAIN 18 + ATR max 2% – MAIN 16 + USA B – EMA Short 3m / Bollinger 5m TP 0.25×SL;3 / 5;1100.0;v321_main29_main18_atr_max2;
-Jah;Kontroll;MAIN 3 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m;3;1100.0;v321_main03_excluding_usa_no_shooting_star_3m;
-Jah;Kontroll;MAIN 30 · MAIN 19 + ATR max 2% – MAIN 17 + Low Volatility Long 2m (TP 0.5×SL);2 / 3 / 5;1100.0;v321_main30_main19_atr_max2;
-Jah;Kontroll;MAIN 31 · MAIN 20 + ATR max 2% – MAIN 17 + Low Volatility Long 2m (TP 0.25×SL);2 / 3 / 5;1100.0;v321_main31_main20_atr_max2;
-Jah;Kontroll;MAIN 32 · MAIN 21 + ATR max 2% – MAIN 18 + Low Volatility Long 2m (TP 0.5×SL);2 / 3 / 5;1100.0;v321_main32_main21_atr_max2;
-Jah;Kontroll;MAIN 33 · MAIN 22 + ATR max 2% – MAIN 18 + Low Volatility Long 2m (TP 0.25×SL);2 / 3 / 5;1100.0;v321_main33_main22_atr_max2;
-Jah;Kontroll;MAIN 4 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & Selected Candlestick Patterns Close – 1m – USA;1 / 3;1100.0;v321_main04_selected_1m;
-Jah;Kontroll;MAIN 40A · 15m;15;1000;v321_r29_m40atf15;
-Jah;Kontroll;MAIN 5 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & Pattern Close Hybrid Depth – 1m – USA;1 / 3;1100.0;v321_main05_hybrid_1m;
-Jah;Kontroll;MAIN 6 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & All Patterns Close Depth – USA Long – 1m;1 / 3;1100.0;v321_main06_all_close_long_1m;
-Jah;Kontroll;MAIN 7 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & All Patterns Close Aggressive Depth – USA Long – 1m;1 / 3;1100.0;v321_main07_aggressive_long_1m;
-Jah;Kontroll;MAIN 8 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & Profit Depth – USA Long – 1m;1 / 3;1100.0;v321_main08_profit_long_1m;
-Jah;Kontroll;MAIN 9 · Profit Depth + MACD Confirmation – Excluding USA – No Shooting Star – 3m & Profit Depth + MACD Confirmation – USA Long – 5m;3 / 5;1100.0;v321_main09_macd_long_5m;
-Jah;Kontroll;Profit Depth – 15m;15;1000;profit_depth_15m;
-Jah;Kontroll;Profit Depth – 3m;3;1000;profit_depth_3m;
-Jah;Kontroll;Profit Depth – 5m;5;1000;profit_depth_5m;
-Jah;Kontroll;Ribbon V4.1 Long & Early Short – 15m – Slippage 0%;15;1000;v319_ribbon_v4_1_with_early_short_slip0_15m;
-Jah;Kontroll;Ribbon V4.1 Long & Early Short – 15m – Slippage 0.01%;15;1000;v319_ribbon_v4_1_with_early_short_slip001_15m;
-Jah;Kontroll;Ribbon V4.1 Long & Early Short – 15m – Slippage 0.025%;15;1000;v319_ribbon_v4_1_with_early_short_slip0025_15m;
-Jah;Kontroll;Ribbon V4.1 Long & Early Short – 1m – Slippage 0%;1;1000;v319_ribbon_v4_1_with_early_short_slip0;
-Jah;Kontroll;Ribbon V4.1 Long & Early Short – 1m – Slippage 0.01%;1;1000;v319_ribbon_v4_1_with_early_short_slip001;
-Jah;Kontroll;Ribbon V4.1 Long & Early Short – 1m – Slippage 0.025%;1;1000;v319_ribbon_v4_1_with_early_short_slip0025;
-Jah;Kontroll;Ribbon V4.1 Long & Early Short – 3m – Slippage 0%;3;1000;v319_ribbon_v4_1_with_early_short_slip0_3m;
-Jah;Kontroll;Ribbon V4.1 Long & Early Short – 3m – Slippage 0.01%;3;1000;v319_ribbon_v4_1_with_early_short_slip001_3m;
-Jah;Kontroll;Ribbon V4.1 Long & Early Short – 3m – Slippage 0.025%;3;1000;v319_ribbon_v4_1_with_early_short_slip0025_3m;
-Ei;PF paus;Ribbon V4.1 Long & Early Short – 5m – Slippage 0%;5;1000;v319_ribbon_v4_1_with_early_short_slip0_5m;
-Ei;PF paus;Ribbon V4.1 Long & Early Short – 5m – Slippage 0.01%;5;1000;v319_ribbon_v4_1_with_early_short_slip001_5m;
-Ei;PF paus;Ribbon V4.1 Long & Early Short – 5m – Slippage 0.025%;5;1000;v319_ribbon_v4_1_with_early_short_slip0025_5m;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 15m – Slippage 0%;15;1000;v319_ribbon_v4_1_with_extended_short_slip0_15m;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 15m – Slippage 0.01%;15;1000;v319_ribbon_v4_1_with_extended_short_slip001_15m;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 15m – Slippage 0.025%;15;1000;v319_ribbon_v4_1_with_extended_short_slip0025_15m;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 1m – Slippage 0%;1;1000;v319_ribbon_v4_1_with_extended_short_slip0;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 1m – Slippage 0.01%;1;1000;v319_ribbon_v4_1_with_extended_short_slip001;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 1m – Slippage 0.025%;1;1000;v319_ribbon_v4_1_with_extended_short_slip0025;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 3m – Slippage 0%;3;1000;v319_ribbon_v4_1_with_extended_short_slip0_3m;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 3m – Slippage 0.01%;3;1000;v319_ribbon_v4_1_with_extended_short_slip001_3m;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 3m – Slippage 0.025%;3;1000;v319_ribbon_v4_1_with_extended_short_slip0025_3m;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 5m – Slippage 0%;5;1000;v319_ribbon_v4_1_with_extended_short_slip0_5m;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 5m – Slippage 0.01%;5;1000;v319_ribbon_v4_1_with_extended_short_slip001_5m;
-Jah;Kontroll;Ribbon V4.1 Long & Extended Short – 5m – Slippage 0.025%;5;1000;v319_ribbon_v4_1_with_extended_short_slip0025_5m;
-Jah;Kontroll;Ribbon V4.1 Long – 15m – Slippage 0%;15;1000;v319_ribbon_v4_1_long_slip0_15m;
-Jah;Kontroll;Ribbon V4.1 Long – 15m – Slippage 0.01%;15;1000;v319_ribbon_v4_1_long_slip001_15m;
-Jah;Kontroll;Ribbon V4.1 Long – 15m – Slippage 0.025%;15;1000;v319_ribbon_v4_1_long_slip0025_15m;
-Jah;Kontroll;Ribbon V4.1 Long – 1m – Slippage 0%;1;1000;v319_ribbon_v4_1_long_slip0;
-Jah;Kontroll;Ribbon V4.1 Long – 1m – Slippage 0.01%;1;1000;v319_ribbon_v4_1_long_slip001;
-Ei;PF paus;Ribbon V4.1 Long – 1m – Slippage 0.025%;1;1000;v319_ribbon_v4_1_long_slip0025;
-Jah;Kontroll;Ribbon V4.1 Long – 3m – Slippage 0%;3;1000;v319_ribbon_v4_1_long_slip0_3m;
-Jah;Kontroll;Ribbon V4.1 Long – 3m – Slippage 0.01%;3;1000;v319_ribbon_v4_1_long_slip001_3m;
-Jah;Kontroll;Ribbon V4.1 Long – 3m – Slippage 0.025%;3;1000;v319_ribbon_v4_1_long_slip0025_3m;
-Jah;Kontroll;Ribbon V4.1 Long – 5m – Slippage 0%;5;1000;v319_ribbon_v4_1_long_slip0_5m;
-Jah;Kontroll;Ribbon V4.1 Long – 5m – Slippage 0.01%;5;1000;v319_ribbon_v4_1_long_slip001_5m;
-Jah;Kontroll;Ribbon V4.1 Long – 5m – Slippage 0.025%;5;1000;v319_ribbon_v4_1_long_slip0025_5m;
-Jah;OPT;MAIN 1 OPT · 50787;1;1100.0;v321_r29_opt1_50787;v321_main01_excluding_usa_3m
-Jah;OPT;MAIN 10 OPT · 94257;1;1100.0;v321_r29_opt10_94257;v321_main10_hourly_regime_3m
-Jah;OPT;MAIN 11 OPT · 19348;1;1100.0;v321_r29_opt11_19348;v321_main11_hourly_regime_3m
-Jah;OPT;MAIN 15 OPT · 56906;1;1100.0;v321_r29_opt15_56906;v321_main15_hourly_regime_3m
-Jah;OPT;MAIN 16 OPT · 39483;1;1100.0;v321_r29_opt16_39483;v321_main16_hourly_regime_3m
-Jah;OPT;MAIN 18 OPT · 16649;1 / 3 / 5;1100.0;v321_r29_opt18_16649;v321_main18_main16_usa_3m
-Jah;OPT;MAIN 2 OPT · 60457;1 / 3;1100.0;v321_r29_opt2_60457;v321_main02_usa_shooting_star_only_3m
-Jah;OPT;MAIN 23 OPT · 67738;1 / 5;1100.0;v321_r29_opt23_67738;v321_main23_sma_v31_5m
-Jah;OPT;MAIN 23 OPT · 67804;1;1100.0;v321_r29_opt23_67804;v321_main23_sma_v31_5m
-Jah;OPT;MAIN 24 OPT · 23618;1 / 5;1100.0;v321_r29_opt24_23618;v321_main24_sma_v31_5m
-Jah;OPT;MAIN 24 OPT · 9923;1 / 5;1100.0;v321_r29_opt24_9923;v321_main24_sma_v31_5m
-Jah;OPT;MAIN 25 OPT · 55860;1 / 5;1100.0;v321_r29_opt25_55860;v321_main25_sma_v31_5m
-Jah;OPT;MAIN 25 OPT · 79323;1 / 5;1100.0;v321_r29_opt25_79323;v321_main25_sma_v31_5m
-Jah;OPT;MAIN 26 OPT · 33751;1 / 5;1100.0;v321_r29_opt26_33751;v321_main26_sma_v31_5m
-Jah;OPT;MAIN 26 OPT · 47842;1 / 5;1100.0;v321_r29_opt26_47842;v321_main26_sma_v31_5m
-Jah;OPT;MAIN 27 OPT · 82427;1;1100.0;v321_r29_opt27_82427;v321_main27_main16_atr_max2
-Jah;OPT;MAIN 28 OPT · 58800;1 / 3 / 5;1100.0;v321_r29_opt28_58800;v321_main28_main17_atr_max2
-Jah;OPT;MAIN 29 OPT · 97444;1 / 3 / 5;1100.0;v321_r29_opt29_97444;v321_main29_main18_atr_max2
-Jah;OPT;MAIN 3 OPT · 86726;1;1100.0;v321_r29_opt3_86726;v321_main03_excluding_usa_no_shooting_star_3m
-Jah;OPT;MAIN 32 OPT · 47320;1 / 2 / 3 / 5;1100.0;v321_r29_opt32_47320;v321_main32_main21_atr_max2
-Jah;OPT;MAIN 33 OPT · 127478;1 / 2 / 3 / 5;1100.0;v321_r29_opt33_127478;v321_main33_main22_atr_max2
-Jah;OPT;MAIN 4 OPT · 6768;1;1100.0;v321_r29_opt4_6768;v321_main04_selected_1m
-Jah;OPT;MAIN 5 OPT · 91414;1;1100.0;v321_r29_opt5_91414;v321_main05_hybrid_1m
-Jah;OPT;MAIN 6 OPT · 32147;1;1100.0;v321_r29_opt6_32147;v321_main06_all_close_long_1m
-Jah;OPT;MAIN 7 OPT · 43071;1;1100.0;v321_r29_opt7_43071;v321_main07_aggressive_long_1m
-Jah;OPT;MAIN 8 OPT · 73234;1;1100.0;v321_r29_opt8_73234;v321_main08_profit_long_1m
-Jah;OPT;MAIN 9 OPT · 75908;1 / 5;1100.0;v321_r29_opt9_75908;v321_main09_macd_long_5m
-Jah;Profit;Profit Depth · 1m;1;1000;v321_r29_profit1;
-Jah;Profit;Profit Depth · 2m;2;1000;v321_r29_profit2;
-Jah;Sessioon;MAIN 43C USA + 45E Non-USA · 15m;15;1000;v321_r29_pair15;
-Jah;Sessioon;MAIN 43C USA + 45E Non-USA · 1m;1;1000;v321_r29_pair1;
-Jah;Sessioon;MAIN 43C USA + 45E Non-USA · 5m;5;1000;v321_r29_pair5;
-Jah;Sessioon;MAIN 43C · 15m;15;1000;v321_r29_43ctf15;
-Jah;Sessioon;MAIN 43C · 5m;5;1000;v321_r29_43ctf5;
-Jah;Sessioon;MAIN 45E · 15m;15;1000;v321_r29_45etf15;
-Jah;Sessioon;MAIN 45E · 5m;5;1000;v321_r29_45etf5;
-Jah;Stress14;MAIN 12 OPT · 72809;1;1100.0;v321_r29_opt12_72809;v321_main12_hourly_regime_3m
-Jah;Stress14;MAIN 13 OPT · 48258;1;1100.0;v321_r29_opt13_48258;v321_main13_hourly_regime_3m
-Jah;Stress14;MAIN 14 OPT · 27535;1;1100.0;v321_r29_opt14_27535;v321_main14_hourly_regime_3m
-Jah;Stress14;MAIN 17 OPT · 58162;1 / 5;1100.0;v321_r29_opt17_58162;v321_main17_main16_usa_3m
-Jah;Stress14;MAIN 19 OPT · 89250;1 / 2 / 3 / 5;1100.0;v321_r29_opt19_89250;v321_main19_main17_low_vol_2m
-Jah;Stress14;MAIN 20 OPT · 12262;1 / 2 / 3 / 5;1100.0;v321_r29_opt20_12262;v321_main20_main17_low_vol_2m
-Jah;Stress14;MAIN 21 OPT · 48728;1 / 2 / 3 / 5;1100.0;v321_r29_opt21_48728;v321_main21_main18_low_vol_2m
-Jah;Stress14;MAIN 22 OPT · 11010;1 / 2 / 3 / 5;1100.0;v321_r29_opt22_11010;v321_main22_main18_low_vol_2m
-Jah;Stress14;MAIN 27 OPT · 352169;1;1100.0;v321_r29_opt27_352169;v321_main27_main16_atr_max2
-Jah;Stress14;MAIN 29 OPT · 211789;1 / 3 / 5;1100.0;v321_r29_opt29_211789;v321_main29_main18_atr_max2
-Jah;Stress14;MAIN 30 OPT · 10457;1 / 2 / 3 / 15;1100.0;v321_r29_opt30_10457;v321_main30_main19_atr_max2
-Jah;Stress14;MAIN 30 OPT · 220172;1 / 2 / 3 / 5;1100.0;v321_r29_opt30_220172;v321_main30_main19_atr_max2
-Jah;Stress14;MAIN 31 OPT · 22965;1 / 2 / 3 / 5;1100.0;v321_r29_opt31_22965;v321_main31_main20_atr_max2
-Jah;Stress14;MAIN 33 OPT · 14783;1 / 2 / 3 / 5;1100.0;v321_r29_opt33_14783;v321_main33_main22_atr_max2
-Jah;Trend;Early Both · 15m;15;1000;v321_r29_trend_earlytf15;
-Jah;Trend;Early Both · 2m;2;1000;v321_r29_trend_earlytf2;
-Jah;Trend;Early Both · 3m;3;1000;v321_r29_trend_earlytf3;
-Jah;Trend;Early Both · 5m;5;1000;v321_r29_trend_earlytf5;
-Jah;Trend;Early Short · 15m;15;1000;v321_r29_trend_early_short_onlytf15;
-Jah;Trend;Early Short · 2m;2;1000;v321_r29_trend_early_short_onlytf2;
-Jah;Trend;Early Short · 3m;3;1000;v321_r29_trend_early_short_onlytf3;
-Jah;Trend;Early Short · 5m;5;1000;v321_r29_trend_early_short_onlytf5;
-Jah;Trend;Extended Short · 15m;15;1000;v321_r29_trend_extended_short_onlytf15;
-Jah;Trend;Extended Short · 2m;2;1000;v321_r29_trend_extended_short_onlytf2;
-Jah;Trend;Extended Short · 3m;3;1000;v321_r29_trend_extended_short_onlytf3;
-Jah;Trend;Extended Short · 5m;5;1000;v321_r29_trend_extended_short_onlytf5;
-Jah;V11;MAIN 27A · 15m;15;1100.0;v321_r29_m27atf15;v321_main27_main16_atr_max2
-Jah;V11;MAIN 27A · 1m;1;1100.0;v321_r29_m27atf1;v321_main27_main16_atr_max2
-Jah;V11;MAIN 27A · 5m;5;1100.0;v321_r29_m27atf5;v321_main27_main16_atr_max2
-Jah;V11;MAIN 8A · 15m;15;1100.0;v321_r29_m8atf15;v321_main08_profit_long_1m
-Jah;V11;MAIN 8A · 1m;1;1100.0;v321_r29_m8atf1;v321_main08_profit_long_1m
-Jah;V11;MAIN 8A · 5m;5;1100.0;v321_r29_m8atf5;v321_main08_profit_long_1m
-Jah;V11;MAIN 8B · 15m;15;1100.0;v321_r29_m8btf15;v321_main08_profit_long_1m
-Jah;V11;MAIN 8B · 1m;1;1100.0;v321_r29_m8btf1;v321_main08_profit_long_1m
-Jah;V11;MAIN 8B · 5m;5;1100.0;v321_r29_m8btf5;v321_main08_profit_long_1m
-Jah;V11;MAIN 8C · 15m;15;1100.0;v321_r29_m8ctf15;v321_main08_profit_long_1m
-Jah;V11;MAIN 8C · 1m;1;1100.0;v321_r29_m8ctf1;v321_main08_profit_long_1m
-Jah;V11;MAIN 8C · 5m;5;1100.0;v321_r29_m8ctf5;v321_main08_profit_long_1m
-Jah;V11;MAIN 8D · 15m;15;1100.0;v321_r29_m8dtf15;v321_main08_profit_long_1m
-Jah;V11;MAIN 8D · 1m;1;1100.0;v321_r29_m8dtf1;v321_main08_profit_long_1m
-Jah;V11;MAIN 8D · 5m;5;1100.0;v321_r29_m8dtf5;v321_main08_profit_long_1m
-Ei;Arhiiv;All Patterns Breakout Defensive Depth – 15m;15;1000;all_patterns_breakout_defensive_depth_15m;
-Ei;Arhiiv;All Patterns Breakout Sideways Depth – 1m;1;1000;all_patterns_breakout_sideways_depth;
-Ei;Arhiiv;All Patterns Close Aggressive Bullish Depth – 15m;15;1000;all_patterns_close_aggressive_bullish_depth_15m;
-Ei;Arhiiv;All Patterns Close Aggressive Bullish Depth – 1m;1;1000;all_patterns_close_aggressive_bullish_depth;
-Ei;Arhiiv;All Patterns Close Aggressive Bullish Depth – 5m;5;1000;all_patterns_close_aggressive_bullish_depth_5m;
-Ei;Arhiiv;All Patterns Close Aggressive Depth Long Usa – 1m;1;1000;all_patterns_close_aggressive_depth_long_only_usa_session;
-Ei;Arhiiv;All Patterns Close Aggressive Depth – 15m;15;1000;all_patterns_close_aggressive_depth_15m;
-Ei;Arhiiv;All Patterns Close Aggressive Depth – 5m;5;1000;all_patterns_close_aggressive_depth_5m;
-Ei;Arhiiv;All Patterns Close Balanced Depth – 15m;15;1000;all_patterns_close_balanced_depth_15m;
-Ei;Arhiiv;All Patterns Close Balanced Depth – 5m;5;1000;all_patterns_close_balanced_depth_5m;
-Ei;Arhiiv;All Patterns Close Defensive Depth – 15m;15;1000;all_patterns_close_defensive_depth_15m;
-Ei;Arhiiv;All Patterns Close Defensive Depth – 5m;5;1000;all_patterns_close_defensive_depth_5m;
-Ei;Arhiiv;All Patterns Close Depth Long Usa – 1m;1;1000;all_patterns_close_depth_long_only_usa_session;
-Ei;Arhiiv;All Patterns Close Depth Long Usa – 3m;3;1000;all_patterns_close_depth_long_only_usa_session_3m;
-Ei;Arhiiv;All Patterns Close Depth – 15m;15;1000;all_patterns_close_depth_15m;
-Ei;Arhiiv;All Patterns Close Depth – 15m – Japan – Short;15;1000;v319_japan_all_close_short_15m;
-Ei;Arhiiv;All Patterns Close Depth – 15m – Japan – Short – Bullish;15;1000;v319_japan_bullish_short_15m;
-Ei;Arhiiv;All Patterns Close Depth – 15m – Japan – Short – Sideways;15;1000;v319_japan_sideways_short_15m;
-Ei;Arhiiv;All Patterns Close Depth – 1m – Japan – Short – Bullish;1;1000;v319_japan_bullish_short;
-Ei;Arhiiv;All Patterns Close Depth – 1m – Japan – Short – Sideways;1;1000;v319_japan_sideways_short;
-Ei;Arhiiv;All Patterns Close Depth – 3m – Japan – Short – Bullish;3;1000;v319_japan_bullish_short_3m;
-Ei;Arhiiv;All Patterns Close Depth – 3m – Japan – Short – Sideways;3;1000;v319_japan_sideways_short_3m;
-Ei;Arhiiv;All Patterns Close Depth – 3m – USA;3;1000;v319_usa_all_close_3m;
-Ei;Arhiiv;All Patterns Close Depth – 5m;5;1000;all_patterns_close_depth_5m;
-Ei;Arhiiv;All Patterns Close Depth – 5m – Japan – Short;5;1000;v319_japan_all_close_short_5m;
-Ei;Arhiiv;All Patterns Close Depth – 5m – Japan – Short – Bullish;5;1000;v319_japan_bullish_short_5m;
-Ei;Arhiiv;All Patterns Close Depth – 5m – Japan – Short – Sideways;5;1000;v319_japan_sideways_short_5m;
-Ei;Arhiiv;All Patterns Close Micro Aggressive Depth – 3m – Strong Bearish;3;1000;v319_strong_bearish_close_micro_aggressive_3m;
-Ei;Arhiiv;All Patterns Close Micro Aggressive Depth – 5m;5;1000;all_patterns_close_micro_aggressive_depth_5m;
-Ei;Arhiiv;All Patterns Close Micro Balanced Depth – 5m;5;1000;all_patterns_close_micro_balanced_depth_5m;
-Ei;Arhiiv;All Patterns Close Micro Defensive Depth – 15m;15;1000;all_patterns_close_micro_defensive_depth_15m;
-Ei;Arhiiv;All Patterns Close Sideways Depth – 1m;1;1000;all_patterns_close_sideways_depth;
-Ei;Arhiiv;Always Depth – 1m – USA;1;1000;v319_usa_always;
-Ei;Arhiiv;Always Depth – 5m – Japan;5;1000;v319_japan_always_5m;
-Ei;Arhiiv;Atr5 Profit Aggressive Depth – 15m;15;1000;atr5_profit_aggressive_depth_15m;
-Ei;Arhiiv;Atr5 Profit Balanced Depth – 15m;15;1000;atr5_profit_balanced_depth_15m;
-Ei;Arhiiv;Atr5 Profit Defensive Depth – 15m;15;1000;atr5_profit_defensive_depth_15m;
-Ei;Arhiiv;Atr5 Profit Depth – 15m;15;1000;atr5_profit_depth_15m;
-Ei;Arhiiv;Atr5 Profit – 15m;15;1000;atr5_profit_15m;
-Ei;Arhiiv;EMA9/20 + MACD Exit – 15m;15;1000;v321_ema9_20_macd_exit_15m;
-Ei;Arhiiv;EMA9/20 Pullback + MACD – 5m;5;1000;v321_ema9_20_pullback_macd_5m;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 15m – Slippage 0%;15;1000;v319_early_v3_0_with_early_short_slip0_15m;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_0_with_early_short_slip001_15m;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_0_with_early_short_slip0025_15m;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 1m – Slippage 0%;1;1000;v319_early_v3_0_with_early_short_slip0;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_0_with_early_short_slip001;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_0_with_early_short_slip0025;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 3m – Slippage 0%;3;1000;v319_early_v3_0_with_early_short_slip0_3m;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_0_with_early_short_slip001_3m;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_0_with_early_short_slip0025_3m;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 5m – Slippage 0%;5;1000;v319_early_v3_0_with_early_short_slip0_5m;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_0_with_early_short_slip001_5m;
-Ei;Arhiiv;Early V3.0 Long & Early Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_0_with_early_short_slip0025_5m;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 15m – Slippage 0%;15;1000;v319_early_v3_0_with_extended_short_slip0_15m;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_0_with_extended_short_slip001_15m;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_0_with_extended_short_slip0025_15m;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 1m – Slippage 0%;1;1000;v319_early_v3_0_with_extended_short_slip0;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_0_with_extended_short_slip001;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_0_with_extended_short_slip0025;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 3m – Slippage 0%;3;1000;v319_early_v3_0_with_extended_short_slip0_3m;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_0_with_extended_short_slip001_3m;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_0_with_extended_short_slip0025_3m;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 5m – Slippage 0%;5;1000;v319_early_v3_0_with_extended_short_slip0_5m;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_0_with_extended_short_slip001_5m;
-Ei;Arhiiv;Early V3.0 Long & Extended Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_0_with_extended_short_slip0025_5m;
-Ei;Arhiiv;Early V3.0 Long – 15m – Slippage 0%;15;1000;v319_early_v3_0_long_slip0_15m;
-Ei;Arhiiv;Early V3.0 Long – 15m – Slippage 0.01%;15;1000;v319_early_v3_0_long_slip001_15m;
-Ei;Arhiiv;Early V3.0 Long – 15m – Slippage 0.025%;15;1000;v319_early_v3_0_long_slip0025_15m;
-Ei;Arhiiv;Early V3.0 Long – 1m – Slippage 0%;1;1000;v319_early_v3_0_long_slip0;
-Ei;Arhiiv;Early V3.0 Long – 1m – Slippage 0.01%;1;1000;v319_early_v3_0_long_slip001;
-Ei;Arhiiv;Early V3.0 Long – 1m – Slippage 0.025%;1;1000;v319_early_v3_0_long_slip0025;
-Ei;Arhiiv;Early V3.0 Long – 3m – Slippage 0%;3;1000;v319_early_v3_0_long_slip0_3m;
-Ei;Arhiiv;Early V3.0 Long – 3m – Slippage 0.01%;3;1000;v319_early_v3_0_long_slip001_3m;
-Ei;Arhiiv;Early V3.0 Long – 3m – Slippage 0.025%;3;1000;v319_early_v3_0_long_slip0025_3m;
-Ei;Arhiiv;Early V3.0 Long – 5m – Slippage 0%;5;1000;v319_early_v3_0_long_slip0_5m;
-Ei;Arhiiv;Early V3.0 Long – 5m – Slippage 0.01%;5;1000;v319_early_v3_0_long_slip001_5m;
-Ei;Arhiiv;Early V3.0 Long – 5m – Slippage 0.025%;5;1000;v319_early_v3_0_long_slip0025_5m;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 15m – Slippage 0%;15;1000;v319_early_v3_1_with_early_short_slip0_15m;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_1_with_early_short_slip001_15m;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_1_with_early_short_slip0025_15m;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 1m – Slippage 0%;1;1000;v319_early_v3_1_with_early_short_slip0;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_1_with_early_short_slip001;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_1_with_early_short_slip0025;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 3m – Slippage 0%;3;1000;v319_early_v3_1_with_early_short_slip0_3m;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_1_with_early_short_slip001_3m;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_1_with_early_short_slip0025_3m;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 5m – Slippage 0%;5;1000;v319_early_v3_1_with_early_short_slip0_5m;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_1_with_early_short_slip001_5m;
-Ei;Arhiiv;Early V3.1 Long & Early Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_1_with_early_short_slip0025_5m;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 15m – Slippage 0%;15;1000;v319_early_v3_1_with_extended_short_slip0_15m;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_1_with_extended_short_slip001_15m;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_1_with_extended_short_slip0025_15m;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 1m – Slippage 0%;1;1000;v319_early_v3_1_with_extended_short_slip0;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_1_with_extended_short_slip001;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_1_with_extended_short_slip0025;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 3m – Slippage 0%;3;1000;v319_early_v3_1_with_extended_short_slip0_3m;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_1_with_extended_short_slip001_3m;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_1_with_extended_short_slip0025_3m;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 5m – Slippage 0%;5;1000;v319_early_v3_1_with_extended_short_slip0_5m;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_1_with_extended_short_slip001_5m;
-Ei;Arhiiv;Early V3.1 Long & Extended Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_1_with_extended_short_slip0025_5m;
-Ei;Arhiiv;Early V3.1 Long – 15m – Slippage 0%;15;1000;v319_early_v3_1_long_slip0_15m;
-Ei;Arhiiv;Early V3.1 Long – 15m – Slippage 0.01%;15;1000;v319_early_v3_1_long_slip001_15m;
-Ei;Arhiiv;Early V3.1 Long – 15m – Slippage 0.025%;15;1000;v319_early_v3_1_long_slip0025_15m;
-Ei;Arhiiv;Early V3.1 Long – 1m – Slippage 0%;1;1000;v319_early_v3_1_long_slip0;
-Ei;Arhiiv;Early V3.1 Long – 1m – Slippage 0.01%;1;1000;v319_early_v3_1_long_slip001;
-Ei;Arhiiv;Early V3.1 Long – 1m – Slippage 0.025%;1;1000;v319_early_v3_1_long_slip0025;
-Ei;Arhiiv;Early V3.1 Long – 3m – Slippage 0%;3;1000;v319_early_v3_1_long_slip0_3m;
-Ei;Arhiiv;Early V3.1 Long – 3m – Slippage 0.01%;3;1000;v319_early_v3_1_long_slip001_3m;
-Ei;Arhiiv;Early V3.1 Long – 3m – Slippage 0.025%;3;1000;v319_early_v3_1_long_slip0025_3m;
-Ei;Arhiiv;Early V3.1 Long – 5m – Slippage 0%;5;1000;v319_early_v3_1_long_slip0_5m;
-Ei;Arhiiv;Early V3.1 Long – 5m – Slippage 0.01%;5;1000;v319_early_v3_1_long_slip001_5m;
-Ei;Arhiiv;Early V3.1 Long – 5m – Slippage 0.025%;5;1000;v319_early_v3_1_long_slip0025_5m;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 15m – Slippage 0%;15;1000;v319_early_v3_4_with_early_short_slip0_15m;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_4_with_early_short_slip001_15m;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_4_with_early_short_slip0025_15m;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 1m – Slippage 0%;1;1000;v319_early_v3_4_with_early_short_slip0;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_4_with_early_short_slip001;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_4_with_early_short_slip0025;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 3m – Slippage 0%;3;1000;v319_early_v3_4_with_early_short_slip0_3m;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_4_with_early_short_slip001_3m;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_4_with_early_short_slip0025_3m;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 5m – Slippage 0%;5;1000;v319_early_v3_4_with_early_short_slip0_5m;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_4_with_early_short_slip001_5m;
-Ei;Arhiiv;Early V3.4 Long & Early Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_4_with_early_short_slip0025_5m;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 15m – Slippage 0%;15;1000;v319_early_v3_4_with_extended_short_slip0_15m;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 15m – Slippage 0.01%;15;1000;v319_early_v3_4_with_extended_short_slip001_15m;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 15m – Slippage 0.025%;15;1000;v319_early_v3_4_with_extended_short_slip0025_15m;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 1m – Slippage 0%;1;1000;v319_early_v3_4_with_extended_short_slip0;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 1m – Slippage 0.01%;1;1000;v319_early_v3_4_with_extended_short_slip001;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 1m – Slippage 0.025%;1;1000;v319_early_v3_4_with_extended_short_slip0025;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 3m – Slippage 0%;3;1000;v319_early_v3_4_with_extended_short_slip0_3m;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 3m – Slippage 0.01%;3;1000;v319_early_v3_4_with_extended_short_slip001_3m;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 3m – Slippage 0.025%;3;1000;v319_early_v3_4_with_extended_short_slip0025_3m;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 5m – Slippage 0%;5;1000;v319_early_v3_4_with_extended_short_slip0_5m;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 5m – Slippage 0.01%;5;1000;v319_early_v3_4_with_extended_short_slip001_5m;
-Ei;Arhiiv;Early V3.4 Long & Extended Short – 5m – Slippage 0.025%;5;1000;v319_early_v3_4_with_extended_short_slip0025_5m;
-Ei;Arhiiv;Early V3.4 Long – 15m – Slippage 0%;15;1000;v319_early_v3_4_long_slip0_15m;
-Ei;Arhiiv;Early V3.4 Long – 15m – Slippage 0.01%;15;1000;v319_early_v3_4_long_slip001_15m;
-Ei;Arhiiv;Early V3.4 Long – 15m – Slippage 0.025%;15;1000;v319_early_v3_4_long_slip0025_15m;
-Ei;Arhiiv;Early V3.4 Long – 1m – Slippage 0%;1;1000;v319_early_v3_4_long_slip0;
-Ei;Arhiiv;Early V3.4 Long – 1m – Slippage 0.01%;1;1000;v319_early_v3_4_long_slip001;
-Ei;Arhiiv;Early V3.4 Long – 1m – Slippage 0.025%;1;1000;v319_early_v3_4_long_slip0025;
-Ei;Arhiiv;Early V3.4 Long – 3m – Slippage 0%;3;1000;v319_early_v3_4_long_slip0_3m;
-Ei;Arhiiv;Early V3.4 Long – 3m – Slippage 0.01%;3;1000;v319_early_v3_4_long_slip001_3m;
-Ei;Arhiiv;Early V3.4 Long – 3m – Slippage 0.025%;3;1000;v319_early_v3_4_long_slip0025_3m;
-Ei;Arhiiv;Early V3.4 Long – 5m – Slippage 0%;5;1000;v319_early_v3_4_long_slip0_5m;
-Ei;Arhiiv;Early V3.4 Long – 5m – Slippage 0.01%;5;1000;v319_early_v3_4_long_slip001_5m;
-Ei;Arhiiv;Early V3.4 Long – 5m – Slippage 0.025%;5;1000;v319_early_v3_4_long_slip0025_5m;
-Ei;Arhiiv;Pattern Close Hybrid Depth – 15m;15;1000;pattern_close_hybrid_depth_15m;
-Ei;Arhiiv;Pattern Close Hybrid Depth – 1m – Sideways;1;1000;v319_sideways_pattern_close_hybrid;
-Ei;Arhiiv;Pattern Close Hybrid Depth – 1m – USA;1;1000;v319_usa_hybrid;
-Ei;Arhiiv;Pattern Close Hybrid Depth – 5m;5;1000;pattern_close_hybrid_depth_5m;
-Ei;Arhiiv;Profit Depth + MACD Combined – 3m;3;1000;v321_profit_depth_macd_combined_3m;
-Ei;Arhiiv;Profit Depth + MACD Confirmation – 3m;3;1000;v321_profit_depth_macd_confirmation_3m;
-Ei;Arhiiv;Profit Depth + MACD Exit – 3m;3;1000;v321_profit_depth_macd_exit_3m;
-Ei;Arhiiv;Profit Depth + MACD Exit – 5m;5;1000;v321_profit_depth_macd_exit_5m;
-Ei;Arhiiv;Profit Depth + MACD Zero Filter – 3m;3;1000;v321_profit_depth_macd_zero_3m;
-Ei;Arhiiv;Profit Depth – 15m – Bullish;15;1000;v319_profit_depth_bullish_secure_0_15m;
-Ei;Arhiiv;Profit Depth – 15m – Bullish & Transition;15;1000;v319_profit_depth_bullish_transition_secure_0_15m;
-Ei;Arhiiv;Profit Depth – 15m – Transition;15;1000;v319_profit_depth_transition_secure_0_15m;
-Ei;Arhiiv;Profit Depth – 1m – USA – Long;1;1000;v319_usa_profit_long;
-Ei;Arhiiv;Profit Depth – 3m – Bearish Engulfing Short;3;1000;v320_profit_depth_bearish_engulfing_short_3m;
-Ei;Arhiiv;Profit Depth – 3m – Engulfing Only;3;1000;v320_profit_depth_engulfing_only_3m;
-Ei;Arhiiv;Profit Depth – 3m – Long Bullish Engulfing Short Bearish Engulfing Shooting Star;3;1000;v320_profit_depth_selected_three_3m;
-Ei;Arhiiv;Profit Depth – 3m – Short Only;3;1000;v320_profit_depth_short_only_3m;
-Ei;Arhiiv;Profit Depth – 3m – Strong Bullish;3;1000;v319_profit_depth_strong_bullish_secure_0_3m;
-Ei;Arhiiv;Profit Depth – 3m – Strong Bullish & Unknown;3;1000;v319_profit_depth_strong_bullish_unknown_secure_0_3m;
-Ei;Arhiiv;Profit Depth – 3m – Unknown;3;1000;v319_profit_depth_unknown_secure_0_3m;
-Ei;Arhiiv;Profit Depth – 3m – Without Hammer;3;1000;v320_profit_depth_without_hammer_3m;
-Ei;Arhiiv;Profit Depth – 5m – Japan;5;1000;v319_japan_profit_5m;
-Ei;Arhiiv;Profit Transition Long – 1m;1;1000;profit_transition_long_only;
-Ei;Arhiiv;Profit Transition – 15m;15;1000;profit_transition_15m;
-Ei;Arhiiv;Profit – 15m;15;1000;profit_15m;
-Ei;Arhiiv;Profit – 3m;3;1000;profit_3m;
-Ei;Arhiiv;Profitable Patterns Breakout Depth – 15m;15;1000;profitable_patterns_breakout_depth_15m;
-Ei;Arhiiv;Profitable Patterns Close Depth – 15m;15;1000;profitable_patterns_close_depth_15m;
-Ei;Arhiiv;Profitable Patterns Close Depth – 5m;5;1000;profitable_patterns_close_depth_5m;
-Ei;Arhiiv;Profitable Patterns V2 Depth – 15m;15;1000;profitable_patterns_v2_depth_15m;
-Ei;Arhiiv;Profitable Patterns V2 Depth – 3m;3;1000;profitable_patterns_v2_depth_3m;
-Ei;Arhiiv;Profitable Patterns V2 Depth – 3m – USA;3;1000;v319_usa_profitable_v2_3m;
-Ei;Arhiiv;Secure_Profit Depth – 3m – Long Bullish Engulfing Short Bearish Engulfing Shooting Star;3;1100.0;v320_profit_depth_secure_selected_three_3m;
-Ei;Arhiiv;Secure_Profit Depth – 3m – Original;3;1100.0;v320_profit_depth_secure_original_3m;
-Ei;Arhiiv;Selected Candlestick Patterns Close – 15m – Japan;15;1000;v319_japan_selected_patterns_15m;
-Ei;Arhiiv;Selected Candlestick Patterns Close – 15m – USA;15;1000;v319_usa_selected_patterns_15m;
-Ei;Arhiiv;Selected Candlestick Patterns Close – 1m – Japan;1;1000;v319_japan_selected_patterns;
-Ei;Arhiiv;Selected Candlestick Patterns Close – 1m – USA;1;1000;v319_usa_selected_patterns;
-Ei;Arhiiv;Selected Candlestick Patterns Close – 3m – Japan;3;1000;v319_japan_selected_patterns_3m;
-Ei;Arhiiv;Selected Candlestick Patterns Close – 3m – USA;3;1000;v319_usa_selected_patterns_3m;
-Ei;Arhiiv;Selected Candlestick Patterns Close – 5m – Japan;5;1000;v319_japan_selected_patterns_5m;
-Ei;Arhiiv;Selected Candlestick Patterns Close – 5m – USA;5;1000;v319_usa_selected_patterns_5m;
-Ei;Arhiiv;Tr Hybrid Profit Aggressive Depth – 15m;15;1000;tr_hybrid_profit_aggressive_depth_15m;
-Ei;Arhiiv;Tr Hybrid Profit Balanced Depth – 15m;15;1000;tr_hybrid_profit_balanced_depth_15m;
-Ei;Arhiiv;Tr Hybrid Profit Defensive Depth – 15m;15;1000;tr_hybrid_profit_defensive_depth_15m;
-Ei;Arhiiv;Tr Hybrid Profit Depth – 15m;15;1000;tr_hybrid_profit_depth_15m;
-Ei;Arhiiv;Tr Hybrid Profit – 15m;15;1000;tr_hybrid_profit_15m;
-Ei;Arhiiv;Tr Profit Balanced Depth – 15m;15;1000;tr_profit_balanced_depth_15m;
-Ei;Arhiiv;Tr Profit Defensive Depth – 15m;15;1000;tr_profit_defensive_depth_15m;
-Ei;Arhiiv;Trend Adaptive Patterns Breakout Depth – 5m;5;1000;trend_adaptive_patterns_breakout_depth_5m;
-Jah;PF katse;Profit Depth · 15m · ilma Shooting Star mustrita;15;1000;v321_r30_profit;profit_depth_15m
-Jah;PF katse;Always Depth · 15m · ilma Hammer mustrita;15;1000;v321_r30_always;always_depth_15m
-Jah;V12.1;Extended Short 15m #772 · V12.1;15;1000;v321_v121_772;v321_r29_trend_extended_short_onlytf15
-Jah;V12.1;Extended Short 15m #775 · V12.1;15;1000;v321_v121_775;v321_r29_trend_extended_short_onlytf15
-Jah;V12.1;Early Both 15m #792 · V12.1;15;1000;v321_v121_792;v321_r29_trend_earlytf15
-Jah;PD12;Profit Depth · 1m · Breakout · Both · PD12 Full;1;1000;v321_pd12_1m_breakout;v321_r29_profit1
-Jah;PD12;Profit Depth · 1m · Close · Both · PD12 Paar;1;1000;v321_pd12_1m_close;v321_r29_profit1
-Jah;PD12;Profit Depth · 2m · Breakout · Both · PD12 Full;2;1000;v321_pd12_2m_breakout;v321_r29_profit2
-Jah;PD12;Profit Depth · 2m · Close · Both · PD12 Paar;2;1000;v321_pd12_2m_close;v321_r29_profit2
-Jah;PD12;Profit Depth · 3m · Breakout · Short · PD12 Full;3;1000;v321_pd12_3m_breakout;profit_depth_3m
-Jah;PD12;Profit Depth · 3m · Close · Short · PD12 Paar;3;1000;v321_pd12_3m_close;profit_depth_3m
-Jah;PD12;Profit Depth · 5m · Breakout · Both · PD12 Full;5;1000;v321_pd12_5m_breakout;profit_depth_5m
-Jah;PD12;Profit Depth · 5m · Close · Both · PD12 Paar;5;1000;v321_pd12_5m_close;profit_depth_5m
-Jah;PD12;Profit Depth · 15m · Breakout · Short · PD12 Paar;15;1000;v321_pd12_15m_breakout;profit_depth_15m
-Jah;PD12;Profit Depth · 15m · Close · Short · PD12 Full;15;1000;v321_pd12_15m_close;profit_depth_15m
-Jah;50B valik;MAIN 50B valik #1 · 1m · RR 7 · risk 2%;1;1000;v321_main50b_sel01_9f7b79dc878dd345;v321_main50b_always_depth_1m
-Jah;50B valik;MAIN 50B valik #2 · 1m · RR 10 · risk 1.75%;1;1000;v321_main50b_sel02_6068871115e4168b;v321_main50b_always_depth_1m
-Jah;50B valik;MAIN 50B valik #6 · 1m · RR 10 · risk 0.75%;1;1000;v321_main50b_sel06_866fa1fb7fcf3fa5;v321_main50b_always_depth_1m
-Jah;50B valik;MAIN 50B valik #7 · 1m · RR 9.75 · risk 0.75%;1;1000;v321_main50b_sel07_2c36475d8859dc2a;v321_main50b_always_depth_1m
-Jah;50B valik;MAIN 50B valik #11 · 1m · RR 9.25 · risk 2%;1;1000;v321_main50b_sel11_fd5abbb71398fdca;v321_main50b_always_depth_1m
-Jah;50B valik;MAIN 50B valik #12 · 2m · RR 7 · risk 2%;2;1000;v321_main50b_sel12_928562b5b537988f;v321_main50b_always_depth_2m
-Jah;50B valik;MAIN 50B valik #13 · 2m · RR 4.75 · risk 1.5%;2;1000;v321_main50b_sel13_a2dcce7b163c46fd;v321_main50b_always_depth_2m
-Jah;50B valik;MAIN 50B valik #17 · 2m · RR 4.75 · risk 1.25%;2;1000;v321_main50b_sel17_6656c8c7b637fee5;v321_main50b_always_depth_2m
-Jah;50B valik;MAIN 50B valik #18 · 2m · RR 4.5 · risk 2%;2;1000;v321_main50b_sel18_dd240f1de9b45b68;v321_main50b_always_depth_2m
-Jah;50B valik;MAIN 50B valik #22 · 2m · RR 4.5 · risk 1.75%;2;1000;v321_main50b_sel22_0bad81d435e4f0e8;v321_main50b_always_depth_2m
-Jah;50B valik;MAIN 50B valik #23 · 3m · RR 7 · risk 2%;3;1000;v321_main50b_sel23_6196effe290ae28b;v321_main50b_always_depth_3m
-Jah;50B valik;MAIN 50B valik #24 · 3m · RR 9.25 · risk 2%;3;1000;v321_main50b_sel24_8771695f7220cba2;v321_main50b_always_depth_3m
-Jah;50B valik;MAIN 50B valik #28 · 3m · RR 10 · risk 1.75%;3;1000;v321_main50b_sel28_24c8f36134a6fc2c;v321_main50b_always_depth_3m
-Jah;50B valik;MAIN 50B valik #29 · 3m · RR 9.5 · risk 2%;3;1000;v321_main50b_sel29_cd9398fbda7dc34f;v321_main50b_always_depth_3m
-Jah;50B valik;MAIN 50B valik #33 · 3m · RR 9.75 · risk 1.75%;3;1000;v321_main50b_sel33_1741b6a69ea2019d;v321_main50b_always_depth_3m
+﻿Nimi;Mode ID;Võrdluskonto;Algequity USDC;TF;Sessioon;Risk DD max %;Täpsed katseparameetrid
+Extended Both – 1m – Slippage 0%;trend_extended;;1000;1;continuous;10.0;{}
+Early Both – 1m – Slippage 0%;trend_early;;1000;1;continuous;10.0;{}
+Early Both – 1m – Slippage 0.01%;trend_early_slip001;;1000;1;continuous;10.0;{}
+Extended Short – 1m – Slippage 0%;trend_extended_short_only;;1000;1;continuous;10.0;{}
+Ribbon V4.1 Long – 3m – Slippage 0%;v319_ribbon_v4_1_long_slip0_3m;;1000;3;continuous;10.0;{}
+Ribbon V4.1 Long – 3m – Slippage 0.01%;v319_ribbon_v4_1_long_slip001_3m;;1000;3;continuous;10.0;{}
+Ribbon V4.1 Long & Extended Short – 3m – Slippage 0%;v319_ribbon_v4_1_with_extended_short_slip0_3m;;1000;3;continuous;10.0;{}
+Profit Depth – 15m;profit_depth_15m;;1000;15;continuous;10.0;{}
+Profit Depth – 3m;profit_depth_3m;;1000;3;continuous;10.0;{}
+MAIN 22 · MAIN 18 + Low Volatility Long 2m (TP 0.25×SL);v321_main22_main18_low_vol_2m;;1100.0;2,3,5;continuous;10.0;{}
+MAIN 25 · SMA V3.1 5m L+S – ATR 1–1.6% – 24/7;v321_main25_sma_v31_5m;;1100.0;5;continuous;10.0;{}
+MAIN 26 · SMA V3.1 5m L+S – ATR 1–2% – 24/7;v321_main26_sma_v31_5m;;1100.0;5;continuous;10.0;{}
+MAIN 21 · MAIN 18 + Low Volatility Long 2m (TP 0.5×SL);v321_main21_main18_low_vol_2m;;1100.0;2,3,5;continuous;10.0;{}
+MAIN 24 · SMA V3.1 5m L+S – ATR 1–2% – Weekdays;v321_main24_sma_v31_5m;;1100.0;5;continuous;10.0;{}
+MAIN 23 · SMA V3.1 5m L+S – ATR 1–1.6% – Weekdays;v321_main23_sma_v31_5m;;1100.0;5;continuous;10.0;{}
+Always Depth – 15m;always_depth_15m;;1000;15;continuous;10.0;{}
+MAIN 38 · 15m 24/7;v321_r29_m38;;1000;15;continuous;10.0;"{""name"":""MAIN 38 · 15m 24/7"",""kind"":""Close"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[],""rr"":0.1},""atr"":10,""mult"":1.6,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":"""",""display_rank"":38,""target_atr"":0.16}"
+MAIN 44 · 1m 24/7;v321_r29_m44;;1000;1;continuous;10.0;"{""name"":""MAIN 44 · 1m 24/7"",""kind"":""Close"",""legs"":[{""leg"":{""source"":""pattern_close_hybrid_depth"",""tf"":1,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[],""rr"":0.12},""atr"":7,""mult"":2.5,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":"""",""display_rank"":44,""target_atr"":0.3}"
+MAIN 43C · 15m;v321_r29_43ctf15;;1000;15;usa;10.0;"{""name"":""MAIN 43C · 15m"",""kind"":""Sessioon"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""usa"",""macd"":""none"",""side"":0,""patterns"":[-16,-15,-14,-12,-9,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,11,12,13,14,15,16,17,18,19,21],""rr"":0.1},""atr"":5,""mult"":1.1,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":"""",""display_rank"":43,""target_atr"":0.11}"
+MAIN 21 OPT · 48728;v321_r29_opt21_48728;v321_main21_main18_low_vol_2m;1100.0;1,2,3,5;continuous;10.0;"{""name"":""MAIN 21 OPT · 48728"",""kind"":""Stress14"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":0,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":null},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":2.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""usa"",""side"":-1,""patterns"":[],""macd"":""none"",""signal"":""ema_pattern"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""bollinger"",""rr"":0.25},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,3.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":2,""session"":""outside"",""side"":1,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":0.5},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_main21_main18_low_vol_2m"",""regime"":{""kind"":""combo"",""tf"":60,""n"":14,""min"":0.6,""adaptive"":false,""cap"":2.5,""chop"":60.0,""er"":0.2,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":false},""session"":""both"",""trial"":""48728"",""sim"":{""main"":""21"",""variant"":""48728"",""year"":""2026"",""cost_pct"":""0.012"",""return_pct"":""68.24524745608736"",""trades"":""4746"",""WR"":""57.45891276864728"",""PF"":""1.2435093121939478"",""DD"":""7.246602706184635"",""halt"":"""",""open"":""0"",""reproduced"":""""},""capital"":""rolling7""}"
+MAIN 24 OPT · 9923;v321_r29_opt24_9923;v321_main24_sma_v31_5m;1100.0;1,5;continuous;10.0;"{""name"":""MAIN 24 OPT · 9923"",""kind"":""OPT"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[10,30,100,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_main24_sma_v31_5m"",""regime"":{""kind"":""sma"",""tf"":60,""n"":14,""min"":0.0,""adaptive"":false,""cap"":2.0,""chop"":null,""er"":null,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":true},""session"":""both"",""trial"":""9923"",""sim"":{""main"":""24"",""variant"":""9923"",""year"":""2026"",""cost_pct"":""0.012"",""return_pct"":""58.707327942434894"",""trades"":""5475"",""WR"":""30.684931506849313"",""PF"":""1.190297762734804"",""DD"":""7.377860232444533"",""halt"":"""",""open"":""0"",""reproduced"":""""},""capital"":""rolling7""}"
+MAIN 25 OPT · 79323;v321_r29_opt25_79323;v321_main25_sma_v31_5m;1100.0;1,5;continuous;10.0;"{""name"":""MAIN 25 OPT · 79323"",""kind"":""OPT"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_main25_sma_v31_5m"",""regime"":{""kind"":""sma"",""tf"":60,""n"":14,""min"":0.2,""adaptive"":false,""cap"":1.6,""chop"":null,""er"":null,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":false},""session"":""both"",""trial"":""79323"",""sim"":{""main"":""25"",""variant"":""79323"",""year"":""2026"",""cost_pct"":""0.012"",""return_pct"":""18.377596495507476"",""trades"":""5317"",""WR"":""28.098551814933234"",""PF"":""1.0714590267734843"",""DD"":""8.847983256433501"",""halt"":"""",""open"":""0"",""reproduced"":""""},""capital"":""rolling7""}"
+MAIN 26 OPT · 47842;v321_r29_opt26_47842;v321_main26_sma_v31_5m;1100.0;1,5;continuous;10.0;"{""name"":""MAIN 26 OPT · 47842"",""kind"":""OPT"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_main26_sma_v31_5m"",""regime"":{""kind"":""sma"",""tf"":60,""n"":14,""min"":0.0,""adaptive"":false,""cap"":2.0,""chop"":null,""er"":null,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":false},""session"":""both"",""trial"":""47842"",""sim"":{""main"":""26"",""variant"":""47842"",""year"":""2026"",""cost_pct"":""0.012"",""return_pct"":""21.54021630832723"",""trades"":""5597"",""WR"":""27.782740753975343"",""PF"":""1.0806369277274237"",""DD"":""8.940550293718774"",""halt"":"""",""open"":""0"",""reproduced"":""""},""capital"":""rolling7""}"
+MAIN 25 OPT · 55860;v321_r29_opt25_55860;v321_main25_sma_v31_5m;1100.0;1,5;continuous;10.0;"{""name"":""MAIN 25 OPT · 55860"",""kind"":""OPT"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":1.5},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_main25_sma_v31_5m"",""regime"":{""kind"":""sma"",""tf"":60,""n"":14,""min"":0.0,""adaptive"":false,""cap"":1.6,""chop"":null,""er"":null,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":false},""session"":""both"",""trial"":""55860"",""sim"":{""main"":""25"",""variant"":""55860"",""year"":""2026"",""cost_pct"":""0.012"",""return_pct"":""14.48535713158825"",""trades"":""5684"",""WR"":""31.8789584799437"",""PF"":""1.0596580618989173"",""DD"":""8.889899642807098"",""halt"":"""",""open"":""0"",""reproduced"":""""},""capital"":""rolling7""}"
+MAIN 26 OPT · 33751;v321_r29_opt26_33751;v321_main26_sma_v31_5m;1100.0;1,5;continuous;10.0;"{""name"":""MAIN 26 OPT · 33751"",""kind"":""OPT"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.5,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_main26_sma_v31_5m"",""regime"":{""kind"":""sma"",""tf"":60,""n"":14,""min"":0.0,""adaptive"":false,""cap"":2.0,""chop"":null,""er"":null,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":false},""session"":""both"",""trial"":""33751"",""sim"":{""main"":""26"",""variant"":""33751"",""year"":""2026"",""cost_pct"":""0.012"",""return_pct"":""50.12466090295356"",""trades"":""4826"",""WR"":""29.796933278077084"",""PF"":""1.1362318620843932"",""DD"":""6.8842619847455655"",""halt"":"""",""open"":""-1"",""reproduced"":""""},""capital"":""rolling7""}"
+MAIN 23 OPT · 67738;v321_r29_opt23_67738;v321_main23_sma_v31_5m;1100.0;1,5;continuous;10.0;"{""name"":""MAIN 23 OPT · 67738"",""kind"":""OPT"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[10,30,100,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":0.75},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_main23_sma_v31_5m"",""regime"":{""kind"":""sma"",""tf"":60,""n"":14,""min"":0.4,""adaptive"":false,""cap"":1.6,""chop"":null,""er"":null,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":true},""session"":""both"",""trial"":""67738"",""sim"":{""main"":""23"",""variant"":""67738"",""year"":""2026"",""cost_pct"":""0.012"",""return_pct"":""57.57365459638739"",""trades"":""4872"",""WR"":""32.122331691297205"",""PF"":""1.2173930640396433"",""DD"":""6.549616726534813"",""halt"":"""",""open"":""0"",""reproduced"":""""},""capital"":""rolling7""}"
+Profit Depth · 2m;v321_r29_profit2;;1000;2;continuous;10.0;"{""name"":""Profit Depth · 2m"",""kind"":""Profit"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":2,""session"":""continuous"",""macd"":""none""}}],""ref"":""""}"
+MAIN 50B · Always Depth · 15m;v321_r29_m50b_15;always_depth_15m;1000;15;continuous;10.0;"{""name"":""MAIN 50B · Always Depth · 15m"",""kind"":""Always"",""legs"":[{""leg"":{""source"":""always_depth"",""tf"":15,""session"":""continuous"",""macd"":""none""},""extra"":[-15,-14,-12,-4,4,5,7,11,13,16,17]}],""ref"":""always_depth_15m""}"
+Early Both · 1m · ATR14 × 2 SL;v321_r29_trend_earlysl;trend_early;1000;1;continuous;10.0;"{""name"":""Early Both · 1m · ATR14 × 2 SL"",""kind"":""Kaitse"",""legs"":[{""leg"":{""tf"":1,""session"":""continuous"",""side"":0}}],""ref"":""trend_early"",""trend"":""trend_early"",""guard"":""SL""}"
+Early Both · 2m;v321_r29_trend_earlytf2;;1000;2;continuous;10.0;"{""name"":""Early Both · 2m"",""kind"":""Trend"",""legs"":[{""leg"":{""tf"":2,""session"":""continuous"",""side"":0}}],""ref"":"""",""trend"":""trend_early""}"
+MAIN 38A · 15m Close · 38 patterns · SL 0.8 / TP 0.16 ATR;v321_r35_m38a;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38A · 15m Close · 38 patterns · SL 0.8 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.19999999999999998},""atr"":10,""mult"":0.8,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38B · 15m Close · 38 patterns · SL 0.3 / TP 0.16 ATR;v321_r35_m38b;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38B · 15m Close · 38 patterns · SL 0.3 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.5333333333333333},""atr"":10,""mult"":0.3,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38F · 15m Close · 37 patterns · SL 1.6 / TP 0.16 ATR;v321_r35_m38f;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38F · 15m Close · 37 patterns · SL 1.6 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.09999999999999999},""atr"":10,""mult"":1.6,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38F1 · 15m Close · 37 patterns · SL 0.8 / TP 0.16 ATR;v321_r35_m38f1;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38F1 · 15m Close · 37 patterns · SL 0.8 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.19999999999999998},""atr"":10,""mult"":0.8,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38F2 · 15m Close · 37 patterns · SL 0.3 / TP 0.16 ATR;v321_r35_m38f2;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38F2 · 15m Close · 37 patterns · SL 0.3 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-14,-13,-12,-11,-10,-9,-8,-7,-6,-5,-4,-3,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.5333333333333333},""atr"":10,""mult"":0.3,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38G · 15m Close · 36 patterns · SL 1.6 / TP 0.16 ATR;v321_r35_m38g;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38G · 15m Close · 36 patterns · SL 1.6 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-14,-13,-12,-11,-10,-8,-7,-6,-5,-4,-3,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.09999999999999999},""atr"":10,""mult"":1.6,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38G1 · 15m Close · 36 patterns · SL 0.8 / TP 0.16 ATR;v321_r35_m38g1;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38G1 · 15m Close · 36 patterns · SL 0.8 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-14,-13,-12,-11,-10,-8,-7,-6,-5,-4,-3,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.19999999999999998},""atr"":10,""mult"":0.8,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38G2 · 15m Close · 36 patterns · SL 0.3 / TP 0.16 ATR;v321_r35_m38g2;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38G2 · 15m Close · 36 patterns · SL 0.3 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-14,-13,-12,-11,-10,-8,-7,-6,-5,-4,-3,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.5333333333333333},""atr"":10,""mult"":0.3,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38H · 15m Close · 6 patterns · SL 1.6 / TP 0.16 ATR;v321_r35_m38h;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38H · 15m Close · 6 patterns · SL 1.6 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-15,-12,-2,2,5,11],""rr"":0.09999999999999999},""atr"":10,""mult"":1.6,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38I · 15m Close · 34 patterns · SL 1.6 / TP 0.16 ATR;v321_r35_m38i;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38I · 15m Close · 34 patterns · SL 1.6 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-13,-12,-11,-10,-8,-7,-6,-5,-4,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.09999999999999999},""atr"":10,""mult"":1.6,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38I1 · 15m Close · 34 patterns · SL 0.8 / TP 0.16 ATR;v321_r35_m38i1;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38I1 · 15m Close · 34 patterns · SL 0.8 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-13,-12,-11,-10,-8,-7,-6,-5,-4,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.19999999999999998},""atr"":10,""mult"":0.8,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38I2 · 15m Close · 34 patterns · SL 0.3 / TP 0.16 ATR;v321_r35_m38i2;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38I2 · 15m Close · 34 patterns · SL 0.3 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-13,-12,-11,-10,-8,-7,-6,-5,-4,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.5333333333333333},""atr"":10,""mult"":0.3,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38I3 · 15m Close · 34 patterns · SL 1.4 / TP 0.4 ATR;v321_r35_m38i3;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38I3 · 15m Close · 34 patterns · SL 1.4 / TP 0.4 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-13,-12,-11,-10,-8,-7,-6,-5,-4,-2,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.28571428571428575},""atr"":10,""mult"":1.4,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.4}"
+MAIN 38J · 15m Close · 33 patterns · SL 1.6 / TP 0.16 ATR;v321_r35_m38j;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38J · 15m Close · 33 patterns · SL 1.6 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-13,-12,-11,-10,-8,-7,-6,-5,-4,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.09999999999999999},""atr"":10,""mult"":1.6,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38J1 · 15m Close · 33 patterns · SL 0.8 / TP 0.16 ATR;v321_r35_m38j1;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38J1 · 15m Close · 33 patterns · SL 0.8 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-13,-12,-11,-10,-8,-7,-6,-5,-4,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.19999999999999998},""atr"":10,""mult"":0.8,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 38J2 · 15m Close · 33 patterns · SL 0.3 / TP 0.16 ATR;v321_r35_m38j2;v321_r29_m38;1000;15;continuous;10.0;"{""name"":""MAIN 38J2 · 15m Close · 33 patterns · SL 0.3 / TP 0.16 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-17,-16,-15,-13,-12,-11,-10,-8,-7,-6,-5,-4,-1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],""rr"":0.5333333333333333},""atr"":10,""mult"":0.3,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m38"",""display_rank"":38,""target_atr"":0.16}"
+MAIN 44A · 1m Close · no Hammer · SL 2.5 / TP 0.30 ATR;v321_r35_m44a;v321_r29_m44;1000;1;continuous;10.0;"{""name"":""MAIN 44A · 1m Close · no Hammer · SL 2.5 / TP 0.30 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""pattern_close_hybrid_depth"",""tf"":1,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-3,-2,-1,2,3],""rr"":0.12},""atr"":7,""mult"":2.5,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m44"",""display_rank"":44,""target_atr"":0.3}"
+MAIN 44B · 1m Close · no Hammer · SL 2.25 / TP 0.30 ATR;v321_r35_m44b;v321_r29_m44;1000;1;continuous;10.0;"{""name"":""MAIN 44B · 1m Close · no Hammer · SL 2.25 / TP 0.30 ATR"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""pattern_close_hybrid_depth"",""tf"":1,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-3,-2,-1,2,3],""rr"":0.13333333333333333},""atr"":7,""mult"":2.25,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m44"",""display_rank"":44,""target_atr"":0.3}"
+MAIN 44G · 1m Close · USA Engulfing / Non-USA Shooting Star;v321_r35_m44g;v321_r29_m44;1000;1;continuous;10.0;"{""name"":""MAIN 44G · 1m Close · USA Engulfing / Non-USA Shooting Star"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""pattern_close_hybrid_depth"",""tf"":1,""session"":""usa"",""macd"":""none"",""side"":0,""patterns"":[-2,2],""rr"":0.12},""atr"":7,""mult"":2.5,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2},{""leg"":{""source"":""pattern_close_hybrid_depth"",""tf"":1,""session"":""outside"",""macd"":""none"",""side"":-1,""patterns"":[-1],""rr"":0.12},""atr"":7,""mult"":2.5,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_m44"",""display_rank"":44,""target_atr"":0.3}"
+MAIN 43D · 15m Close · 24/7 · 27 patterns;v321_r35_m43d;v321_r29_43ctf15;1000;15;continuous;10.0;"{""name"":""MAIN 43D · 15m Close · 24/7 · 27 patterns"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""all_patterns_close_depth"",""tf"":15,""session"":""continuous"",""macd"":""none"",""side"":0,""patterns"":[-16,-15,-14,-12,-9,-6,-5,-4,-3,-2,-1,1,2,3,4,5,6,11,12,13,14,15,16,17,18,19,21],""rr"":0.1},""atr"":5,""mult"":1.1,""buffer"":0.1,""trailing"":false,""risk"":2,""cost_multiple"":2}],""ref"":""v321_r29_43ctf15"",""display_rank"":43,""target_atr"":0.11}"
+MAIN 21A OPT #48728 · fixed pattern filter;v321_r35_m21a;v321_r29_opt21_48728;1100.0;1,2,3,5;continuous;10.0;"{""name"":""MAIN 21A OPT #48728 · fixed pattern filter"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":0,""patterns"":[2,-2,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":null},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":2.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""usa"",""side"":-1,""patterns"":[-1],""macd"":""none"",""signal"":""ema_pattern"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""bollinger"",""rr"":0.25},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,3.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":2,""session"":""outside"",""side"":1,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":0.5},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_r29_opt21_48728"",""regime"":{""kind"":""combo"",""tf"":60,""n"":14,""min"":0.6,""adaptive"":false,""cap"":2.5,""chop"":60.0,""er"":0.2,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":false},""session"":""both"",""capital"":""rolling7"",""display_rank"":21}"
+MAIN 21B OPT #48728 · Non-USA trend SHORT / USA BB SHORT;v321_r35_m21b;v321_r29_opt21_48728;1100.0;1,2,3,5;continuous;10.0;"{""name"":""MAIN 21B OPT #48728 · Non-USA trend SHORT / USA BB SHORT"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":-1,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":null},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":2.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""usa"",""side"":-1,""patterns"":[],""macd"":""none"",""signal"":""ema_pattern"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":-1,""patterns"":[],""macd"":""none"",""signal"":""bollinger"",""rr"":0.25},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,3.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":2,""session"":""outside"",""side"":1,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":0.5},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_r29_opt21_48728"",""regime"":{""kind"":""combo"",""tf"":60,""n"":14,""min"":0.6,""adaptive"":false,""cap"":2.5,""chop"":60.0,""er"":0.2,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":false},""session"":""both"",""capital"":""rolling7"",""display_rank"":21,""leg_allow"":[0,2]}"
+MAIN 22A · fixed comparison;v321_r35_m22a;v321_main22_main18_low_vol_2m;1100.0;2,3,5;continuous;10.0;"{""name"":""MAIN 22A · fixed comparison"",""kind"":""335 võrdlus"",""ref"":""v321_main22_main18_low_vol_2m"",""capital"":""rolling7"",""session"":""both"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""outside"",""side"":0,""patterns"":[1,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":null}},{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""usa"",""side"":-1,""patterns"":[],""macd"":""none"",""signal"":""ema_pattern"",""rr"":2.0}},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""bollinger"",""rr"":0.25}},{""leg"":{""source"":""profit_depth"",""tf"":2,""session"":""outside"",""side"":1,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":0.25}}],""regime"":{""kind"":""combo"",""tf"":60,""n"":14,""min"":0.9,""adaptive"":false,""cap"":null,""chop"":60,""er"":0.2,""reverse_max"":1.4,""reverse_chop"":50,""low_min"":0.6,""low_chop"":50,""low_er"":0.2,""weekdays"":false},""display_rank"":22}"
+MAIN 22B · fixed comparison;v321_r35_m22b;v321_main22_main18_low_vol_2m;1100.0;2,3,5;continuous;10.0;"{""name"":""MAIN 22B · fixed comparison"",""kind"":""335 võrdlus"",""ref"":""v321_main22_main18_low_vol_2m"",""capital"":""rolling7"",""session"":""both"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""outside"",""side"":-1,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":null}},{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""usa"",""side"":-1,""patterns"":[],""macd"":""none"",""signal"":""ema_pattern"",""rr"":2.0}},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""bollinger"",""rr"":0.25}},{""leg"":{""source"":""profit_depth"",""tf"":2,""session"":""outside"",""side"":1,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":0.25}}],""regime"":{""kind"":""combo"",""tf"":60,""n"":14,""min"":0.9,""adaptive"":false,""cap"":null,""chop"":60,""er"":0.2,""reverse_max"":1.4,""reverse_chop"":50,""low_min"":0.6,""low_chop"":50,""low_er"":0.2,""weekdays"":false},""display_rank"":22}"
+MAIN 22C · fixed comparison;v321_r35_m22c;v321_main22_main18_low_vol_2m;1100.0;2,3,5;continuous;10.0;"{""name"":""MAIN 22C · fixed comparison"",""kind"":""335 võrdlus"",""ref"":""v321_main22_main18_low_vol_2m"",""capital"":""rolling7"",""session"":""both"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""outside"",""side"":0,""patterns"":[1,-2,3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":null}},{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""usa"",""side"":-1,""patterns"":[],""macd"":""none"",""signal"":""ema_pattern"",""rr"":2.0}},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""bollinger"",""rr"":0.25}},{""leg"":{""source"":""profit_depth"",""tf"":2,""session"":""outside"",""side"":1,""patterns"":[2,3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":0.25}}],""regime"":{""kind"":""combo"",""tf"":60,""n"":14,""min"":0.9,""adaptive"":false,""cap"":null,""chop"":60,""er"":0.2,""reverse_max"":1.4,""reverse_chop"":50,""low_min"":0.6,""low_chop"":50,""low_er"":0.2,""weekdays"":false},""display_rank"":22}"
+MAIN 22D · fixed comparison;v321_r35_m22d;v321_main22_main18_low_vol_2m;1100.0;2,3,5;continuous;10.0;"{""name"":""MAIN 22D · fixed comparison"",""kind"":""335 võrdlus"",""ref"":""v321_main22_main18_low_vol_2m"",""capital"":""rolling7"",""session"":""both"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""outside"",""side"":0,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":null}},{""leg"":{""source"":""profit_depth"",""tf"":3,""session"":""usa"",""side"":-1,""patterns"":[],""macd"":""none"",""signal"":""ema_pattern"",""rr"":2.0}},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":0,""patterns"":[],""macd"":""none"",""signal"":""bollinger"",""rr"":0.25}},{""leg"":{""source"":""profit_depth"",""tf"":2,""session"":""outside"",""side"":1,""patterns"":[1,2,-2,3,-3],""macd"":""confirmation"",""signal"":""pattern"",""rr"":0.25}}],""regime"":{""kind"":""combo"",""tf"":60,""n"":14,""min"":0.9,""adaptive"":false,""cap"":null,""chop"":60,""er"":0.2,""reverse_max"":1.4,""reverse_chop"":50,""low_min"":0.6,""low_chop"":50,""low_er"":0.2,""weekdays"":false},""display_rank"":22,""leg_allow"":[3]}"
+MAIN 25A · Non-USA 1m SHORT / USA 5m LONG;v321_r35_m25a;v321_r29_opt25_79323;1100.0;1,5;continuous;10.0;"{""name"":""MAIN 25A · Non-USA 1m SHORT / USA 5m LONG"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":-1,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":1,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_r29_opt25_79323"",""regime"":{""kind"":""sma"",""tf"":60,""n"":14,""min"":0.2,""adaptive"":false,""cap"":1.6,""chop"":null,""er"":null,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":false},""session"":""both"",""capital"":""rolling7"",""display_rank"":25}"
+MAIN 26A · Non-USA 1m SHORT / USA 5m LONG;v321_r35_m26a;v321_r29_opt26_47842;1100.0;1,5;continuous;10.0;"{""name"":""MAIN 26A · Non-USA 1m SHORT / USA 5m LONG"",""kind"":""335 võrdlus"",""legs"":[{""leg"":{""source"":""profit_depth"",""tf"":1,""session"":""outside"",""side"":-1,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null},{""leg"":{""source"":""profit_depth"",""tf"":5,""session"":""usa"",""side"":1,""patterns"":[],""macd"":""none"",""signal"":""sma_v31"",""rr"":2.0},""macd"":[12,26,9],""buffer"":0.1,""stop_scale"":1.0,""target_pct"":0.2,""trailing"":true,""ema"":[9,20],""bb"":[20,2.0],""sma"":[20,50,200,5],""filter"":null}],""ref"":""v321_r29_opt26_47842"",""regime"":{""kind"":""sma"",""tf"":60,""n"":14,""min"":0.0,""adaptive"":false,""cap"":2.0,""chop"":null,""er"":null,""reverse_max"":1.4,""reverse_chop"":50.0,""low_min"":0.6,""low_chop"":50.0,""low_er"":0.2,""weekdays"":false},""session"":""both"",""capital"":""rolling7"",""display_rank"":26}"
+MAIN 54 · Extended Both · 1m;v321_r35_m54;trend_extended;1000;1;continuous;10.0;"{""name"":""MAIN 54 · Extended Both · 1m"",""kind"":""335 Trend"",""ref"":""trend_extended"",""display_rank"":54,""trend"":""trend_extended"",""legs"":[{""leg"":{""tf"":1,""session"":""continuous"",""side"":0}}],""cost_floor_pct"":0.0032}"
+MAIN 55 · Early Both · 1m;v321_r35_m55;trend_early;1000;1;continuous;10.0;"{""name"":""MAIN 55 · Early Both · 1m"",""kind"":""335 Trend"",""ref"":""trend_early"",""display_rank"":55,""trend"":""trend_early"",""legs"":[{""leg"":{""tf"":1,""session"":""continuous"",""side"":0}}],""cost_floor_pct"":0.0032}"
+MAIN 55A · Early Both · no Strong Bearish · 1m;v321_r35_m55a;v321_r35_m55;1000;1;continuous;10.0;"{""name"":""MAIN 55A · Early Both · no Strong Bearish · 1m"",""kind"":""335 Trend"",""ref"":""v321_r35_m55"",""display_rank"":55,""trend"":""trend_early"",""legs"":[{""leg"":{""tf"":1,""session"":""continuous"",""side"":0}}],""cost_floor_pct"":0.0032,""block_strong_bearish"":true}"
+MAIN 55B · Early Both · BE +0.20% → +0.01% · 1m;v321_r35_m55b;v321_r35_m55;1000;1;continuous;10.0;"{""name"":""MAIN 55B · Early Both · BE +0.20% → +0.01% · 1m"",""kind"":""335 Trend"",""ref"":""v321_r35_m55"",""display_rank"":55,""trend"":""trend_early"",""legs"":[{""leg"":{""tf"":1,""session"":""continuous"",""side"":0}}],""cost_floor_pct"":0.0032,""be_trigger_pct"":0.2,""be_lock_pct"":0.01}"

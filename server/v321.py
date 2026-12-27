@@ -107,7 +107,7 @@ for family,frames328 in (('50b',(1,2,3)),('49',(1,2,3,5))):
         label328='MAIN 50B · Always Depth · 17 patterns' if family=='50b' else 'MAIN 49 · Always Depth · Original 6'
         add(key328,f'{label328} · {tf328}m',[Leg('always_depth',tf328,'continuous',macd='none',rr=7.)],34+len(ALWAYS_328))
         ALWAYS_328['v321_'+key328]=family
-import study334 as study
+import study335 as study
 for key,trial in study.TESTS.items():
     specs=[]
     for opt in trial['legs']:
@@ -322,7 +322,9 @@ class SMALeg(SessionLeg):
         if not (frame.closed and self.enabled and not self.position and not self.pending and not self.risk_halt and self.session_allows(now) and self.session_allows(ts)):return frame.closed
         long,short=self.edges
         if long==short:return frame.closed
-        side=1 if long else -1;bar=frame.bars[-1];dist=float(bar[1]-bar[2])*getattr(self,"stop_scale",1.)
+        side=1 if long else -1
+        if not self.allows_side(side):return frame.closed
+        bar=frame.bars[-1];dist=float(bar[1]-bar[2])*getattr(self,"stop_scale",1.)
         if not math.isfinite(dist) or not 0<dist<price/2:return frame.closed
         name='SMA V3.1 Long' if side==1 else 'SMA V3.1 Short';sid=f'{self.mode}:{frame.closed[0]}'
         self.pending=dict(kind='entry',side=side,stop=price-side*dist,stop_distance=dist,pattern=name,signal_id=sid,signal_price=price,signal_ms=now,due=now+self.cfg.latency_ms,entry_style='trend')
@@ -386,7 +388,10 @@ class SessionPaper(DepthPaper):
         self.session_stats={k:dict(trades=0,wins=0,pnl=0.,gp=0.,gl=0.) for k in ('usa','outside')}
     def active_leg(self):return (self.position or self.pending or {}).get('leg')
     def entry_leg(self,now):
-        if self.test:return study.pick(self,now,allowed)
+        if self.test:
+            i=study.pick(self,now,allowed)
+            permitted=self.test.get('leg_allow')
+            return i if permitted is None or i in permitted else None
         if self.mode in SMA_COMBOS:
             cap,weekdays=SMA_COMBOS[self.mode];s=hourly.snapshot(now)
             if weekdays and datetime.fromtimestamp(now/1000,TALLINN).weekday()>=5:return None

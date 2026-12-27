@@ -299,6 +299,17 @@ class Paper:
     @property
     def effective_slip_pct(self): return self.cfg.extra_slip_pct
 
+    def execution_price(self,bid,ask,action):
+        # BUY=+1, SELL=-1. Existing extra slip and fee remain when larger.
+        touch=ask if action==1 else bid
+        fill=touch*(1+action*self.effective_slip_pct/100)
+        floor=getattr(self,'cost_floor_pct',0)/100
+        if floor:
+            mid=(bid+ask)/2;fee=self.cfg.fee_pct/100
+            bound=mid*(1+action*floor)/(1+action*fee)
+            fill=max(fill,bound) if action==1 else min(fill,bound)
+        return fill
+
     def quote(self, now, bid, ask, bid_size, ask_size, quote_ms):
         """Use a post-latency quote, not the pre-trigger quote. Top-level size only.
         An entry exceeding displayed size is skipped; an exit waits for adequate size.
@@ -316,7 +327,7 @@ class Paper:
                 self.pending=None
                 self.rejected+=1
                 return {'event':'entry_skipped','rejection':dict(mode=self.mode,reason='entry_filter_changed',reasons=['entry_filter_changed'],rejected_ms=now,signal_ms=q.get('signal_ms'),pattern=q.get('pattern'),signal_id=q.get('signal_id'),side='long' if s==1 else 'short')}
-            fill=ask*(1+slip) if s==1 else bid*(1-slip)
+            fill=self.execution_price(bid,ask,s)
             stop,target=self.levels(fill,q);q=dict(q,stop=stop);r=s*(fill-stop)
             if stop<=0 or target<=0:r=0.
             size=min(self.balance/(fill*(1+fee)),self.balance*cfg.risk_pct/100/r) if r>0 and self.balance>0 else 0
@@ -365,7 +376,7 @@ class Paper:
         if size>available:
             exit_attempt(p,q,now,bid,ask,quote_ms,size,available,0,reason='insufficient_top_level_size')
             return None
-        fill=bid*(1-slip) if s==1 else ask*(1+slip); f=fill*size*fee
+        fill=self.execution_price(bid,ask,-s); f=fill*size*fee
         execution=exit_attempt(p,q,now,bid,ask,quote_ms,size,available,size,fill)
         pnl=s*size*(fill-p['entry'])-f-p['entry_fee']; self.balance+=pnl+p['entry_fee']; self.trades+=1
         if pnl>0: self.wins+=1; self.gp+=pnl
@@ -400,7 +411,7 @@ class Paper:
     def observe_excursion(self,bid,ask,now):
         p=self.position
         if p is None: return
-        s=p['side']; price=(bid if s==1 else ask)*(1-s*self.effective_slip_pct/100)
+        s=p['side']; price=self.execution_price(bid,ask,-s)
         # Include already realized partial exits and estimated closing fees on remaining size.
         pnl=(p.get('exit_gross',0.)-p.get('exit_fees',0.)-p['entry_fee']
              +s*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100)
@@ -442,7 +453,7 @@ class Paper:
     def equity(self,bid=None,ask=None):
         p=self.position
         if not p: return self.balance
-        price=(bid if p['side']==1 else ask) or self.last or p['entry']; price*=1-p['side']*self.effective_slip_pct/100
+        price=self.execution_price(bid,ask,-p['side']) if bid and ask and 0<bid<=ask else ((bid if p['side']==1 else ask) or self.last or p['entry'])*(1-p['side']*self.effective_slip_pct/100)
         return self.balance+p['side']*p['qty']*(price-p['entry'])-p['qty']*price*self.cfg.fee_pct/100
     def state(self,bid=None,ask=None):
         return {'initial_equity':self.initial_equity,'min_pct':100*(self.equity_stats['min_equity']/self.initial_equity-1) if self.equity_stats else None,'peak_pct':100*(self.peak/self.initial_equity-1),'equity_stats':self.equity_stats,'mode':self.mode,'session':session_of(self.mode),'original_mode':self.original_mode,'timeframe':self.timeframe,'run_started_ms':self.run_started_ms,'experiment':dict(self.experiment),'regime_filter':self.regime_filter,'direction':{0:'both',1:'long',-1:'short'}[self.allowed_side],'risk_halt':self.risk_halt,'max_drawdown_pct':self.cfg.max_drawdown_pct,'enabled':self.enabled,'balance':self.balance,'equity':self.equity(bid,ask),'drawdown_pct':100*self.dd,'peak':self.peak,'trades':self.trades,'wins':self.wins,'gp':self.gp,'gl':self.gl,'profit_factor':self.gp/self.gl if self.gl else None,'position':self.position,'pending':self.pending,'watch':self.watch,'rejected':self.rejected,'warmup_bars':len(self.bars), **({'micro_cost_samples':self.micro_cost_samples.copy(),'micro_mean_cost_pct':self.micro_mean_cost_pct,'micro_sl_multiplier':self.micro_sl_mult} if self.adaptive_micro else {})}
@@ -466,7 +477,7 @@ class TrendPaper(Paper):
     def mark(self,bid,ask,now=None):
         super().mark(bid,ask,now)
         if getattr(self,'guard',None) and now is not None and self.position and bid and ask:
-            from study334 import protect
+            from study335 import protect
             protect(self,now,bid if self.position['side']==1 else ask)
 
     @property
@@ -559,7 +570,7 @@ class TrendPaper(Paper):
         elif now>q['due']+self.cfg.max_quote_age_ms:reason='quote_timeout'
         elif now<q['due'] or quote_ms<q['due']:return None
         slip=self.effective_slip_pct/100;fee=self.cfg.fee_pct/100
-        fill=ask*(1+slip) if s==1 else bid*(1-slip)
+        fill=self.execution_price(bid,ask,s)
         qty=self.balance/(fill*(1+fee)) if fill>0 and self.balance>0 else 0.
         if reason is None:
             if qty<=0:reason='no_capital'

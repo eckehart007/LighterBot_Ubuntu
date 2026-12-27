@@ -1,0 +1,3200 @@
+{
+  "old": [
+    "trend_extended",
+    "trend_early",
+    "trend_early_slip001",
+    "trend_extended_short_only",
+    "v319_ribbon_v4_1_long_slip0_3m",
+    "v319_ribbon_v4_1_long_slip001_3m",
+    "v319_ribbon_v4_1_with_extended_short_slip0_3m",
+    "profit_depth_15m",
+    "profit_depth_3m",
+    "v321_main22_main18_low_vol_2m",
+    "v321_main25_sma_v31_5m",
+    "v321_main26_sma_v31_5m",
+    "v321_main21_main18_low_vol_2m",
+    "v321_main24_sma_v31_5m",
+    "v321_main23_sma_v31_5m",
+    "always_depth_15m"
+  ],
+  "controls": [
+    "trend_extended",
+    "trend_early",
+    "trend_early_slip001",
+    "trend_extended_short_only",
+    "v319_ribbon_v4_1_long_slip0_3m",
+    "v319_ribbon_v4_1_long_slip001_3m",
+    "v319_ribbon_v4_1_with_extended_short_slip0_3m",
+    "profit_depth_15m",
+    "profit_depth_3m",
+    "v321_main22_main18_low_vol_2m",
+    "v321_main25_sma_v31_5m",
+    "v321_main26_sma_v31_5m",
+    "v321_main21_main18_low_vol_2m",
+    "v321_main24_sma_v31_5m",
+    "v321_main23_sma_v31_5m",
+    "always_depth_15m"
+  ],
+  "tests": {
+    "v321_r29_m38": {
+      "name": "MAIN 38 · 15m 24/7",
+      "kind": "Close",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [],
+            "rr": 0.1
+          },
+          "atr": 10,
+          "mult": 1.6,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r29_m44": {
+      "name": "MAIN 44 · 1m 24/7",
+      "kind": "Close",
+      "legs": [
+        {
+          "leg": {
+            "source": "pattern_close_hybrid_depth",
+            "tf": 1,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [],
+            "rr": 0.12
+          },
+          "atr": 7,
+          "mult": 2.5,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "",
+      "display_rank": 44,
+      "target_atr": 0.3
+    },
+    "v321_r29_43ctf15": {
+      "name": "MAIN 43C · 15m",
+      "kind": "Sessioon",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "usa",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -16,
+              -15,
+              -14,
+              -12,
+              -9,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              21
+            ],
+            "rr": 0.1
+          },
+          "atr": 5,
+          "mult": 1.1,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "",
+      "display_rank": 43,
+      "target_atr": 0.11
+    },
+    "v321_r29_opt21_48728": {
+      "name": "MAIN 21 OPT · 48728",
+      "kind": "Stress14",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": 0,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": null
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 2.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "usa",
+            "side": -1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "ema_pattern",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "bollinger",
+            "rr": 0.25
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            3.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 2,
+            "session": "outside",
+            "side": 1,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": 0.5
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_main21_main18_low_vol_2m",
+      "regime": {
+        "kind": "combo",
+        "tf": 60,
+        "n": 14,
+        "min": 0.6,
+        "adaptive": false,
+        "cap": 2.5,
+        "chop": 60.0,
+        "er": 0.2,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "session": "both",
+      "trial": "48728",
+      "sim": {
+        "main": "21",
+        "variant": "48728",
+        "year": "2026",
+        "cost_pct": "0.012",
+        "return_pct": "68.24524745608736",
+        "trades": "4746",
+        "WR": "57.45891276864728",
+        "PF": "1.2435093121939478",
+        "DD": "7.246602706184635",
+        "halt": "",
+        "open": "0",
+        "reproduced": ""
+      },
+      "capital": "rolling7"
+    },
+    "v321_r29_opt24_9923": {
+      "name": "MAIN 24 OPT · 9923",
+      "kind": "OPT",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            10,
+            30,
+            100,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_main24_sma_v31_5m",
+      "regime": {
+        "kind": "sma",
+        "tf": 60,
+        "n": 14,
+        "min": 0.0,
+        "adaptive": false,
+        "cap": 2.0,
+        "chop": null,
+        "er": null,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": true
+      },
+      "session": "both",
+      "trial": "9923",
+      "sim": {
+        "main": "24",
+        "variant": "9923",
+        "year": "2026",
+        "cost_pct": "0.012",
+        "return_pct": "58.707327942434894",
+        "trades": "5475",
+        "WR": "30.684931506849313",
+        "PF": "1.190297762734804",
+        "DD": "7.377860232444533",
+        "halt": "",
+        "open": "0",
+        "reproduced": ""
+      },
+      "capital": "rolling7"
+    },
+    "v321_r29_opt25_79323": {
+      "name": "MAIN 25 OPT · 79323",
+      "kind": "OPT",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_main25_sma_v31_5m",
+      "regime": {
+        "kind": "sma",
+        "tf": 60,
+        "n": 14,
+        "min": 0.2,
+        "adaptive": false,
+        "cap": 1.6,
+        "chop": null,
+        "er": null,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "session": "both",
+      "trial": "79323",
+      "sim": {
+        "main": "25",
+        "variant": "79323",
+        "year": "2026",
+        "cost_pct": "0.012",
+        "return_pct": "18.377596495507476",
+        "trades": "5317",
+        "WR": "28.098551814933234",
+        "PF": "1.0714590267734843",
+        "DD": "8.847983256433501",
+        "halt": "",
+        "open": "0",
+        "reproduced": ""
+      },
+      "capital": "rolling7"
+    },
+    "v321_r29_opt26_47842": {
+      "name": "MAIN 26 OPT · 47842",
+      "kind": "OPT",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_main26_sma_v31_5m",
+      "regime": {
+        "kind": "sma",
+        "tf": 60,
+        "n": 14,
+        "min": 0.0,
+        "adaptive": false,
+        "cap": 2.0,
+        "chop": null,
+        "er": null,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "session": "both",
+      "trial": "47842",
+      "sim": {
+        "main": "26",
+        "variant": "47842",
+        "year": "2026",
+        "cost_pct": "0.012",
+        "return_pct": "21.54021630832723",
+        "trades": "5597",
+        "WR": "27.782740753975343",
+        "PF": "1.0806369277274237",
+        "DD": "8.940550293718774",
+        "halt": "",
+        "open": "0",
+        "reproduced": ""
+      },
+      "capital": "rolling7"
+    },
+    "v321_r29_opt25_55860": {
+      "name": "MAIN 25 OPT · 55860",
+      "kind": "OPT",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 1.5
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_main25_sma_v31_5m",
+      "regime": {
+        "kind": "sma",
+        "tf": 60,
+        "n": 14,
+        "min": 0.0,
+        "adaptive": false,
+        "cap": 1.6,
+        "chop": null,
+        "er": null,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "session": "both",
+      "trial": "55860",
+      "sim": {
+        "main": "25",
+        "variant": "55860",
+        "year": "2026",
+        "cost_pct": "0.012",
+        "return_pct": "14.48535713158825",
+        "trades": "5684",
+        "WR": "31.8789584799437",
+        "PF": "1.0596580618989173",
+        "DD": "8.889899642807098",
+        "halt": "",
+        "open": "0",
+        "reproduced": ""
+      },
+      "capital": "rolling7"
+    },
+    "v321_r29_opt26_33751": {
+      "name": "MAIN 26 OPT · 33751",
+      "kind": "OPT",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.5,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_main26_sma_v31_5m",
+      "regime": {
+        "kind": "sma",
+        "tf": 60,
+        "n": 14,
+        "min": 0.0,
+        "adaptive": false,
+        "cap": 2.0,
+        "chop": null,
+        "er": null,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "session": "both",
+      "trial": "33751",
+      "sim": {
+        "main": "26",
+        "variant": "33751",
+        "year": "2026",
+        "cost_pct": "0.012",
+        "return_pct": "50.12466090295356",
+        "trades": "4826",
+        "WR": "29.796933278077084",
+        "PF": "1.1362318620843932",
+        "DD": "6.8842619847455655",
+        "halt": "",
+        "open": "-1",
+        "reproduced": ""
+      },
+      "capital": "rolling7"
+    },
+    "v321_r29_opt23_67738": {
+      "name": "MAIN 23 OPT · 67738",
+      "kind": "OPT",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            10,
+            30,
+            100,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 0.75
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_main23_sma_v31_5m",
+      "regime": {
+        "kind": "sma",
+        "tf": 60,
+        "n": 14,
+        "min": 0.4,
+        "adaptive": false,
+        "cap": 1.6,
+        "chop": null,
+        "er": null,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": true
+      },
+      "session": "both",
+      "trial": "67738",
+      "sim": {
+        "main": "23",
+        "variant": "67738",
+        "year": "2026",
+        "cost_pct": "0.012",
+        "return_pct": "57.57365459638739",
+        "trades": "4872",
+        "WR": "32.122331691297205",
+        "PF": "1.2173930640396433",
+        "DD": "6.549616726534813",
+        "halt": "",
+        "open": "0",
+        "reproduced": ""
+      },
+      "capital": "rolling7"
+    },
+    "v321_r29_profit2": {
+      "name": "Profit Depth · 2m",
+      "kind": "Profit",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 2,
+            "session": "continuous",
+            "macd": "none"
+          }
+        }
+      ],
+      "ref": ""
+    },
+    "v321_r29_m50b_15": {
+      "name": "MAIN 50B · Always Depth · 15m",
+      "kind": "Always",
+      "legs": [
+        {
+          "leg": {
+            "source": "always_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none"
+          },
+          "extra": [
+            -15,
+            -14,
+            -12,
+            -4,
+            4,
+            5,
+            7,
+            11,
+            13,
+            16,
+            17
+          ]
+        }
+      ],
+      "ref": "always_depth_15m"
+    },
+    "v321_r29_trend_earlysl": {
+      "name": "Early Both · 1m · ATR14 × 2 SL",
+      "kind": "Kaitse",
+      "legs": [
+        {
+          "leg": {
+            "tf": 1,
+            "session": "continuous",
+            "side": 0
+          }
+        }
+      ],
+      "ref": "trend_early",
+      "trend": "trend_early",
+      "guard": "SL"
+    },
+    "v321_r29_trend_earlytf2": {
+      "name": "Early Both · 2m",
+      "kind": "Trend",
+      "legs": [
+        {
+          "leg": {
+            "tf": 2,
+            "session": "continuous",
+            "side": 0
+          }
+        }
+      ],
+      "ref": "",
+      "trend": "trend_early"
+    },
+    "v321_r35_m38a": {
+      "name": "MAIN 38A · 15m Close · 38 patterns · SL 0.8 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.19999999999999998
+          },
+          "atr": 10,
+          "mult": 0.8,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38b": {
+      "name": "MAIN 38B · 15m Close · 38 patterns · SL 0.3 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.5333333333333333
+          },
+          "atr": 10,
+          "mult": 0.3,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38f": {
+      "name": "MAIN 38F · 15m Close · 37 patterns · SL 1.6 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.09999999999999999
+          },
+          "atr": 10,
+          "mult": 1.6,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38f1": {
+      "name": "MAIN 38F1 · 15m Close · 37 patterns · SL 0.8 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.19999999999999998
+          },
+          "atr": 10,
+          "mult": 0.8,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38f2": {
+      "name": "MAIN 38F2 · 15m Close · 37 patterns · SL 0.3 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -9,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.5333333333333333
+          },
+          "atr": 10,
+          "mult": 0.3,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38g": {
+      "name": "MAIN 38G · 15m Close · 36 patterns · SL 1.6 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.09999999999999999
+          },
+          "atr": 10,
+          "mult": 1.6,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38g1": {
+      "name": "MAIN 38G1 · 15m Close · 36 patterns · SL 0.8 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.19999999999999998
+          },
+          "atr": 10,
+          "mult": 0.8,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38g2": {
+      "name": "MAIN 38G2 · 15m Close · 36 patterns · SL 0.3 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -14,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.5333333333333333
+          },
+          "atr": 10,
+          "mult": 0.3,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38h": {
+      "name": "MAIN 38H · 15m Close · 6 patterns · SL 1.6 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -15,
+              -12,
+              -2,
+              2,
+              5,
+              11
+            ],
+            "rr": 0.09999999999999999
+          },
+          "atr": 10,
+          "mult": 1.6,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38i": {
+      "name": "MAIN 38I · 15m Close · 34 patterns · SL 1.6 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.09999999999999999
+          },
+          "atr": 10,
+          "mult": 1.6,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38i1": {
+      "name": "MAIN 38I1 · 15m Close · 34 patterns · SL 0.8 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.19999999999999998
+          },
+          "atr": 10,
+          "mult": 0.8,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38i2": {
+      "name": "MAIN 38I2 · 15m Close · 34 patterns · SL 0.3 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.5333333333333333
+          },
+          "atr": 10,
+          "mult": 0.3,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38i3": {
+      "name": "MAIN 38I3 · 15m Close · 34 patterns · SL 1.4 / TP 0.4 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -2,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.28571428571428575
+          },
+          "atr": 10,
+          "mult": 1.4,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.4
+    },
+    "v321_r35_m38j": {
+      "name": "MAIN 38J · 15m Close · 33 patterns · SL 1.6 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.09999999999999999
+          },
+          "atr": 10,
+          "mult": 1.6,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38j1": {
+      "name": "MAIN 38J1 · 15m Close · 33 patterns · SL 0.8 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.19999999999999998
+          },
+          "atr": 10,
+          "mult": 0.8,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m38j2": {
+      "name": "MAIN 38J2 · 15m Close · 33 patterns · SL 0.3 / TP 0.16 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -17,
+              -16,
+              -15,
+              -13,
+              -12,
+              -11,
+              -10,
+              -8,
+              -7,
+              -6,
+              -5,
+              -4,
+              -1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
+            ],
+            "rr": 0.5333333333333333
+          },
+          "atr": 10,
+          "mult": 0.3,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m38",
+      "display_rank": 38,
+      "target_atr": 0.16
+    },
+    "v321_r35_m44a": {
+      "name": "MAIN 44A · 1m Close · no Hammer · SL 2.5 / TP 0.30 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "pattern_close_hybrid_depth",
+            "tf": 1,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -3,
+              -2,
+              -1,
+              2,
+              3
+            ],
+            "rr": 0.12
+          },
+          "atr": 7,
+          "mult": 2.5,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m44",
+      "display_rank": 44,
+      "target_atr": 0.3
+    },
+    "v321_r35_m44b": {
+      "name": "MAIN 44B · 1m Close · no Hammer · SL 2.25 / TP 0.30 ATR",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "pattern_close_hybrid_depth",
+            "tf": 1,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -3,
+              -2,
+              -1,
+              2,
+              3
+            ],
+            "rr": 0.13333333333333333
+          },
+          "atr": 7,
+          "mult": 2.25,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m44",
+      "display_rank": 44,
+      "target_atr": 0.3
+    },
+    "v321_r35_m44g": {
+      "name": "MAIN 44G · 1m Close · USA Engulfing / Non-USA Shooting Star",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "pattern_close_hybrid_depth",
+            "tf": 1,
+            "session": "usa",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -2,
+              2
+            ],
+            "rr": 0.12
+          },
+          "atr": 7,
+          "mult": 2.5,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        },
+        {
+          "leg": {
+            "source": "pattern_close_hybrid_depth",
+            "tf": 1,
+            "session": "outside",
+            "macd": "none",
+            "side": -1,
+            "patterns": [
+              -1
+            ],
+            "rr": 0.12
+          },
+          "atr": 7,
+          "mult": 2.5,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_m44",
+      "display_rank": 44,
+      "target_atr": 0.3
+    },
+    "v321_r35_m43d": {
+      "name": "MAIN 43D · 15m Close · 24/7 · 27 patterns",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "all_patterns_close_depth",
+            "tf": 15,
+            "session": "continuous",
+            "macd": "none",
+            "side": 0,
+            "patterns": [
+              -16,
+              -15,
+              -14,
+              -12,
+              -9,
+              -6,
+              -5,
+              -4,
+              -3,
+              -2,
+              -1,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              21
+            ],
+            "rr": 0.1
+          },
+          "atr": 5,
+          "mult": 1.1,
+          "buffer": 0.1,
+          "trailing": false,
+          "risk": 2,
+          "cost_multiple": 2
+        }
+      ],
+      "ref": "v321_r29_43ctf15",
+      "display_rank": 43,
+      "target_atr": 0.11
+    },
+    "v321_r35_m21a": {
+      "name": "MAIN 21A OPT #48728 · fixed pattern filter",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": 0,
+            "patterns": [
+              2,
+              -2,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": null
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 2.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "usa",
+            "side": -1,
+            "patterns": [
+              -1
+            ],
+            "macd": "none",
+            "signal": "ema_pattern",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "bollinger",
+            "rr": 0.25
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            3.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 2,
+            "session": "outside",
+            "side": 1,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": 0.5
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_r29_opt21_48728",
+      "regime": {
+        "kind": "combo",
+        "tf": 60,
+        "n": 14,
+        "min": 0.6,
+        "adaptive": false,
+        "cap": 2.5,
+        "chop": 60.0,
+        "er": 0.2,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "session": "both",
+      "capital": "rolling7",
+      "display_rank": 21
+    },
+    "v321_r35_m21b": {
+      "name": "MAIN 21B OPT #48728 · Non-USA trend SHORT / USA BB SHORT",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": -1,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": null
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 2.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "usa",
+            "side": -1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "ema_pattern",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": -1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "bollinger",
+            "rr": 0.25
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            3.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 2,
+            "session": "outside",
+            "side": 1,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": 0.5
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_r29_opt21_48728",
+      "regime": {
+        "kind": "combo",
+        "tf": 60,
+        "n": 14,
+        "min": 0.6,
+        "adaptive": false,
+        "cap": 2.5,
+        "chop": 60.0,
+        "er": 0.2,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "session": "both",
+      "capital": "rolling7",
+      "display_rank": 21,
+      "leg_allow": [
+        0,
+        2
+      ]
+    },
+    "v321_r35_m22a": {
+      "name": "MAIN 22A · fixed comparison",
+      "kind": "335 võrdlus",
+      "ref": "v321_main22_main18_low_vol_2m",
+      "capital": "rolling7",
+      "session": "both",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "outside",
+            "side": 0,
+            "patterns": [
+              1,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": null
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "usa",
+            "side": -1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "ema_pattern",
+            "rr": 2.0
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "bollinger",
+            "rr": 0.25
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 2,
+            "session": "outside",
+            "side": 1,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": 0.25
+          }
+        }
+      ],
+      "regime": {
+        "kind": "combo",
+        "tf": 60,
+        "n": 14,
+        "min": 0.9,
+        "adaptive": false,
+        "cap": null,
+        "chop": 60,
+        "er": 0.2,
+        "reverse_max": 1.4,
+        "reverse_chop": 50,
+        "low_min": 0.6,
+        "low_chop": 50,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "display_rank": 22
+    },
+    "v321_r35_m22b": {
+      "name": "MAIN 22B · fixed comparison",
+      "kind": "335 võrdlus",
+      "ref": "v321_main22_main18_low_vol_2m",
+      "capital": "rolling7",
+      "session": "both",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "outside",
+            "side": -1,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": null
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "usa",
+            "side": -1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "ema_pattern",
+            "rr": 2.0
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "bollinger",
+            "rr": 0.25
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 2,
+            "session": "outside",
+            "side": 1,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": 0.25
+          }
+        }
+      ],
+      "regime": {
+        "kind": "combo",
+        "tf": 60,
+        "n": 14,
+        "min": 0.9,
+        "adaptive": false,
+        "cap": null,
+        "chop": 60,
+        "er": 0.2,
+        "reverse_max": 1.4,
+        "reverse_chop": 50,
+        "low_min": 0.6,
+        "low_chop": 50,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "display_rank": 22
+    },
+    "v321_r35_m22c": {
+      "name": "MAIN 22C · fixed comparison",
+      "kind": "335 võrdlus",
+      "ref": "v321_main22_main18_low_vol_2m",
+      "capital": "rolling7",
+      "session": "both",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "outside",
+            "side": 0,
+            "patterns": [
+              1,
+              -2,
+              3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": null
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "usa",
+            "side": -1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "ema_pattern",
+            "rr": 2.0
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "bollinger",
+            "rr": 0.25
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 2,
+            "session": "outside",
+            "side": 1,
+            "patterns": [
+              2,
+              3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": 0.25
+          }
+        }
+      ],
+      "regime": {
+        "kind": "combo",
+        "tf": 60,
+        "n": 14,
+        "min": 0.9,
+        "adaptive": false,
+        "cap": null,
+        "chop": 60,
+        "er": 0.2,
+        "reverse_max": 1.4,
+        "reverse_chop": 50,
+        "low_min": 0.6,
+        "low_chop": 50,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "display_rank": 22
+    },
+    "v321_r35_m22d": {
+      "name": "MAIN 22D · fixed comparison",
+      "kind": "335 võrdlus",
+      "ref": "v321_main22_main18_low_vol_2m",
+      "capital": "rolling7",
+      "session": "both",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "outside",
+            "side": 0,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": null
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 3,
+            "session": "usa",
+            "side": -1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "ema_pattern",
+            "rr": 2.0
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 0,
+            "patterns": [],
+            "macd": "none",
+            "signal": "bollinger",
+            "rr": 0.25
+          }
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 2,
+            "session": "outside",
+            "side": 1,
+            "patterns": [
+              1,
+              2,
+              -2,
+              3,
+              -3
+            ],
+            "macd": "confirmation",
+            "signal": "pattern",
+            "rr": 0.25
+          }
+        }
+      ],
+      "regime": {
+        "kind": "combo",
+        "tf": 60,
+        "n": 14,
+        "min": 0.9,
+        "adaptive": false,
+        "cap": null,
+        "chop": 60,
+        "er": 0.2,
+        "reverse_max": 1.4,
+        "reverse_chop": 50,
+        "low_min": 0.6,
+        "low_chop": 50,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "display_rank": 22,
+      "leg_allow": [
+        3
+      ]
+    },
+    "v321_r35_m25a": {
+      "name": "MAIN 25A · Non-USA 1m SHORT / USA 5m LONG",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": -1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_r29_opt25_79323",
+      "regime": {
+        "kind": "sma",
+        "tf": 60,
+        "n": 14,
+        "min": 0.2,
+        "adaptive": false,
+        "cap": 1.6,
+        "chop": null,
+        "er": null,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "session": "both",
+      "capital": "rolling7",
+      "display_rank": 25
+    },
+    "v321_r35_m26a": {
+      "name": "MAIN 26A · Non-USA 1m SHORT / USA 5m LONG",
+      "kind": "335 võrdlus",
+      "legs": [
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 1,
+            "session": "outside",
+            "side": -1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        },
+        {
+          "leg": {
+            "source": "profit_depth",
+            "tf": 5,
+            "session": "usa",
+            "side": 1,
+            "patterns": [],
+            "macd": "none",
+            "signal": "sma_v31",
+            "rr": 2.0
+          },
+          "macd": [
+            12,
+            26,
+            9
+          ],
+          "buffer": 0.1,
+          "stop_scale": 1.0,
+          "target_pct": 0.2,
+          "trailing": true,
+          "ema": [
+            9,
+            20
+          ],
+          "bb": [
+            20,
+            2.0
+          ],
+          "sma": [
+            20,
+            50,
+            200,
+            5
+          ],
+          "filter": null
+        }
+      ],
+      "ref": "v321_r29_opt26_47842",
+      "regime": {
+        "kind": "sma",
+        "tf": 60,
+        "n": 14,
+        "min": 0.0,
+        "adaptive": false,
+        "cap": 2.0,
+        "chop": null,
+        "er": null,
+        "reverse_max": 1.4,
+        "reverse_chop": 50.0,
+        "low_min": 0.6,
+        "low_chop": 50.0,
+        "low_er": 0.2,
+        "weekdays": false
+      },
+      "session": "both",
+      "capital": "rolling7",
+      "display_rank": 26
+    },
+    "v321_r35_m54": {
+      "name": "MAIN 54 · Extended Both · 1m",
+      "kind": "335 Trend",
+      "ref": "trend_extended",
+      "display_rank": 54,
+      "trend": "trend_extended",
+      "legs": [
+        {
+          "leg": {
+            "tf": 1,
+            "session": "continuous",
+            "side": 0
+          }
+        }
+      ],
+      "cost_floor_pct": 0.0032
+    },
+    "v321_r35_m55": {
+      "name": "MAIN 55 · Early Both · 1m",
+      "kind": "335 Trend",
+      "ref": "trend_early",
+      "display_rank": 55,
+      "trend": "trend_early",
+      "legs": [
+        {
+          "leg": {
+            "tf": 1,
+            "session": "continuous",
+            "side": 0
+          }
+        }
+      ],
+      "cost_floor_pct": 0.0032
+    },
+    "v321_r35_m55a": {
+      "name": "MAIN 55A · Early Both · no Strong Bearish · 1m",
+      "kind": "335 Trend",
+      "ref": "v321_r35_m55",
+      "display_rank": 55,
+      "trend": "trend_early",
+      "legs": [
+        {
+          "leg": {
+            "tf": 1,
+            "session": "continuous",
+            "side": 0
+          }
+        }
+      ],
+      "cost_floor_pct": 0.0032,
+      "block_strong_bearish": true
+    },
+    "v321_r35_m55b": {
+      "name": "MAIN 55B · Early Both · BE +0.20% → +0.01% · 1m",
+      "kind": "335 Trend",
+      "ref": "v321_r35_m55",
+      "display_rank": 55,
+      "trend": "trend_early",
+      "legs": [
+        {
+          "leg": {
+            "tf": 1,
+            "session": "continuous",
+            "side": 0
+          }
+        }
+      ],
+      "cost_floor_pct": 0.0032,
+      "be_trigger_pct": 0.2,
+      "be_lock_pct": 0.01
+    }
+  },
+  "paused": [],
+  "source_commit": "d67f22db5f47f3b22e7556c04c1fd358ba86ba5a"
+}
