@@ -61,11 +61,41 @@ row=DB.execute('SELECT payload FROM config WHERE id=1').fetchone(); cfg=Settings
 if os.environ.get('LIGHTERBOT_OFFLINE')=='1' and os.environ.get('LIGHTERBOT_LEGACY_TEST')=='1':
     ACTIVE_MODES=MODES
 else:
-    ACTIVE_MODES=load_active(ROOT,DB,MODES,(*ACTIVE_NEW,*V321_MODES),REMOVED,V319_MODES,append=() if study.ACTIVE else V321_MODES)
+    if study.KL_ACTIVE:
+        target=ROOT/'active_strategies.json';old_manifest=json.loads(target.read_text())
+        modes=old_manifest.get('active_modes',[])
+        if old_manifest.get('schema')!=1 or len(modes)!=len(set(modes)) or set(modes) not in (study.ORIGINAL_IDS,SELECTED):
+            raise RuntimeError('KL migration only accepts exact 62 or 69 account inventory')
+    ACTIVE_MODES=load_active(ROOT,DB,MODES,(*ACTIVE_NEW,*V321_MODES),REMOVED,V319_MODES,append=study.NEW_IDS if study.ACTIVE else V321_MODES)
     if study.ACTIVE and set(ACTIVE_MODES)!=SELECTED:raise RuntimeError('Unexpected paper335 inventory; refusing to alter existing run')
 
+kl_shadow=None
+kl_fault=None
+if study.KL_ACTIVE:
+    try:
+        from adaptive38 import AdaptiveShadow
+        kl_shadow=AdaptiveShadow(ROOT/'adaptive38_shadow.json',min_pf=int(os.environ.get('LIGHTERBOT_KL_MIN_PF','20')),tp_grid=json.loads(os.environ['LIGHTERBOT_KL_TP_GRID']) if 'LIGHTERBOT_KL_TP_GRID' in os.environ else None,latency_ms=cfg.latency_ms,max_quote_age_ms=cfg.max_quote_age_ms)
+    except Exception as exc:
+        kl_fault=str(exc)
+        logging.getLogger('uvicorn.error').exception('KL shadow initialization failed; original 62 accounts unaffected')
+def kl_call(method,*args,**kw):
+    global kl_fault
+    if kl_shadow is None or kl_fault is not None:return None
+    try:return getattr(kl_shadow,method)(*args,**kw)
+    except Exception as exc:
+        kl_fault=str(exc)
+        logging.getLogger('uvicorn.error').exception('KL shadow disabled; original 62 accounts unaffected')
+        return None
+def kl_gate(code):
+    return kl_shadow is not None and kl_fault is None and bool(kl_call('allows',code))
 def make_engine(mode):
-    if mode in V321_MODES:return make321(mode,cfg)
+    if mode in V321_MODES:
+        e=make321(mode,cfg)
+        if mode in study.KL_IDS:
+            for leg in e.legs:
+                leg.kl_gate=kl_gate
+                if mode=='v321_r35_m38l':leg.kl_setting=lambda code:kl_call('setting',code) or (1.6,.16)
+        return e
     if mode in SPECS:return make320(mode,cfg)
     if mode in V319_MODES:return make_new(mode,cfg)
     if split_tf(mode)[0] in TREND_MODES:return TrendPaper(mode,cfg)
@@ -313,6 +343,17 @@ async def feed():
                             for frame in frames.values():
                                 if frame.bucket is None:frame.seed(minute_history,ts)
                                 frame.tick(ts,p)
+                            if kl_shadow is not None and any(engines[m].run_started_ms is not None for m in study.KL_IDS):
+                                if any(f.gapped for f in frames.values()):kl_call('gap')
+                                f=frames[15]
+                                if f.closed and len(f.bars)>=11:
+                                    from research import wilder
+                                    from strategy import tr_stop_distance
+                                    code,lo,hi=f.detector(True)
+                                    atr=wilder(f.bars[-100:],10)
+                                    if code and atr and atr>0:
+                                        bar=f.bars[-1]
+                                        kl_call('signal',str(f.closed[0]),int(code),1 if code>0 else -1,float(atr),now,float(bar[3]),equity=1000,entry_limit=float(tr_stop_distance(bar[1],bar[2],f.bars[-2][3])))
                             closed=frames[1].closed;ops=[]
                             if closed:
                                 regimes.append(closed);minute_history.append(closed);ops.append(('candle',*closed))
@@ -347,6 +388,7 @@ async def feed():
                 last_error_log=time.monotonic()
                 log.warning('Ticker/trade feed reconnect: %s',exc,exc_info=True)
             market.update(connected=False,error=str(exc),bid=None,ask=None,quote_ms=0)
+            kl_call('gap')
             for frame in frames.values():frame.reset()
             for e in engines.values(): e.gap(); persist(e)
             await asyncio.sleep(5)
@@ -366,19 +408,25 @@ async def depth_feed():
                     book.apply(msg)
                     qt=book.ts
                     if not book.bids or not book.asks or not 0<=now-qt<=cfg.max_quote_age_ms:
+                        kl_call('gap')
                         for e in engines.values():
                             if uses_depth(e): e.interrupt_excursion()
                         depth_market.update(connected=False,error='Empty or stale book',quote_ms=qt,bid=None,ask=None)
                         continue
                     bid=max(book.bids); ask=min(book.asks)
                     if bid>ask:
+                        kl_call('gap')
                         for e in engines.values():
                             if uses_depth(e): e.interrupt_excursion()
                         depth_market.update(connected=False,error='Crossed book',quote_ms=qt,bid=None,ask=None)
                         continue
                     depth_market.update(connected=True,error='',bid=bid,ask=ask,quote_ms=qt,nonce=book.nonce,bid_levels=len(book.bids),ask_levels=len(book.asks))
                     # No fills on a disconnected trade feed, nor with a stale snapshot.
-                    if not market['connected'] or market['market_id']!=mid: continue
+                    if not market['connected'] or market['market_id']!=mid:
+                        kl_call('gap');continue
+                    if kl_shadow is not None and kl_call('has_active'):
+                        bids,asks=book.levels()
+                        kl_call('quote',now,qt,bids,asks,fee_pct=cfg.fee_pct,extra_slip_pct=cfg.extra_slip_pct)
                     batch_started=time.perf_counter()
                     eligible=[]
                     regime_snapshot=regimes.snapshot(now)
@@ -413,6 +461,7 @@ async def depth_feed():
         except StorageError: return
         except Exception as exc:
             depth_market.update(connected=False,error=str(exc),bid=None,ask=None,quote_ms=0,nonce=None,bid_levels=0,ask_levels=0)
+            kl_call('gap')
             # Drop outstanding entries; keep exits pending. Originals are unaffected.
             for e in engines.values():
                 if uses_depth(e):
@@ -518,6 +567,7 @@ async def lifespan(app):
     finally:
         for task in [*tasks,watcher]: task.cancel()
         await asyncio.gather(*tasks,watcher,return_exceptions=True)
+        kl_call('gap');kl_call('save')
         try:
             if not writer.error and not storage_fault:
                 await durable([state_op(e) for e in engines.values()])
@@ -534,6 +584,11 @@ _dashboard_cache={}
 @app.get('/dashboard/', include_in_schema=False)
 async def dashboard():
     return FileResponse(Path(__file__).with_name('dashboard.html'), media_type='text/html', headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"})
+@app.get('/study335/adaptive')
+async def kl_report():
+    if not study.KL_ACTIVE:raise HTTPException(404,'KL research is disabled')
+    return {'paper_only':True,'fault':kl_fault,'report':kl_call('report')}
+
 @app.get('/study334/parameters',include_in_schema=False)
 @app.get('/study335/parameters')
 async def parameters334():
@@ -648,6 +703,8 @@ async def control(mode:str,action:str):
     if mode not in engines: raise HTTPException(404,'Unknown mode')
     if writer.error or storage_fault: raise HTTPException(503,'Storage unavailable')
     e=engines[mode]
+    if mode in study.NEW_IDS and action in ('start','reset'):
+        raise HTTPException(409,'Use the dedicated study335kl start group; KL reset is disabled')
     ops=[]
     if action=='start':
         if e.risk_halt is not None:
@@ -671,7 +728,8 @@ async def control(mode:str,action:str):
 @app.post('/paper/group/{group}/{action}')
 async def control_group(group:str,action:str,confirm:bool=False):
     # Legacy clients send group=all. Starting a study must only enable its planned cohort.
-    batch=study.ACTIVE and group in ('study334','study335','study') and action in ('start','stop')
+    kl_group=study.KL_ACTIVE and group=='study335kl' and action in ('start','stop')
+    batch=study.ACTIVE and group in ('study334','study335','study') and action in ('start','stop') or kl_group
     planned_start=study.ACTIVE and action=='start' and (batch or group in GROUPS)
     if planned_start:
         now=nowms()
@@ -681,8 +739,13 @@ async def control_group(group:str,action:str,confirm:bool=False):
         raise HTTPException(404,'Unknown group or action')
     if writer.error or storage_fault: raise HTTPException(503,'Storage unavailable')
     selected=[e for e in engines.values() if (e.mode in SELECTED if batch else group_matches(e.mode,group) and (not planned_start or e.mode in SELECTED))]
+    if kl_group:
+        if action=='start' and (kl_fault is not None or kl_shadow is None):raise HTTPException(409,'KL shadow unavailable; inspect /study335/adaptive')
+        selected=[e for e in selected if e.mode in study.NEW_IDS]
+    elif action=='start':selected=[e for e in selected if e.mode not in study.NEW_IDS]
     changed=[]; skipped=[]; ops=[]
     if action=='reset':
+        if any(e.mode in study.NEW_IDS for e in selected):raise HTTPException(409,'KL reset disabled to preserve adaptive evidence')
         if not confirm: raise HTTPException(400,'Reset starts a new account run and keeps trade history; pass confirm=true explicitly')
         blocked=[e.mode for e in selected if e.enabled or e.position or e.pending]
         if blocked: raise HTTPException(409,{'message':'Stop and close every selected account before reset; no accounts reset','blocked':blocked})

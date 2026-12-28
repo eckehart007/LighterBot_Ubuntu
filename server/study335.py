@@ -10,6 +10,27 @@ from urllib.parse import urlencode
 ACTIVE=os.environ.get('LIGHTERBOT_V335')=='1'
 SPEC=json.loads(Path(__file__).with_name('study335.json').read_text(encoding='utf8'))
 TESTS=SPEC['tests'] if ACTIVE else {}
+KL_ACTIVE=ACTIVE and os.environ.get('LIGHTERBOT_KL')=='1'
+KL_IDS=('v321_r35_m38k','v321_r35_m38l') if KL_ACTIVE else ()
+NEW_IDS=KL_IDS+('v321_r35_m38i4','v321_r35_m38j3','v321_r35_m38j4','v321_r35_m38j5','v321_r35_m38j6') if KL_ACTIVE else ()
+ORIGINAL_IDS=set(SPEC['controls'])|set(TESTS)
+if KL_ACTIVE:
+    from copy import deepcopy
+    for code,mode in zip(('K','L'),KL_IDS):
+        t=deepcopy(TESTS['v321_r35_m38i'])
+        t.update(name=f'MAIN 38{code} · adaptive paper · 15m',kind='KL research',ref='v321_r35_m38i',adaptive_kl=code)
+        TESTS[mode]=t
+    for mode,base,label,n,sl,tp in [
+        ('v321_r35_m38i4','v321_r35_m38i','38I4',33,1.6,.16),
+        ('v321_r35_m38j3','v321_r35_m38j','38J3',32,1.6,.16),
+        ('v321_r35_m38j4','v321_r35_m38j','38J4',32,.8,.16),
+        ('v321_r35_m38j5','v321_r35_m38j','38J5',32,.3,.16),
+        ('v321_r35_m38j6','v321_r35_m38j','38J6',32,1.4,.4),
+    ]:
+        t=deepcopy(TESTS[base]);t.update(name=f'MAIN {label} · 15m Close · {n} patterns · SL {sl:g} / TP {tp:g} ATR',kind='KL fixed comparison',ref=base,target_atr=tp)
+        leg=t['legs'][0];leg['leg']['patterns'].remove(2);leg['leg']['rr']=tp/sl;leg['mult']=sl
+        TESTS[mode]=t
+
 ZONE=ZoneInfo('Europe/Tallinn')
 multi={}
 adaptive={}

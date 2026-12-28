@@ -164,6 +164,8 @@ class SessionLeg(FilteredDepth):
             if key not in frame.cache:frame.cache[key]=macd_hist_pair(frame.bars,periods)
             self.hist=frame.cache[key]
     def permits_entry(self,side,code=None):
+        gate=getattr(self,'kl_gate',None)
+        if gate is not None and not (self.pending and self.pending.get('kind')=='entry') and not gate(code):return False
         if not super().permits_entry(side,code):return False
         kind=self.leg_spec.macd
         if kind in ('confirmation','zero','combined'):
@@ -173,11 +175,25 @@ class SessionLeg(FilteredDepth):
         return True
     def close_bar(self,bar,allow_entry=True,frame=None):
         super().close_bar(bar,allow_entry,frame)
+        setting=getattr(self,'kl_setting',None)
+        if self.watch and setting is not None and self.watch.get('signal_atr14'):
+            sl,tp=setting(self.watch.get('pattern_code'));atr=self.watch['signal_atr14']
+            self.watch.update(stop_distance=atr*sl,kl_sl_mult=sl,kl_tp_mult=tp)
         if self.watch and not self.permits_entry(self.watch['side'],self.watch.get('pattern_code')):
             self.watch=None
             if self.signal_event:
                 self.signal_event['reason']='macd_warmup' if self.hist is None else 'macd_filter'
                 self.signal_event.pop('candidate',None)
+    def levels(self,fill,q):
+        if 'kl_sl_mult' in q:
+            s=q['side'];d=q['stop_distance'];return fill-s*d,fill+s*d*q['kl_tp_mult']/q['kl_sl_mult']
+        return super().levels(fill,q)
+    def quote_depth(self,*args,**kwargs):
+        q=self.pending
+        result=super().quote_depth(*args,**kwargs)
+        if result and result.get('event')=='entry' and q and 'kl_sl_mult' in q:
+            self.position.update(kl_sl_mult=q['kl_sl_mult'],kl_tp_mult=q['kl_tp_mult'])
+        return result
     def tick(self,ts,price,now,frame=None):
         if frame is not None:self.refresh(frame)
         if frame is not None and frame.closed and self.position and self.hist is not None and self.leg_spec.macd in ('exit','combined'):
