@@ -19,7 +19,10 @@ BEST8_MODE='v321_r35_m38best8'
 BEST8_IDS=(BEST8_MODE,) if BEST8_ACTIVE else ()
 SL20_ACTIVE=BEST8_ACTIVE and os.environ.get('LIGHTERBOT_SL20')=='1'
 SL20_IDS=('v321_r35_m38fixed20','v321_r35_m38trail20','v321_r35_m38fixedtrailtp','v321_r35_m38bothtrail') if SL20_ACTIVE else ()
-NEW_IDS=KL_NEW_IDS+BEST8_IDS+SL20_IDS
+M21C_ACTIVE=SL20_ACTIVE and os.environ.get('LIGHTERBOT_M21C')=='1'
+M21C_MODE='v321_r35_m21c'
+M21C_IDS=(M21C_MODE,) if M21C_ACTIVE else ()
+NEW_IDS=KL_NEW_IDS+BEST8_IDS+SL20_IDS+M21C_IDS
 BEST8_MAP={-2:(1.56,.40),-14:(1.57,.30),4:(1.49,.40),-7:(1.14,.40),18:(1.40,.40),13:(1.29,.30),-1:(1.42,.30),-3:(1.60,.16)}
 if KL_ACTIVE:
     from copy import deepcopy
@@ -53,6 +56,13 @@ if SL20_ACTIVE:
         opt=t['legs'][0];opt['leg']['patterns']=list(range(-17,0))+list(range(1,22));opt['leg']['rr']=.20/sl;opt['mult']=sl;opt['trailing']=False
         if trailtp:t['name']=f'MAIN 38 {label} · 15m · 38 patterns · SL {sl:g} / TP trigger 0.20 retrace 0.15 ATR'
         TESTS[mode]=t
+
+if M21C_ACTIVE:
+    t=deepcopy(TESTS['v321_r29_opt21_48728'])
+    t.update(name='MAIN 21C OPT #48728 · no 1m Hammer',kind='21C paper comparison',ref='v321_r29_opt21_48728',display_rank=21)
+    t.pop('sim',None)
+    t['legs'][0]['leg']['patterns'].remove(1)
+    TESTS[M21C_MODE]=t
 
 ZONE=ZoneInfo('Europe/Tallinn')
 multi={}
