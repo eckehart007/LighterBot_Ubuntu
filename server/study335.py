@@ -12,8 +12,13 @@ SPEC=json.loads(Path(__file__).with_name('study335.json').read_text(encoding='ut
 TESTS=SPEC['tests'] if ACTIVE else {}
 KL_ACTIVE=ACTIVE and os.environ.get('LIGHTERBOT_KL')=='1'
 KL_IDS=('v321_r35_m38k','v321_r35_m38l') if KL_ACTIVE else ()
-NEW_IDS=KL_IDS+('v321_r35_m38i4','v321_r35_m38j3','v321_r35_m38j4','v321_r35_m38j5','v321_r35_m38j6') if KL_ACTIVE else ()
+KL_NEW_IDS=KL_IDS+('v321_r35_m38i4','v321_r35_m38j3','v321_r35_m38j4','v321_r35_m38j5','v321_r35_m38j6') if KL_ACTIVE else ()
 ORIGINAL_IDS=set(SPEC['controls'])|set(TESTS)
+BEST8_ACTIVE=KL_ACTIVE and os.environ.get('LIGHTERBOT_BEST8')=='1'
+BEST8_MODE='v321_r35_m38best8'
+BEST8_IDS=(BEST8_MODE,) if BEST8_ACTIVE else ()
+NEW_IDS=KL_NEW_IDS+BEST8_IDS
+BEST8_MAP={-2:(1.56,.40),-14:(1.57,.30),4:(1.49,.40),-7:(1.14,.40),18:(1.40,.40),13:(1.29,.30),-1:(1.42,.30),-3:(1.60,.16)}
 if KL_ACTIVE:
     from copy import deepcopy
     for code,mode in zip(('K','L'),KL_IDS):
@@ -30,6 +35,13 @@ if KL_ACTIVE:
         t=deepcopy(TESTS[base]);t.update(name=f'MAIN {label} · 15m Close · {n} patterns · SL {sl:g} / TP {tp:g} ATR',kind='KL fixed comparison',ref=base,target_atr=tp)
         leg=t['legs'][0];leg['leg']['patterns'].remove(2);leg['leg']['rr']=tp/sl;leg['mult']=sl
         TESTS[mode]=t
+
+if BEST8_ACTIVE:
+    t=deepcopy(TESTS['v321_r35_m38i'])
+    t.update(name='MAIN 38 BEST8 · 15m Close · 8 patterns · individual SL/TP ATR',kind='BEST8 fixed paper',ref='v321_r29_m38',pattern_sl_tp={str(c):list(v) for c,v in BEST8_MAP.items()},capital='rolling7')
+    t.pop('target_atr',None)
+    t['legs'][0]['leg']['patterns']=sorted(BEST8_MAP)
+    TESTS[BEST8_MODE]=t
 
 ZONE=ZoneInfo('Europe/Tallinn')
 multi={}

@@ -64,8 +64,8 @@ else:
     if study.KL_ACTIVE:
         target=ROOT/'active_strategies.json';old_manifest=json.loads(target.read_text())
         modes=old_manifest.get('active_modes',[])
-        if old_manifest.get('schema')!=1 or len(modes)!=len(set(modes)) or set(modes) not in (study.ORIGINAL_IDS,SELECTED):
-            raise RuntimeError('KL migration only accepts exact 62 or 69 account inventory')
+        if old_manifest.get('schema')!=1 or len(modes)!=len(set(modes)) or set(modes) not in (study.ORIGINAL_IDS,study.ORIGINAL_IDS|set(study.KL_NEW_IDS),SELECTED):
+            raise RuntimeError('KL migration only accepts exact 62, 69 or enabled 70 account inventory')
     ACTIVE_MODES=load_active(ROOT,DB,MODES,(*ACTIVE_NEW,*V321_MODES),REMOVED,V319_MODES,append=study.NEW_IDS if study.ACTIVE else V321_MODES)
     if study.ACTIVE and set(ACTIVE_MODES)!=SELECTED:raise RuntimeError('Unexpected paper335 inventory; refusing to alter existing run')
 
@@ -95,6 +95,9 @@ def make_engine(mode):
             for leg in e.legs:
                 leg.kl_gate=kl_gate
                 if mode=='v321_r35_m38l':leg.kl_setting=lambda code:kl_call('setting',code) or (1.6,.16)
+        if mode in study.BEST8_IDS:
+            for leg in e.legs:
+                leg.kl_setting=lambda code:study.BEST8_MAP[code]
         return e
     if mode in SPECS:return make320(mode,cfg)
     if mode in V319_MODES:return make_new(mode,cfg)
@@ -704,7 +707,7 @@ async def control(mode:str,action:str):
     if writer.error or storage_fault: raise HTTPException(503,'Storage unavailable')
     e=engines[mode]
     if mode in study.NEW_IDS and action in ('start','reset'):
-        raise HTTPException(409,'Use the dedicated study335kl start group; KL reset is disabled')
+        raise HTTPException(409,'Use the dedicated study335kl or study335best8 start group; reset is disabled')
     ops=[]
     if action=='start':
         if e.risk_halt is not None:
@@ -729,7 +732,8 @@ async def control(mode:str,action:str):
 async def control_group(group:str,action:str,confirm:bool=False):
     # Legacy clients send group=all. Starting a study must only enable its planned cohort.
     kl_group=study.KL_ACTIVE and group=='study335kl' and action in ('start','stop')
-    batch=study.ACTIVE and group in ('study334','study335','study') and action in ('start','stop') or kl_group
+    best8_group=study.BEST8_ACTIVE and group=='study335best8' and action in ('start','stop')
+    batch=study.ACTIVE and group in ('study334','study335','study') and action in ('start','stop') or kl_group or best8_group
     planned_start=study.ACTIVE and action=='start' and (batch or group in GROUPS)
     if planned_start:
         now=nowms()
@@ -741,7 +745,8 @@ async def control_group(group:str,action:str,confirm:bool=False):
     selected=[e for e in engines.values() if (e.mode in SELECTED if batch else group_matches(e.mode,group) and (not planned_start or e.mode in SELECTED))]
     if kl_group:
         if action=='start' and (kl_fault is not None or kl_shadow is None):raise HTTPException(409,'KL shadow unavailable; inspect /study335/adaptive')
-        selected=[e for e in selected if e.mode in study.NEW_IDS]
+        selected=[e for e in selected if e.mode in study.KL_NEW_IDS]
+    elif best8_group:selected=[e for e in selected if e.mode in study.BEST8_IDS]
     elif action=='start':selected=[e for e in selected if e.mode not in study.NEW_IDS]
     changed=[]; skipped=[]; ops=[]
     if action=='reset':
