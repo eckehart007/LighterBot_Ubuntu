@@ -535,7 +535,29 @@ class SessionPaper(DepthPaper):
         i=self.active_leg()
         if i is None:i=self.entry_leg(now)
         if i is None:return frames[self.timeframe].closed
+        before_pending=self.pending
         x=self._pull(i);closed=x.tick(ts,price,now,frames[x.timeframe]);self._push(x,i)
+        # For opt-in TP-trail only: target touch arms a trail instead of a
+        # fixed exit. A stop/risk/manual/previous pending exit is never cancelled.
+        retrace=self.test.get('price_trailing_tp_retrace_atr',0.) if self.test else 0.
+        if retrace and self.position and before_pending is None:
+            p=self.position;side=p['side']
+            if self.pending and self.pending.get('kind')=='exit' and self.pending.get('reason')=='target':
+                self.pending=None
+                if 'tp_trail_peak' not in p:p['tp_trail_peak']=price;p['tp_trail_retrace']=retrace*p['signal_atr14'];self.stats_dirty=True
+            if not self.pending and 'tp_trail_peak' in p:
+                peak=p['tp_trail_peak']
+                if side*(price-peak)>0:p['tp_trail_peak']=price;self.stats_dirty=True
+                elif side*(peak-price)>=p['tp_trail_retrace']:
+                    self.promote_exit('trailing_tp',now,price)
+
+        # Only the new SL20 trailing paper variant: native trade-price ratchet
+        # after ordinary stop/target checks; never loosen or change the fixed TP.
+        if self.test and self.test.get('price_trailing_atr') and self.position and not self.pending:
+            p=self.position;side=p['side'];d=p['stop_distance']
+            new=price-side*d
+            if math.isfinite(new) and new>0 and side*(new-p['stop'])>0:
+                p['stop']=new;self.stats_dirty=True
         self.signal_event=x.signal_event
         if self.signal_event:self.signal_event['leg']=i
         return closed

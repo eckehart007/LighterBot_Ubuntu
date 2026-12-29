@@ -17,7 +17,9 @@ ORIGINAL_IDS=set(SPEC['controls'])|set(TESTS)
 BEST8_ACTIVE=KL_ACTIVE and os.environ.get('LIGHTERBOT_BEST8')=='1'
 BEST8_MODE='v321_r35_m38best8'
 BEST8_IDS=(BEST8_MODE,) if BEST8_ACTIVE else ()
-NEW_IDS=KL_NEW_IDS+BEST8_IDS
+SL20_ACTIVE=BEST8_ACTIVE and os.environ.get('LIGHTERBOT_SL20')=='1'
+SL20_IDS=('v321_r35_m38fixed20','v321_r35_m38trail20','v321_r35_m38fixedtrailtp','v321_r35_m38bothtrail') if SL20_ACTIVE else ()
+NEW_IDS=KL_NEW_IDS+BEST8_IDS+SL20_IDS
 BEST8_MAP={-2:(1.56,.40),-14:(1.57,.30),4:(1.49,.40),-7:(1.14,.40),18:(1.40,.40),13:(1.29,.30),-1:(1.42,.30),-3:(1.60,.16)}
 if KL_ACTIVE:
     from copy import deepcopy
@@ -42,6 +44,15 @@ if BEST8_ACTIVE:
     t.pop('target_atr',None)
     t['legs'][0]['leg']['patterns']=sorted(BEST8_MAP)
     TESTS[BEST8_MODE]=t
+
+if SL20_ACTIVE:
+    for mode,sl,trail,trailtp in zip(SL20_IDS,(1.4,1.5,1.4,1.5),(False,True,False,True),(False,False,True,True)):
+        t=deepcopy(TESTS['v321_r35_m38i'])
+        label=('TRAIL SL' if trail else 'FIXED SL')+(' + TRAIL TP' if trailtp else '')
+        t.update(name=f'MAIN 38 {label} · 15m Close · 38 patterns · SL {sl:g} / TP 0.20 ATR',kind='SL20 paper comparison',ref='v321_r29_m38',target_atr=.20,capital='rolling7',price_trailing_atr=trail,price_trailing_tp_retrace_atr=.15 if trailtp else 0.)
+        opt=t['legs'][0];opt['leg']['patterns']=list(range(-17,0))+list(range(1,22));opt['leg']['rr']=.20/sl;opt['mult']=sl;opt['trailing']=False
+        if trailtp:t['name']=f'MAIN 38 {label} · 15m · 38 patterns · SL {sl:g} / TP trigger 0.20 retrace 0.15 ATR'
+        TESTS[mode]=t
 
 ZONE=ZoneInfo('Europe/Tallinn')
 multi={}
