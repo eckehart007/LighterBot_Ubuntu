@@ -64,8 +64,8 @@ else:
     if study.KL_ACTIVE:
         target=ROOT/'active_strategies.json';old_manifest=json.loads(target.read_text())
         modes=old_manifest.get('active_modes',[])
-        if old_manifest.get('schema')!=1 or len(modes)!=len(set(modes)) or set(modes) not in (study.ORIGINAL_IDS,study.ORIGINAL_IDS|set(study.KL_NEW_IDS),study.ORIGINAL_IDS|set(study.KL_NEW_IDS)|set(study.BEST8_IDS),study.ORIGINAL_IDS|set(study.KL_NEW_IDS)|set(study.BEST8_IDS)|set(study.SL20_IDS),SELECTED):
-            raise RuntimeError('KL migration only accepts exact 62, 69, 70, 74 or enabled 75 account inventory')
+        if old_manifest.get('schema')!=1 or len(modes)!=len(set(modes)) or set(modes) not in (study.ORIGINAL_IDS,study.ORIGINAL_IDS|set(study.KL_NEW_IDS),study.ORIGINAL_IDS|set(study.KL_NEW_IDS)|set(study.BEST8_IDS),study.ORIGINAL_IDS|set(study.KL_NEW_IDS)|set(study.BEST8_IDS)|set(study.SL20_IDS),study.ORIGINAL_IDS|set(study.KL_NEW_IDS)|set(study.BEST8_IDS)|set(study.SL20_IDS)|set(study.M21C_IDS),SELECTED):
+            raise RuntimeError('KL migration only accepts exact 62, 69, 70, 74, 75 or enabled 76 account inventory')
     ACTIVE_MODES=load_active(ROOT,DB,MODES,(*ACTIVE_NEW,*V321_MODES),REMOVED,V319_MODES,append=study.NEW_IDS if study.ACTIVE else V321_MODES)
     if study.ACTIVE and set(ACTIVE_MODES)!=SELECTED:raise RuntimeError('Unexpected paper335 inventory; refusing to alter existing run')
 
@@ -118,6 +118,7 @@ for m,e in engines.items():
         if saved.get('cost_ledger',{}).get('schema')==1:e.cost_ledger=saved['cost_ledger']
 def uses_depth(e):return isinstance(e,DepthPaper) and (not isinstance(e,MixedPaper) or e.depth_execution())
 def set_regime(e,snapshot):
+    if e.mode==study.M21D_MODE:e.entry_regime_snapshot=snapshot
     if hasattr(e,"slope_scale"):
         e.current_regime=study.scaled_regime(e,frames[15].bars)
         return
@@ -144,6 +145,7 @@ def account_state(e,bid=None,ask=None):
         if t.get('cost_floor_pct') is not None:d['cost_floor_per_fill_pct']=t['cost_floor_pct']
         if t.get('be_trigger_pct'):d['exit_model']='trend_end_or_bot_stop_or_break_even';d['be_trigger_pct']=t['be_trigger_pct'];d['be_lock_pct']=t['be_lock_pct']
         if t.get('block_strong_bearish'):d['entry_regime_excluded']='strong_bearish'
+        if t.get('entry_pattern_regimes') is not None:d['entry_pattern_regimes']=t['entry_pattern_regimes'];d['entry_regime_excluded']='bullish, bearish (pattern legs only)'
     d['cost_ledger']=deepcopy(e.cost_ledger)
     d['trading_costs']=cost_summary(e.cost_ledger,e.trades,e.position is not None)
     return d
@@ -707,7 +709,7 @@ async def control(mode:str,action:str):
     if writer.error or storage_fault: raise HTTPException(503,'Storage unavailable')
     e=engines[mode]
     if mode in study.NEW_IDS and action in ('start','reset'):
-        raise HTTPException(409,'Use the dedicated study335kl, study335best8 or study335sl20 or study335m21c start group; reset is disabled')
+        raise HTTPException(409,'Use the dedicated study335kl, study335best8 or study335sl20 or study335m21c or study335m21d start group; reset is disabled')
     ops=[]
     if action=='start':
         if e.risk_halt is not None:
@@ -735,7 +737,8 @@ async def control_group(group:str,action:str,confirm:bool=False):
     best8_group=study.BEST8_ACTIVE and group=='study335best8' and action in ('start','stop')
     sl20_group=study.SL20_ACTIVE and group=='study335sl20' and action in ('start','stop')
     m21c_group=study.M21C_ACTIVE and group=='study335m21c' and action in ('start','stop')
-    batch=study.ACTIVE and group in ('study334','study335','study') and action in ('start','stop') or kl_group or best8_group or sl20_group or m21c_group
+    m21d_group=study.M21D_ACTIVE and group=='study335m21d' and action in ('start','stop')
+    batch=study.ACTIVE and group in ('study334','study335','study') and action in ('start','stop') or kl_group or best8_group or sl20_group or m21c_group or m21d_group
     planned_start=study.ACTIVE and action=='start' and (batch or group in GROUPS)
     if planned_start:
         now=nowms()
@@ -751,6 +754,7 @@ async def control_group(group:str,action:str,confirm:bool=False):
     elif best8_group:selected=[e for e in selected if e.mode in study.BEST8_IDS]
     elif sl20_group:selected=[e for e in selected if e.mode in study.SL20_IDS]
     elif m21c_group:selected=[e for e in selected if e.mode in study.M21C_IDS]
+    elif m21d_group:selected=[e for e in selected if e.mode in study.M21D_IDS]
     elif action=='start':selected=[e for e in selected if e.mode not in study.NEW_IDS]
     changed=[]; skipped=[]; ops=[]
     if action=='reset':

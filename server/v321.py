@@ -407,7 +407,16 @@ class SessionPaper(DepthPaper):
         if self.test:
             i=study.pick(self,now,allowed)
             permitted=self.test.get('leg_allow')
-            return i if permitted is None or i in permitted else None
+            if i is None or (permitted is not None and i not in permitted):return None
+            # 21D only: entry-time classifier matches the leg's timeframe in trade logs.
+            # Missing/stale/future classifier fails closed for patterns; BB stays unchanged.
+            allowed_regimes=self.test.get('entry_pattern_regimes')
+            if allowed_regimes is not None and self.specs[i].signal!='bollinger':
+                tf=self.specs[i].tf
+                r=getattr(self,'entry_regime_snapshot',{}).get(f'{tf}m_ma',{})
+                ts=r.get('asof_ms')
+                if ts is None or not 0<=now-ts<=tf*60000+10000 or r.get('regime') not in allowed_regimes:return None
+            return i
         if self.mode in SMA_COMBOS:
             cap,weekdays=SMA_COMBOS[self.mode];s=hourly.snapshot(now)
             if weekdays and datetime.fromtimestamp(now/1000,TALLINN).weekday()>=5:return None

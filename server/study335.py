@@ -22,7 +22,10 @@ SL20_IDS=('v321_r35_m38fixed20','v321_r35_m38trail20','v321_r35_m38fixedtrailtp'
 M21C_ACTIVE=SL20_ACTIVE and os.environ.get('LIGHTERBOT_M21C')=='1'
 M21C_MODE='v321_r35_m21c'
 M21C_IDS=(M21C_MODE,) if M21C_ACTIVE else ()
-NEW_IDS=KL_NEW_IDS+BEST8_IDS+SL20_IDS+M21C_IDS
+M21D_ACTIVE=M21C_ACTIVE and os.environ.get('LIGHTERBOT_M21D')=='1'
+M21D_MODE='v321_r35_m21d'
+M21D_IDS=(M21D_MODE,) if M21D_ACTIVE else ()
+NEW_IDS=KL_NEW_IDS+BEST8_IDS+SL20_IDS+M21C_IDS+M21D_IDS
 BEST8_MAP={-2:(1.56,.40),-14:(1.57,.30),4:(1.49,.40),-7:(1.14,.40),18:(1.40,.40),13:(1.29,.30),-1:(1.42,.30),-3:(1.60,.16)}
 if KL_ACTIVE:
     from copy import deepcopy
@@ -63,6 +66,11 @@ if M21C_ACTIVE:
     t.pop('sim',None)
     t['legs'][0]['leg']['patterns'].remove(1)
     TESTS[M21C_MODE]=t
+
+if M21D_ACTIVE:
+    t=deepcopy(TESTS['v321_r35_m21a'])
+    t.update(name='MAIN 21D · 21A · no ordinary bull/bear patterns · BB allowed',kind='21D paper comparison',ref='v321_r35_m21a',entry_pattern_regimes=['transition','sideways','strong_bullish','strong_bearish'])
+    TESTS[M21D_MODE]=t
 
 ZONE=ZoneInfo('Europe/Tallinn')
 multi={}
